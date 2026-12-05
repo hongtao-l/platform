@@ -100,11 +100,6 @@
               :class="typeFilter === 'evt' ? 'text-slate-900 bg-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
               @click="typeFilter = 'evt'"
             ><span class="w-1.5 h-1.5 rounded-full bg-amber-500" /><span>事件 ({{ typeCounts.evt }})</span></button>
-            <button
-              class="px-2.5 py-1 font-medium rounded-md transition-all flex items-center space-x-1"
-              :class="typeFilter === 'policy' ? 'text-slate-900 bg-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
-              @click="typeFilter = 'policy'"
-            ><span class="w-1.5 h-1.5 rounded-full bg-violet-500" /><span>策略 ({{ typeCounts.policy }})</span></button>
           </div>
         </div>
 
@@ -660,7 +655,7 @@ const filteredTree = computed(() => {
 })
 
 const typeCounts = computed(() => {
-  const c = { all: capItemTree.value.length, prop: 0, svc: 0, evt: 0, policy: 0 }
+  const c = { all: capItemTree.value.length, prop: 0, svc: 0, evt: 0 }
   capItemTree.value.forEach(r => { if (c[r.capType] != null) c[r.capType]++ })
   return c
 })
@@ -675,8 +670,8 @@ const rangeEnd = computed(() => Math.min(page.value * pageSize.value, filteredTr
 function rowClassName() { return '' }
 
 // ===== Labels =====
-const typeTagMap = { prop: '属性', svc: '服务', evt: '事件', policy: '策略' }
-const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt', policy: 'type-policy' }
+const typeTagMap = { prop: '属性', svc: '服务', evt: '事件' }
+const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt' }
 const paramTypeMap = { int: 'Int', double: 'Double', string: 'String', boolean: 'Boolean', enum: 'Enum' }
 function typeLabel(t) { return typeTagMap[t] || t }
 function typeTagCls(t) { return typeTagClsMap[t] || '' }
@@ -860,8 +855,7 @@ const dialogTitle = computed(() => editingCapId.value ? '编辑参数' : '添加
 const capTypeOptions = [
   { label: '属性', value: 'prop' },
   { label: '服务', value: 'svc' },
-  { label: '事件', value: 'evt' },
-  { label: '策略', value: 'policy' }
+  { label: '事件', value: 'evt' }
 ]
 const eventTypeOptions = [
   { label: '信息 (Info)', value: 'info' },
@@ -888,8 +882,8 @@ const capForm = reactive({
   inputParams: [], outputParams: []
 })
 
-// 属性与策略都用「数据类型 + 数据定义」编辑器；读写模式只有属性有
-const isPropLike = computed(() => ['prop', 'svc', 'evt', 'policy'].includes(capForm.capType))
+// 属性 / 服务 / 事件都用「数据类型 + 数据定义」编辑器；读写模式只有属性有
+const isPropLike = computed(() => ['prop', 'svc', 'evt'].includes(capForm.capType))
 
 function resetCapForm() {
   Object.assign(capForm, {
@@ -958,7 +952,7 @@ function openEditCapability(cap) {
   capForm.capItemId = cap.capItemId ?? null
   capForm.moduleId = cap.moduleId ?? null
   const dd = cap.dataDef || {}
-  // 沿用参数所属能力项的类型：属性才有读写模式，服务/事件/策略没有
+  // 沿用参数所属能力项的类型：属性才有读写模式，服务/事件没有
   capForm.capType = cap.capType || 'prop'
   capForm.name = cap.name; capForm.identifier = cap.identifier; capForm.descr = cap.descr
   const propTypes = ['enum', 'int', 'double', 'boolean', 'string', 'array', 'struct']

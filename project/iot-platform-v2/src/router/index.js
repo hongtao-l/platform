@@ -26,7 +26,7 @@ const routes = [
     path: '/thing-model-new/category/:id/capabilities',
     name: 'ThingModelNewCategoryCapabilities',
     component: () => import('@/views/thing-model/CategoryCapability.vue'),
-    meta: { title: '类目能力详情', section: 'thing-model' }
+    meta: { title: '类目配置详情', section: 'thing-model' }
   },
 
   // ===== 产品管理（new）=====

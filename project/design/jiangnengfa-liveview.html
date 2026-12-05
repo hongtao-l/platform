@@ -231,11 +231,11 @@ body {
 .ptz-title { font-size: 15px; font-weight: 600; }
 .ptz-close { border: 0; background: none; font-size: 13px; color: var(--text-sub); cursor: pointer; }
 
-.ptz-pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); gap: 8px; justify-content: center; align-items: center; }
-.ptz-pad button { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border: 0; border-radius: 16px; background: #F2F3F5; color: var(--icon); cursor: pointer; }
+.ptz-pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 6px; justify-content: center; align-items: center; }
+.ptz-pad button { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 0; border-radius: 14px; background: #F2F3F5; color: var(--icon); cursor: pointer; }
 .ptz-pad button:active { background: #E6E7EA; }
 .ptz-pad .center { background: #1D1D1F; color: #fff; border-radius: 50%; }
-.ptz-empty { width: 64px; height: 64px; }
+.ptz-empty { width: 52px; height: 52px; }
 
 /* ---------- 轻提示 / 闪光 ---------- */
 .toast {
@@ -570,6 +570,21 @@ body {
   display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .vo-chip.on { border-color: var(--orange); color: var(--orange); }
+/* 云台适配：面板打开时画面等比缩小让位，左右留黑边 */
+.feed-grid { transform-origin: top center; transition: transform .22s cubic-bezier(.2,.8,.3,1); }
+.modal-fit {
+  display: none; margin-left: auto; margin-right: 10px;
+  height: 22px; padding: 0 9px; border-radius: 11px;
+  border: 1px solid var(--line); background: #F2F3F5; color: var(--text-main);
+  font-size: 11px; line-height: 1; cursor: pointer;
+  align-items: center; justify-content: center;
+}
+.modal-fit.show { display: inline-flex; }
+.modal-fit.on { border-color: var(--orange); color: var(--orange); background: #FFF4EA; }
+/* 云台面板收紧内边距 */
+.modal-sheet.is-ptz { padding: 12px 16px calc(16px + env(safe-area-inset-bottom)); }
+.modal-sheet.is-ptz .modal-head { margin-bottom: 10px; }
+.modal-sheet.is-ptz .modal-title { font-size: 14px; }
 .video-badge { display: flex; }
 .phone .feed-grid[data-layout="single"] .feed-label,
 .phone .feed-grid[data-layout="single-pip"] .feed-label,
@@ -664,11 +679,11 @@ body {
 .talk-tip { font-size: 12px; color: var(--text-sub); }
 
 /* 云台面板 */
-.ptz-pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 64px); gap: 8px; justify-content: center; align-items: center; }
-.ptz-pad button { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border: 0; border-radius: 16px; background: #F2F3F5; color: var(--icon); cursor: pointer; }
+.ptz-pad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 6px; justify-content: center; align-items: center; }
+.ptz-pad button { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border: 0; border-radius: 14px; background: #F2F3F5; color: var(--icon); cursor: pointer; }
 .ptz-pad button:active { background: #E6E7EA; }
 .ptz-pad .center { background: #1D1D1F; color: #fff; border-radius: 50%; }
-.ptz-empty { width: 64px; height: 64px; }
+.ptz-empty { width: 52px; height: 52px; }
 </style>
 </head>
 <body>
@@ -977,6 +992,9 @@ body {
       <div class="modal-head">
         <span class="modal-title" id="modalTitle">标题</span>
         <span class="modal-sub" id="modalSub"></span>
+        <button class="modal-fit" id="fitChip" aria-label="画面适配">
+          <span id="fitChipLabel">适配</span>
+        </button>
         <button class="modal-close" id="modalClose">关闭</button>
       </div>
       <div class="modal-body" id="modalBody"></div>
@@ -1053,6 +1071,7 @@ body {
       <li>点击画面显示 / 隐藏叠加信息（镜头类型、时间、清晰度、画面形式、全屏）</li>
       <li>云台只作用于当前选中的那一路；选中枪机时云台置灰</li>
       <li>只有 1 路时隐藏布局切换入口</li>
+      <li>云台面板打开时画面整体等比缩小让位、左右留黑边；面板右上角可切「适配 / 原尺寸」，偏好本地记忆，最小缩到 50%</li>
     </ul>
   </section>
 </aside>
@@ -1513,10 +1532,13 @@ function openModal(title, sub, html, opts = {}) {
   $('modalSub').textContent = sub || '';
   $('modalBody').innerHTML = html;
   $('modalLayer').classList.toggle('no-mask', opts.mask === false);
+  document.querySelector('.modal-sheet').classList.toggle('is-ptz', !!opts.fit);
   $('modalLayer').classList.add('on');
+  if (opts.fit) enterPtzFit(); else exitPtzFit();
 }
 function closeModal() {
   $('modalLayer').classList.remove('on');
+  exitPtzFit();
 }
 $('modalClose').addEventListener('click', closeModal);
 $('modalLayer').addEventListener('click', (e) => {
@@ -1524,6 +1546,72 @@ $('modalLayer').addEventListener('click', (e) => {
   if (e.target !== $('modalLayer') || $('modalLayer').classList.contains('no-mask')) return;
   closeModal();
 });
+
+/* ================= 云台适配：面板打开时画面等比缩小让位 ================= */
+const PTZ_FIT_MIN = 0.5;                 // 最小缩放到 50%，再小就看不清了
+const PTZ_FIT_KEY = 'jn_ptz_fit';
+let ptzFitActive = false;                // 云台面板是否打开
+let ptzFitHinted = false;                // 缩到下限只提示一次
+
+const ptzFitPref = () => localStorage.getItem(PTZ_FIT_KEY) !== '0';
+
+function syncFitChip() {
+  const chip = $('fitChip');
+  const on = ptzFitPref();
+  chip.classList.toggle('show', ptzFitActive);   // 仅云台面板打开时出现
+  chip.classList.toggle('on', on);               // 橙色高亮 = 当前处于适配模式
+  $('fitChipLabel').textContent = on ? '适配' : '原尺寸';
+}
+
+function applyPtzFit() {
+  const grid = $('feedGrid');
+  const wrap = $('videoWrap');
+  const sheet = document.querySelector('.modal-sheet');
+  // 只有条字形是「整墙铺满、会被面板压住」的布局；其他布局视频区是固定比例，强行缩放反而留空档
+  if (!ptzFitActive || !ptzFitPref() || !sheet || state.fullscreen || state.layout !== 'strip') {
+    grid.style.transform = '';
+    return;
+  }
+  const wrapRect = wrap.getBoundingClientRect();
+  const phoneRect = phone.getBoundingClientRect();
+  const sheetH = sheet.offsetHeight + 10;              // 顶部留 10px 呼吸
+  const sheetTop = phoneRect.bottom - sheetH;
+  const overlap = wrapRect.bottom - sheetTop;
+  if (overlap <= 0 || wrapRect.height <= 0) { grid.style.transform = ''; return; }
+  let k = (wrapRect.height - overlap) / wrapRect.height;
+  const clamped = k < PTZ_FIT_MIN;
+  k = Math.max(PTZ_FIT_MIN, Math.min(1, k));
+  grid.style.transform = `scale(${k})`;
+  if (clamped && !ptzFitHinted) {
+    ptzFitHinted = true;
+    toast('已缩至最小，建议减少分屏路数');
+  }
+}
+
+function enterPtzFit() {
+  ptzFitActive = true;
+  ptzFitHinted = false;
+  syncFitChip();
+  applyPtzFit();
+  // 面板展开动画结束后再校一次，避免首帧量到旧尺寸
+  setTimeout(applyPtzFit, 320);
+}
+
+function exitPtzFit() {
+  if (!ptzFitActive) return;
+  ptzFitActive = false;
+  syncFitChip();
+  $('feedGrid').style.transform = '';
+}
+
+$('fitChip').addEventListener('click', () => {
+  localStorage.setItem(PTZ_FIT_KEY, ptzFitPref() ? '0' : '1');
+  ptzFitHinted = false;
+  syncFitChip();
+  applyPtzFit();
+});
+
+window.addEventListener('resize', () => { if (ptzFitActive) applyPtzFit(); });
 
 /* ================= 底部操作栏 ================= */
 
@@ -1591,7 +1679,7 @@ $('ptzBtn').addEventListener('click', () => {
       <div class="ptz-empty"></div>
       <button data-dir="down" aria-label="下"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10 L12 16 L18 10"/></svg></button>
       <div class="ptz-empty"></div>
-    </div>`, { mask: false });
+    </div>`, { mask: false, fit: true });
 
   $('modalBody').querySelectorAll('[data-dir]').forEach((btn) => {
     btn.addEventListener('click', () => {

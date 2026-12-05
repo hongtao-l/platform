@@ -4,9 +4,21 @@
     <!-- ===== Main ===== -->
     <main class="flex-1 flex flex-col min-w-0 bg-white overflow-hidden">
       <div class="px-4 pt-4">
-        <PageBackBar class="mb-2" title="类目能力详情" :subtitle="categoryName" back-label="返回类目" @back="$router.push('/thing-model-new/category')" />
+        <PageBackBar class="mb-2" title="类目配置详情" :subtitle="categoryName" back-label="返回类目" @back="$router.push('/thing-model-new/category')" />
+        <div class="inline-flex items-center gap-1 bg-slate-100/80 p-0.5 rounded-lg text-xs mb-3">
+          <button
+            v-for="t in TABS"
+            :key="t.key"
+            class="px-3 py-1.5 rounded-md transition-all"
+            :class="activeTab === t.key ? 'font-semibold text-slate-900 bg-white shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900'"
+            @click="activeTab = t.key"
+          >
+            {{ t.label }}
+            <span class="ml-1 font-mono text-[10px]" :class="activeTab === t.key ? 'text-sky-600' : 'text-slate-400'">{{ tabCount(t.key) }}</span>
+          </button>
+        </div>
       </div>
-      <div class="p-4 border-b border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div v-show="activeTab === 'cap'" class="p-4 border-b border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2.5">
           <button class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-all" @click="openImportDialog">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" /></svg>
@@ -46,7 +58,7 @@
         </div>
       </div>
 
-      <div class="flex-1 min-h-0 m-4 mt-3 flex bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div v-show="activeTab === 'cap'" class="flex-1 min-h-0 m-4 mt-3 flex bg-white border border-slate-200 rounded-lg overflow-hidden">
         <!-- 模块筛选 -->
         <aside class="w-56 border-r border-slate-200 bg-slate-50 flex flex-col flex-shrink-0 select-none">
           <div class="p-3.5 border-b border-slate-200/80 bg-white">
@@ -163,12 +175,136 @@
         </div>
       </div>
 
-      <footer class="h-12 border-t border-slate-200 bg-white px-5 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
+      <footer v-show="activeTab === 'cap'" class="h-12 border-t border-slate-200 bg-white px-5 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
         <span>共 <strong class="font-semibold text-slate-700">{{ filteredCapTree.length }}</strong> 个能力项，<strong class="font-semibold text-slate-700">{{ linkedCaps.length }}</strong> 个参数</span>
         <span class="font-mono text-[11px] text-slate-400">类目 #{{ categoryId }}</span>
       </footer>
+
+      <!-- ===== APP 配置项 ===== -->
+      <div v-if="activeTab === 'app'" class="flex-1 min-h-0 flex flex-col">
+        <div class="p-3 border-b border-slate-200 bg-white flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-amber-50 text-amber-700 border border-amber-200">APP 配置项</span>
+          <span class="text-xs text-slate-400">{{ isTopLevelCat ? '该类目下发的 APP 配置项，产品开发「APP配置」步骤直接展示' : '继承自父级「' + parentCatName + '」，与产品开发「APP配置」步骤一致' }}</span>
+          <span class="ml-auto text-xs text-slate-500">共 <strong class="font-mono text-sky-700">{{ appConfigRows.length }}</strong> 项</span>
+        </div>
+        <div class="flex-1 overflow-auto p-4 bg-slate-50/60">
+          <AppPanel v-if="appConfigRows.length" :enabled-keys="effectiveAppConfigIds" />
+          <div v-else class="empty-box bg-white rounded-lg border border-slate-200 py-16">
+            <span>该类目未挂载 APP 配置项</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 产品配置项 ===== -->
+      <div v-if="activeTab === 'product'" class="flex-1 min-h-0 flex flex-col">
+        <div class="p-3 border-b border-slate-200 bg-white flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">产品配置项</span>
+          <span class="text-xs text-slate-400">所有类目通用，产品开发「产品配置」步骤直接展示</span>
+          <span class="ml-auto text-xs text-slate-500">共 <strong class="font-mono text-sky-700">{{ productConfigRows.length }}</strong> 项</span>
+        </div>
+        <div class="flex-1 overflow-auto p-4 bg-slate-50/60">
+          <ProductConfigStep />
+        </div>
+      </div>
+
+      <!-- ===== 服务项 ===== -->
+      <div v-if="activeTab === 'service'" class="flex-1 min-h-0 flex flex-col">
+        <div class="p-4 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <button class="inline-flex items-center space-x-1.5 px-3.5 py-2 bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white rounded-lg text-xs font-semibold shadow-xs transition-all" @click="openServiceDialog">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" /></svg>
+              <span>关联服务</span>
+            </button>
+            <span class="text-xs text-slate-400">{{ isTopLevelCat ? '父级加入后，子类目自动继承，可在子类目单独移除' : '继承自父级「' + parentCatName + '」，可单独移除' }}</span>
+          </div>
+          <span class="text-xs text-slate-500">
+            已加入 <strong class="font-mono text-sky-700">{{ serviceRows.length }}</strong> 个 · 支持
+            <strong class="font-mono text-sky-700">{{ enabledServiceCount }}</strong> 个
+          </span>
+        </div>
+        <div class="flex-1 overflow-auto">
+          <el-table :data="serviceRows" class="stitch-table">
+            <el-table-column label="服务ID" width="130" align="center">
+              <template #default="{ row }"><code class="cell-id">{{ row.serviceId }}</code></template>
+            </el-table-column>
+            <el-table-column label="服务名称" min-width="200">
+              <template #default="{ row }"><span class="cell-item-name">{{ row.name }}</span></template>
+            </el-table-column>
+            <el-table-column label="关联算法" width="100" align="center">
+              <template #default="{ row }"><span class="text-xs text-slate-500">{{ (row.algorithmIds || []).length }} 个</span></template>
+            </el-table-column>
+            <el-table-column label="关联事件" width="100" align="center">
+              <template #default="{ row }"><span class="text-xs text-slate-500">{{ (row.eventIds || []).length }} 个</span></template>
+            </el-table-column>
+            <el-table-column v-if="!isTopLevelCat" label="来源" width="100" align="center">
+              <template #default="{ row }">
+                <span v-if="row.source === 'inherited'" class="text-[11px] text-slate-500">继承自父级</span>
+                <span v-else class="text-[11px] text-sky-600">本级新增</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="是否支持" width="100" align="center">
+              <template #default="{ row }">
+                <el-switch :model-value="row.enabled" size="small" @update:model-value="v => toggleServiceEnabled(row.id, v)" />
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="90" align="right">
+              <template #default="{ row }">
+                <button class="link-danger" @click="handleRemoveService(row)">移除</button>
+              </template>
+            </el-table-column>
+            <template #empty>
+              <div class="empty-box">
+                <span>该类目暂未加入平台服务</span>
+                <button class="link-action" @click="openServiceDialog">+ 关联服务</button>
+              </div>
+            </template>
+          </el-table>
+        </div>
+        <footer class="h-12 border-t border-slate-200 bg-white px-5 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
+          <span>已加入 <strong class="font-semibold text-slate-700">{{ serviceRows.length }}</strong> 个平台服务</span>
+          <span class="font-mono text-[11px] text-slate-400">类目 #{{ categoryId }}</span>
+        </footer>
+      </div>
     </main>
 
+
+    <!-- ===== 关联服务弹窗 ===== -->
+    <el-dialog v-model="serviceDialogVisible" title="关联服务" width="760px" :close-on-click-modal="false">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-[11px] text-slate-400">从服务全集中选择，加入后可单独设置是否支持</span>
+        <div class="ml-auto w-64">
+          <el-input v-model="serviceSearch" size="small" placeholder="搜索服务名称 / ID" clearable />
+        </div>
+      </div>
+      <el-table
+        ref="serviceTableRef"
+        :data="optionalServices"
+        height="400"
+        class="stitch-table"
+        @selection-change="onServiceSelection"
+      >
+        <el-table-column type="selection" width="46" />
+        <el-table-column label="服务ID" width="120" align="center">
+          <template #default="{ row }"><code class="cell-id">{{ row.serviceId }}</code></template>
+        </el-table-column>
+        <el-table-column label="服务名称" min-width="200">
+          <template #default="{ row }"><span class="cell-item-name">{{ row.name }}</span></template>
+        </el-table-column>
+        <el-table-column label="关联算法" width="100" align="center">
+          <template #default="{ row }"><span class="text-xs text-slate-500">{{ (row.algorithmIds || []).length }} 个</span></template>
+        </el-table-column>
+        <el-table-column label="关联事件" width="100" align="center">
+          <template #default="{ row }"><span class="text-xs text-slate-500">{{ (row.eventIds || []).length }} 个</span></template>
+        </el-table-column>
+        <template #empty><div class="empty-box"><span>没有可加入的服务</span></div></template>
+      </el-table>
+      <template #footer>
+        <el-button @click="serviceDialogVisible = false">取消</el-button>
+        <el-button type="primary" :disabled="!pickedServiceIds.length" @click="confirmServices">
+          添加（{{ pickedServiceIds.length }}）
+        </el-button>
+      </template>
+    </el-dialog>
 
     <!-- ===== Import dialog ===== -->
     <el-dialog v-model="importDialogVisible" title="关联能力" width="960px" :close-on-click-modal="false" top="3vh">
@@ -520,12 +656,96 @@ import { ref, reactive, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
-  store, getCategoryLinkedCapIds, linkCapToCategory, unlinkCapFromCategory, updateCapability
+  store, getCategoryLinkedCapIds, linkCapToCategory, unlinkCapFromCategory, updateCapability,
+  APP_CONFIG_ITEMS, getCategoryServiceRows, addCategoryServices, removeCategoryService,
+  setCategoryServiceEnabled, getEffectiveCategoryAppConfigIds,
+  PRODUCT_CONFIG_ITEMS, getEffectiveCategoryProductConfigIds
 } from '@/data/thing-model'
 import PageBackBar from '@/components/layout/PageBackBar.vue'
+import AppPanel from '@/views/product/config/AppPanel.vue'
+import ProductConfigStep from '@/views/product/config/ProductConfigStep.vue'
 
 const route = useRoute()
 const categoryId = Number(route.params.id)
+
+// ===== 三个 tab：能力项 / 服务项 / APP 配置项 =====
+const TABS = [
+  { key: 'cap', label: '能力项' },
+  { key: 'app', label: 'APP 配置项' },
+  { key: 'product', label: '产品配置项' },
+  { key: 'service', label: '服务项' }
+]
+const validTab = ['cap', 'app', 'product', 'service'].includes(route.query.tab)
+const activeTab = ref(validTab ? route.query.tab : 'cap')
+
+const currentCat = computed(() => store.categories.find(c => c.id === categoryId) || null)
+const isTopLevelCat = computed(() => !!currentCat.value && currentCat.value.parentId == null)
+const parentCatName = computed(() => {
+  const pid = currentCat.value ? currentCat.value.parentId : null
+  const p = pid != null ? store.categories.find(c => c.id === pid) : null
+  return p ? p.name : '—'
+})
+
+// 服务项：已加入的列表 + 是否支持
+const serviceRows = computed(() => getCategoryServiceRows(categoryId))
+const enabledServiceCount = computed(() => serviceRows.value.filter(r => r.enabled).length)
+
+const serviceDialogVisible = ref(false)
+const serviceSearch = ref('')
+const pickedServiceIds = ref([])
+const serviceTableRef = ref(null)
+
+const optionalServices = computed(() => {
+  const added = new Set(serviceRows.value.map(r => r.id))
+  const kw = serviceSearch.value.trim().toLowerCase()
+  return store.services
+    .filter(s => !added.has(s.id))
+    .filter(s => !kw || s.name.toLowerCase().includes(kw) || String(s.serviceId).includes(kw))
+})
+
+function openServiceDialog() {
+  pickedServiceIds.value = []
+  serviceSearch.value = ''
+  serviceDialogVisible.value = true
+}
+function onServiceSelection(rows) {
+  pickedServiceIds.value = rows.map(r => r.id)
+}
+function confirmServices() {
+  addCategoryServices(categoryId, pickedServiceIds.value)
+  ElMessage.success(`已添加 ${pickedServiceIds.value.length} 个服务`)
+  serviceDialogVisible.value = false
+}
+function toggleServiceEnabled(id, v) {
+  setCategoryServiceEnabled(categoryId, id, v)
+}
+function handleRemoveService(row) {
+  ElMessageBox.confirm(`确认从该类目移除服务「${row.name}」？`, '移除确认', { type: 'warning' })
+    .then(() => {
+      removeCategoryService(categoryId, row.id)
+      ElMessage.success('已移除')
+    })
+    .catch(() => {})
+}
+
+// APP 配置项：随类目下发给产品，子类目与产品直接继承（只读）
+const effectiveAppConfigIds = computed(() => getEffectiveCategoryAppConfigIds(categoryId))
+const appConfigRows = computed(() =>
+  APP_CONFIG_ITEMS.filter(i => effectiveAppConfigIds.value.includes(i.id)).map(i => ({ ...i }))
+)
+
+// 产品配置项：随类目下发给产品，子类目与产品直接继承（只读）
+const effectiveProductConfigIds = computed(() => getEffectiveCategoryProductConfigIds(categoryId))
+const productConfigRows = computed(() =>
+  PRODUCT_CONFIG_ITEMS.filter(i => effectiveProductConfigIds.value.includes(i.id)).map(i => ({ ...i }))
+)
+
+function tabCount(key) {
+  if (key === 'cap') return filteredCapTree.value.length
+  if (key === 'service') return serviceRows.value.length
+  if (key === 'product') return productConfigRows.value.length
+  return appConfigRows.value.length
+}
 
 const categoryName = computed(() => {
   const cat = store.categories.find(c => c.id === categoryId)

@@ -56,9 +56,24 @@
           <el-table-column label="标识符" min-width="200">
             <template #default="{ row }"><code class="cell-id">{{ row.identifier }}</code></template>
           </el-table-column>
-          <el-table-column label="能力项" width="110" align="center">
+          <el-table-column label="能力项" width="100" align="center">
             <template #default="{ row }">
               <button class="link-action !font-mono" @click="$router.push(`/thing-model-new/category/${row.id}/capabilities`)">{{ getCapTotal(row) }} 个</button>
+            </template>
+          </el-table-column>
+          <el-table-column label="服务项" width="100" align="center">
+            <template #default="{ row }">
+              <button class="link-action !font-mono" @click="$router.push(`/thing-model-new/category/${row.id}/capabilities?tab=service`)">{{ getServiceTotal(row) }} 个</button>
+            </template>
+          </el-table-column>
+          <el-table-column label="APP配置项" width="110" align="center">
+            <template #default="{ row }">
+              <button class="link-action !font-mono" @click="$router.push(`/thing-model-new/category/${row.id}/capabilities?tab=app`)">{{ getAppConfigTotal(row) }} 个</button>
+            </template>
+          </el-table-column>
+          <el-table-column label="产品配置项" width="110" align="center">
+            <template #default="{ row }">
+              <button class="link-action !font-mono" @click="$router.push(`/thing-model-new/category/${row.id}/capabilities?tab=product`)">{{ getProductConfigTotal(row) }} 个</button>
             </template>
           </el-table-column>
           <el-table-column label="描述" min-width="240">
@@ -221,7 +236,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   store, addCategory, updateCategory, removeCategory, getCategoryStats, isIdentifierUnique,
   getCategoryLinkedCapIds, linkCapToCategory, getCapsByCapItem,
-  buildCategoryTree, getCategoryDescendantIds
+  buildCategoryTree, getCategoryDescendantIds,
+  getEffectiveCategoryServiceIds, getEffectiveCategoryAppConfigIds, getEffectiveCategoryProductConfigIds
 } from '@/data/thing-model'
 
 // ===== Form =====
@@ -280,6 +296,18 @@ const parentOptions = computed(() => {
     .map(n => ({ ...n, children: n.children ? filter(n.children) : undefined }))
   return filter(buildCategoryTree())
 })
+
+function getServiceTotal(row) {
+  return getEffectiveCategoryServiceIds(row.id).length
+}
+
+function getAppConfigTotal(row) {
+  return getEffectiveCategoryAppConfigIds(row.id).length
+}
+
+function getProductConfigTotal(row) {
+  return getEffectiveCategoryProductConfigIds(row.id).length
+}
 
 function getCapTotal(row) {
   const st = getCategoryStats(row.id)

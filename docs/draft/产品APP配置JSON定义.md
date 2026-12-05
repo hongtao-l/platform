@@ -10,8 +10,6 @@ APP 层面对功能呈现做进一步处理，满足不同客户需求的差异�
 
 ```json
 {
-  "updated_at": "2026-11-17T10:30:00Z",
-
   "app_display": {
     "resolution_display_mode": "pixel",
     "image_interp": {

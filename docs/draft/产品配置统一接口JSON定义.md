@@ -2,9 +2,9 @@
 
 ## 使用场景
 
-平台把四类产品配置（基础 / 物模型 / APP 显示 / 安装指引）存放在同一套配置服务里，**每条配置生成一个独立 ID**。APP 拿到哪个 ID，就取哪一份数据，互不影响。
+平台把五类产品配置（基础 / 配网信息 / 物模型 / APP 显示 / 安装指引）存放在同一套配置服务里，**每条配置生成一个独立 ID**。APP 拿到哪个 ID，就取哪一份数据，互不影响。
 
-> 和之前的差别：以前是四个接口各自返回，现在**接口形态统一、存储统一**，但四份数据仍然分开——靠 `config_id` 区分，APP 按需逐个获取。
+> 和之前的差别：以前是四个接口各自返回，现在**接口形态统一、存储统一**，但各份数据仍然分开——靠 `config_id` 区分，APP 按需逐个获取。
 
 ---
 
@@ -23,7 +23,6 @@ GET /api/v1/product-config/{config_id}
 ```json
 {
   "config_id": "CFG-BASE-20261120-0001",
-  "updated_at": "2026-11-20T10:30:00Z",
   "data": { }
 }
 ```
@@ -58,43 +57,30 @@ GET /api/v1/product-config?ids=CFG-BASE-xxx,CFG-TM-xxx
 | 字段 | 类型 | 说明 |
 |---|---|---|
 | `config_id` | string | 配置索引ID，全局唯一，内容不可变 |
-| `updated_at` | string | 最后更新时间，ISO 8601 |
 | `data` | object | 配置内容，结构由 `type` 决定，见第三节 |
 
-### 2.2 四类配置的 `data` 结构
+### 2.2 五类配置的 `data` 结构
 
 | 配置类型 | 含义 | data 结构 | 字段明细 |
 |---|---|---|---|
-| `base` | 产品基础配置 | `device_type`、`model_image_url`、`network` | [产品基础配置JSON定义.md](产品基础配置JSON定义.md) |
+| `base` | 产品基础配置 | `device_type`、`model_image_url` | [产品基础配置JSON定义.md](产品基础配置JSON定义.md) |
+| `network` | 产品配网信息 | `network`（按通讯方式）、`provisioning_steps[]` | [产品配网信息配置JSON定义.md](产品配网信息配置JSON定义.md) |
 | `thing_model` | 产品物模型配置 | `capabilities[]` | [产品物模型配置JSON定义.md](产品物模型配置JSON定义.md) |
 | `app_display` | 产品 APP 配置 | 分辨率、插值、播放限制、假三目、画面分屏、灯控、低电量 | [产品APP配置JSON定义.md](产品APP配置JSON定义.md) |
 | `install_guide` | 产品安装指引 | `steps[]`（标题 + 媒体 + 文案，多语言） | [产品安装指引配置JSON定义.md](产品安装指引配置JSON定义.md) |
 
 ---
 
-## 三、四类配置的返回示例
+## 三、各类配置的返回示例
 
 **基础配置**
 
 ```json
 {
   "config_id": "CFG-BASE-20261120-0001",
-  "updated_at": "2026-11-20T10:30:00Z",
   "data": {
     "device_type": "ipc_ptz",
-    "model_image_url": "https://cdn.example.com/product/P10086/model.png",
-    "network": {
-      "types": [
-        "wired",
-        "wifi",
-        "cellular"
-      ],
-      "support_dual_band": false,
-      "provisioning_methods": [
-        "ap"
-      ],
-      "default_provisioning_method": "ap"
-    }
+    "model_image_url": "https://cdn.example.com/product/P10086/model.png"
   }
 }
 ```
@@ -106,7 +92,6 @@ GET /api/v1/product-config?ids=CFG-BASE-xxx,CFG-TM-xxx
 ```json
 {
   "config_id": "CFG-THIN-20261120-0001",
-  "updated_at": "2026-11-20T10:30:00Z",
   "data": {
     "capabilities": [
       {
@@ -380,7 +365,6 @@ GET /api/v1/product-config?ids=CFG-BASE-xxx,CFG-TM-xxx
 ```json
 {
   "config_id": "CFG-APPD-20261120-0001",
-  "updated_at": "2026-11-20T10:30:00Z",
   "data": {
     "resolution_display_mode": "pixel",
     "image_interp": {
@@ -440,7 +424,6 @@ GET /api/v1/product-config?ids=CFG-BASE-xxx,CFG-TM-xxx
 ```json
 {
   "config_id": "CFG-INST-20261120-0001",
-  "updated_at": "2026-11-20T10:30:00Z",
   "data": {
     "steps": [
       {

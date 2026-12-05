@@ -12,8 +12,6 @@
 
 ```json
 {
-  "updated_at": "2026-11-17T10:30:00Z",
-
   "capabilities": [
     {
       "identifier": "DeviceProperty",

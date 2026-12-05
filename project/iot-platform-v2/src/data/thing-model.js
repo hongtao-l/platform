@@ -353,10 +353,6 @@ const initialCapabilities = [
   mk(MOD_RECORD.id, 'svc', '-', C('int', 'record_data_interval', 'record_data_interval', '')),
   mk(MOD_RECORD.id, 'svc', '-', C('int', 'pre_record_time', 'pre_record_time', '')),
   mk(MOD_RECORD.id, 'svc', '-', C('int', 'record_duration', 'record_duration', '')),
-  mk(MOD_RECORD.id, 'policy', '-', C('int', 'policy_count', 'policy_count', '')),
-  mk(MOD_RECORD.id, 'policy', '-', C('struct', 'policy_list', 'policy_list', '', { fields: [{ name: 'policy_id', identifier: 'policy_id', dataType: 'string' }, { name: 'policy_type', identifier: 'policy_type', dataType: 'string' }, { name: 'policy_name', identifier: 'policy_name', dataType: 'string' }, { name: 'policy_enable', identifier: 'policy_enable', dataType: 'int' }, { name: 'policy_priority', identifier: 'policy_priority', dataType: 'int' }, { name: 'policy_schedule', identifier: 'policy_schedule', dataType: 'struct' }, { name: 'schedule_count', identifier: 'schedule_count', dataType: 'int' }, { name: 'schedule_list', identifier: 'schedule_list', dataType: 'array' }, { name: 'schedule_id', identifier: 'schedule_id', dataType: 'int' }, { name: 'schedule_name', identifier: 'schedule_name', dataType: 'string' }, { name: 'schedule_type', identifier: 'schedule_type', dataType: 'int' }, { name: 'schedule_enable', identifier: 'schedule_enable', dataType: 'int' }, { name: 'schedule_weekday', identifier: 'schedule_weekday', dataType: 'int' }, { name: 'schedule_starttime', identifier: 'schedule_starttime', dataType: 'int' }, { name: 'schedule_endtime', identifier: 'schedule_endtime', dataType: 'int' }, { name: 'policy_condition', identifier: 'policy_condition', dataType: 'struct' }, { name: 'logic', identifier: 'logic', dataType: 'int' }, { name: 'events', identifier: 'events', dataType: 'array' }, { name: 'policy_services', identifier: 'policy_services', dataType: 'array' }, { name: 'service_id', identifier: 'service_id', dataType: 'string' }, { name: 'service_param', identifier: 'service_param', dataType: 'struct' }, { name: 'record', identifier: 'record', dataType: 'int' }, { name: 'pre_record_sec', identifier: 'pre_record_sec', dataType: 'int' }, { name: 'record_duration', identifier: 'record_duration', dataType: 'int' }, { name: 'post_record_sec', identifier: 'post_record_sec', dataType: 'int' }, { name: 'record_interval', identifier: 'record_interval', dataType: 'int' }] })),
-  mk(MOD_RECORD.id, 'policy', '-', C('int', 'policy_count', 'policy_count', '')),
-  mk(MOD_RECORD.id, 'policy', '-', C('struct', 'policy_list', 'policy_list', '', { fields: [{ name: 'policy_id', identifier: 'policy_id', dataType: 'string' }, { name: 'policy_type', identifier: 'policy_type', dataType: 'string' }, { name: 'policy_name', identifier: 'policy_name', dataType: 'string' }, { name: 'policy_enable', identifier: 'policy_enable', dataType: 'int' }, { name: 'policy_priority', identifier: 'policy_priority', dataType: 'int' }, { name: 'policy_schedule', identifier: 'policy_schedule', dataType: 'struct' }, { name: 'policy_condition', identifier: 'policy_condition', dataType: 'struct' }, { name: 'logic', identifier: 'logic', dataType: 'int' }, { name: 'events', identifier: 'events', dataType: 'array' }, { name: 'policy_services', identifier: 'policy_services', dataType: 'array' }, { name: 'service_id', identifier: 'service_id', dataType: 'string' }, { name: 'service_param', identifier: 'service_param', dataType: 'struct' }, { name: 'record', identifier: 'record', dataType: 'int' }, { name: 'pre_record_sec', identifier: 'pre_record_sec', dataType: 'int' }, { name: 'record_duration', identifier: 'record_duration', dataType: 'int' }, { name: 'post_record_sec', identifier: 'post_record_sec', dataType: 'int' }, { name: 'record_interval', identifier: 'record_interval', dataType: 'int' }] })),
   mk(MOD_RECORD.id, 'prop', 'rw', C('int', 'picture_enable', 'picture_enable', '')),
   mk(MOD_RECORD.id, 'prop', 'rw', C('int', 'storage_days', 'storage_days', '')),
   mk(MOD_RECORD.id, 'prop', 'rw', C('string', 'picture_format', 'picture_format', '')),
@@ -369,13 +365,6 @@ const initialCapabilities = [
   mk(MOD_WORKMODE.id, 'prop', 'ro', C('int', 'current_work_mode_id', '当前工作模式ID', '当前工作模式ID')),
   mk(MOD_WORKMODE.id, 'prop', 'rw', C('struct', 'work_mode_list', 'work_mode_list', '', { fields: [{ name: '工作模式ID', identifier: 'work_mode_id', dataType: 'int' }, { name: '工作模式名称', identifier: 'work_mode_name', dataType: 'string' }, { name: 'work_mode_param', identifier: 'work_mode_param', dataType: 'struct' }] })),
   mk(MOD_WORKMODE.id, 'svc', '-', C('int', 'work_mode_id', '切换后的工作模式ID', '切换后的工作模式ID')),
-  mk(MOD_WORKMODE.id, 'policy', '-', C('string', 'policy_id', '策略ID', '策略ID，编号；')),
-  mk(MOD_WORKMODE.id, 'policy', '-', C('string', 'policy_type', '策略类型', '策略类型；')),
-  mk(MOD_WORKMODE.id, 'policy', '-', C('string', 'policy_name', '策略名称', '策略名称')),
-  mk(MOD_WORKMODE.id, 'policy', '-', C('int', 'policy_enable', 'policy_enable', '0.禁用；1.使用')),
-  mk(MOD_WORKMODE.id, 'policy', '-', C('int', 'policy_priority', '策略优先级', '策略优先级，1～10，数值越低，优先级越高', { min: 1, max: 10 })),
-  mk(MOD_WORKMODE.id, 'policy', '-', C('struct', 'policy_condition', 'policy_condition', '', { fields: [{ name: 'logic', identifier: 'logic', dataType: 'int' }, { name: 'events', identifier: 'events', dataType: 'array' }] })),
-  mk(MOD_WORKMODE.id, 'policy', '-', C('struct', 'policy_services', '策略动作', '策略动作，一个策略可以有多个动作，每个动作是某个能力项的操作；', { fields: [{ name: 'Service能力项ID', identifier: 'service_key', dataType: 'string' }, { name: 'service_param', identifier: 'service_param', dataType: 'struct' }, { name: 'work_mode_id', identifier: 'work_mode_id', dataType: 'int' }] })),
   mk(MOD_LIGHT.id, 'prop', 'ro', C('int', 'light_count', '设备拥有的灯光数量', '设备拥有的灯光数量')),
   mk(MOD_LIGHT.id, 'prop', 'rw', C('struct', 'light_list', 'light_list', '', { fields: [{ name: '灯光ID', identifier: 'light_id', dataType: 'int' }, { name: '灯光名称', identifier: 'light_name', dataType: 'string' }, { name: '灯光是否启用', identifier: 'light_enable', dataType: 'int' }, { name: '灯光类型', identifier: 'light_type', dataType: 'int' }, { name: '支持的灯光模式', identifier: 'light_mode_ability', dataType: 'int' }, { name: '灯光模式', identifier: 'light_mode', dataType: 'int' }, { name: '持续时长', identifier: 'light_duration', dataType: 'int' }, { name: '亮度值', identifier: 'brightness', dataType: 'int' }, { name: '色温值', identifier: 'colortemp', dataType: 'int' }, { name: 'color_mode', identifier: 'color_mode', dataType: 'int' }, { name: 'RGB颜色值', identifier: 'color_rgb', dataType: 'string' }, { name: 'HSV颜色值', identifier: 'color_hsv', dataType: 'string' }, { name: '闪烁次数', identifier: 'flash_count', dataType: 'int' }, { name: '闪烁间隔', identifier: 'flash_interval', dataType: 'int' }] })),
   mk(MOD_LIGHT.id, 'svc', '-', C('int', 'light_id', '要切换的灯光ID', '要切换的灯光ID')),
@@ -478,10 +467,6 @@ const initialCapabilities = [
   mk(MOD_AROMA.id, 'svc', '-', C('int', 'spray_interval', '喷雾间隔', '喷雾间隔，单位秒；')),
   mk(MOD_AROMA.id, 'svc', '-', C('int', 'spray_gear', '喷雾档位', '喷雾档位：1.浓香；2.淡香；3.清香；4.超淡香；5.超微香；6.超清香')),
   mk(MOD_AROMA.id, 'svc', '-', C('int', 'spray_mode', '喷雾模式', '喷雾模式：1.标准；2.自定义；')),
-  mk(MOD_AROMA.id, 'policy', '-', C('int', 'policy_count', 'policy_count', '')),
-  mk(MOD_AROMA.id, 'policy', '-', C('struct', 'policy_list', 'policy_list', '', { fields: [{ name: 'policy_id', identifier: 'policy_id', dataType: 'string' }, { name: 'policy_type', identifier: 'policy_type', dataType: 'string' }, { name: 'policy_name', identifier: 'policy_name', dataType: 'string' }, { name: 'policy_enable', identifier: 'policy_enable', dataType: 'int' }, { name: 'policy_priority', identifier: 'policy_priority', dataType: 'int' }, { name: 'policy_schedule', identifier: 'policy_schedule', dataType: 'struct' }, { name: 'schedule_count', identifier: 'schedule_count', dataType: 'int' }, { name: 'schedule_list', identifier: 'schedule_list', dataType: 'array' }, { name: 'schedule_id', identifier: 'schedule_id', dataType: 'int' }, { name: 'schedule_name', identifier: 'schedule_name', dataType: 'string' }, { name: 'schedule_type', identifier: 'schedule_type', dataType: 'int' }, { name: 'schedule_enable', identifier: 'schedule_enable', dataType: 'int' }, { name: 'schedule_weekday', identifier: 'schedule_weekday', dataType: 'int' }, { name: 'schedule_starttime', identifier: 'schedule_starttime', dataType: 'int' }, { name: 'schedule_endtime', identifier: 'schedule_endtime', dataType: 'int' }, { name: 'policy_condition', identifier: 'policy_condition', dataType: 'struct' }, { name: 'logic', identifier: 'logic', dataType: 'int' }, { name: 'events', identifier: 'events', dataType: 'array' }, { name: 'policy_services', identifier: 'policy_services', dataType: 'array' }, { name: 'service_id', identifier: 'service_id', dataType: 'string' }, { name: 'service_param', identifier: 'service_param', dataType: 'struct' }, { name: 'record', identifier: 'record', dataType: 'int' }, { name: 'pre_record_sec', identifier: 'pre_record_sec', dataType: 'int' }, { name: 'record_duration', identifier: 'record_duration', dataType: 'int' }, { name: 'post_record_sec', identifier: 'post_record_sec', dataType: 'int' }, { name: 'record_interval', identifier: 'record_interval', dataType: 'int' }] })),
-  mk(MOD_AROMA.id, 'policy', '-', C('int', 'schedule_count', '时间计划数量', '时间计划数量')),
-  mk(MOD_AROMA.id, 'policy', '-', C('struct', 'schedule_list', 'schedule_list', '', { fields: [{ name: '计划ID', identifier: 'schedule_id', dataType: 'int' }, { name: '计划名称', identifier: 'schedule_name', dataType: 'string' }, { name: '0 单次', identifier: 'schedule_type', dataType: 'int' }, { name: '是否启用', identifier: 'schedule_enable', dataType: 'int' }, { name: '星期掩码', identifier: 'schedule_weekday', dataType: 'int' }, { name: '开始时间', identifier: 'schedule_starttime', dataType: 'int' }, { name: '结束时间', identifier: 'schedule_endtime', dataType: 'int' }, { name: '单次计划日期', identifier: 'schedule_date', dataType: 'string' }] })),
 ]
 
 const initialCapItems = [
@@ -601,10 +586,6 @@ const initialCapItems = [
     params: ['local_record_status', 'record_error_code', 'cloud_record_status', 'cloud_record_error_code'] },
   { id: nextId(), moduleId: MOD_RECORD.id, name: '录像能力业务能力项', identifier: 'RecordService', capType: 'svc', updateTime: '2026-11-13 10:00:00',
     params: ['record_mode', 'record_streamid', 'record_data_format', 'record_data_interval', 'pre_record_time', 'record_duration'] },
-  { id: nextId(), moduleId: MOD_RECORD.id, name: '定时录像策略定义', identifier: 'LocalScheduleRecordPolicy', capType: 'policy', updateTime: '2026-11-13 10:00:00',
-    params: ['policy_count', 'policy_list'] },
-  { id: nextId(), moduleId: MOD_RECORD.id, name: '事件录像策略定义', identifier: 'LocalEventRecordPolicy', capType: 'policy', updateTime: '2026-11-13 10:00:00',
-    params: ['policy_count', 'policy_list'] },
   { id: nextId(), moduleId: MOD_RECORD.id, name: '云图片能力项', identifier: 'CloudPictureProperty', capType: 'prop', updateTime: '2026-11-13 10:00:00',
     params: ['picture_enable', 'storage_days', 'picture_format'] },
   { id: nextId(), moduleId: MOD_RECORD.id, name: '抓图服务能力项', identifier: 'RecordSnapshotService', capType: 'svc', updateTime: '2026-11-13 10:00:00',
@@ -613,8 +594,6 @@ const initialCapItems = [
     params: ['work_mode_count', 'current_work_mode_id', 'work_mode_list'] },
   { id: nextId(), moduleId: MOD_WORKMODE.id, name: '工作模式切换业务能力项', identifier: 'WorkModeSwitchService', capType: 'svc', updateTime: '2026-11-13 10:00:00',
     params: ['work_mode_id'] },
-  { id: nextId(), moduleId: MOD_WORKMODE.id, name: 'AOV工作模式切换策略', identifier: 'AOVWorkModeSwitchPolicy', capType: 'policy', updateTime: '2026-11-13 10:00:00',
-    params: ['policy_id', 'policy_type', 'policy_name', 'policy_enable', 'policy_priority', 'policy_condition', 'policy_services'] },
   { id: nextId(), moduleId: MOD_LIGHT.id, name: '设备灯光参数定义能力项', identifier: 'LightProperty', capType: 'prop', updateTime: '2026-11-13 10:00:00',
     params: ['light_count', 'light_list'] },
   { id: nextId(), moduleId: MOD_LIGHT.id, name: '灯光切换业务能力项', identifier: 'LightSwitchService', capType: 'svc', updateTime: '2026-11-13 10:00:00',
@@ -673,8 +652,6 @@ const initialCapItems = [
     params: ['spray_id', 'spay_duration', 'spray_interval', 'spray_gear', 'spray_mode'] },
   { id: nextId(), moduleId: MOD_AROMA.id, name: '香薰机喷头喷雾业务能力项', identifier: 'SprayService', capType: 'svc', updateTime: '2026-11-13 10:00:00',
     params: ['spray_id', 'spay_duration', 'spray_interval', 'spray_gear', 'spray_mode'] },
-  { id: nextId(), moduleId: MOD_AROMA.id, name: '香薰机定时策略', identifier: 'SpraySchedulePolicy', capType: 'policy', updateTime: '2026-11-13 10:00:00',
-    params: ['policy_count', 'policy_list', 'schedule_count', 'schedule_list'] },
 ]
 
 
@@ -853,6 +830,8 @@ export const store = reactive({
   capabilities: JSON.parse(JSON.stringify(initialCapabilities)),
   categoryCaps: JSON.parse(JSON.stringify(initialCategoryCaps)),
   categoryLegacyCaps: [],  // 类目↔老能力关联
+  categoryServices: [],    // 类目↔平台服务 { categoryId, serviceId, excluded }
+  categoryAppConfigs: [],  // 类目↔APP配置项 { categoryId, appConfigId, excluded }
   customModules: [],       // 企业自定义模块
   customCapabilities: [],  // 企业自定义能力
   legacyModules: JSON.parse(JSON.stringify(initialLegacyModules)),
@@ -887,6 +866,8 @@ export function removeCategory(id) {
   store.categories = store.categories.filter(c => !ids.includes(c.id))
   store.categoryCaps = store.categoryCaps.filter(cc => !ids.includes(cc.categoryId))
   store.categoryLegacyCaps = store.categoryLegacyCaps.filter(cc => !ids.includes(cc.categoryId))
+  store.categoryServices = store.categoryServices.filter(cc => !ids.includes(cc.categoryId))
+  store.categoryAppConfigs = store.categoryAppConfigs.filter(cc => !ids.includes(cc.categoryId))
 }
 
 // ===== 类目树辅助 =====
@@ -1040,6 +1021,119 @@ export function getCategoryLinkedLegacyCapIds(categoryId) {
   return store.categoryLegacyCaps.filter(cc => cc.categoryId === categoryId).map(cc => cc.capabilityId)
 }
 
+// ===================== 类目 ↔ 平台服务 =====================
+// 一条记录 = 该类目对某个服务的设置：excluded=从父级继承里移除，enabled=是否支持
+export function getCategoryServiceRows(categoryId) {
+  const cat = store.categories.find(c => c.id === categoryId)
+  if (!cat) return []
+  const own = store.categoryServices.filter(x => x.categoryId === categoryId)
+  const ownMap = new Map(own.map(x => [x.serviceId, x]))
+  const rows = []
+  const seen = new Set()
+  // 父级带来的服务
+  if (cat.parentId != null) {
+    getCategoryServiceRows(cat.parentId).forEach((pr) => {
+      const o = ownMap.get(pr.id)
+      if (o && o.excluded) return
+      seen.add(pr.id)
+      rows.push({
+        ...pr,
+        source: 'inherited',
+        enabled: o && typeof o.enabled === 'boolean' ? o.enabled : pr.enabled
+      })
+    })
+  }
+  // 本级新增
+  own.forEach((o) => {
+    if (o.excluded || seen.has(o.serviceId)) return
+    const svc = store.services.find(x => x.id === o.serviceId)
+    if (!svc) return
+    rows.push({ ...svc, source: 'own', enabled: o.enabled !== false })
+  })
+  return rows
+}
+
+export function getEffectiveCategoryServiceIds(categoryId) {
+  return getCategoryServiceRows(categoryId).filter(r => r.enabled).map(r => r.id)
+}
+
+// 批量加入（从全集里选）
+export function addCategoryServices(categoryId, serviceIds) {
+  const cat = store.categories.find(c => c.id === categoryId)
+  if (!cat) return
+  const ownMap = new Map(
+    store.categoryServices.filter(x => x.categoryId === categoryId).map(x => [x.serviceId, x])
+  )
+  serviceIds.forEach((id) => {
+    const rec = ownMap.get(id)
+    if (rec) {
+      rec.excluded = false
+      if (typeof rec.enabled !== 'boolean') rec.enabled = true
+      return
+    }
+    store.categoryServices.push({ categoryId, serviceId: id, excluded: false, enabled: true })
+  })
+}
+
+// 从当前类目移除：父级带来的记排除，本级加的直接删
+export function removeCategoryService(categoryId, serviceId) {
+  const cat = store.categories.find(c => c.id === categoryId)
+  if (!cat) return
+  store.categoryServices = store.categoryServices.filter(
+    x => !(x.categoryId === categoryId && x.serviceId === serviceId)
+  )
+  if (cat.parentId != null) {
+    const inherited = getCategoryServiceRows(cat.parentId).some(r => r.id === serviceId)
+    if (inherited) {
+      store.categoryServices.push({ categoryId, serviceId, excluded: true })
+    }
+  }
+}
+
+// 设置是否支持
+export function setCategoryServiceEnabled(categoryId, serviceId, enabled) {
+  const rec = store.categoryServices.find(
+    x => x.categoryId === categoryId && x.serviceId === serviceId
+  )
+  if (rec) {
+    rec.enabled = enabled
+    rec.excluded = false
+    return
+  }
+  store.categoryServices.push({ categoryId, serviceId, excluded: false, enabled })
+}
+
+// ===================== 类目 ↔ APP 配置项 =====================
+// 当前只有摄像机类目用到；子类目完全继承父级，不可增删
+export const APP_CONFIG_ITEMS = [
+  { id: 'resolution_display_mode', name: '分辨率显示模式', group: '显示', descr: 'APP 端按通俗标识还是像素规格展示分辨率' },
+  { id: 'interp', name: '插值设置', group: '显示', descr: '图片 / 视频插值开关与目标尺寸' },
+  { id: 'app_security', name: 'App 安全', group: '播放', descr: '视频播放时长限制与预警' },
+  { id: 'fake_triple', name: '假三目设置', group: '显示', descr: '多目产品在 APP 端的混合流展示与裁剪' },
+  { id: 'layout_split', name: '画面分屏', group: '显示', descr: '多路视频流的拼接 / 拆分配置' },
+  { id: 'light_switch', name: '灯控开关显示', group: '硬件', descr: 'APP 首页是否显示灯光控制开关与时长' },
+  { id: 'low_battery', name: '低电量保护', group: '硬件', descr: '低电量阈值与禁用功能' }
+]
+
+export const PRODUCT_CONFIG_ITEMS = [
+  { id: 'network', name: '配网信息', descr: '通讯方式、配网方式与配网步骤' },
+  { id: 'install_guide', name: '安装指引', descr: '引导用户完成安装与激活，APPs 激活页展示' }
+]
+
+export function getEffectiveCategoryAppConfigIds(categoryId) {
+  const cat = store.categories.find(c => c.id === categoryId)
+  if (!cat) return []
+  // 子类目：完全跟随父级
+  if (cat.parentId != null) return getEffectiveCategoryAppConfigIds(cat.parentId)
+  return store.categoryAppConfigs
+    .filter(x => x.categoryId === categoryId && !x.excluded)
+    .map(x => x.appConfigId)
+}
+
+// 产品配置项（配网信息 / 安装指引）所有类目通用，不按类目挂载
+export function getEffectiveCategoryProductConfigIds() {
+  return PRODUCT_CONFIG_ITEMS.map(i => i.id)
+}
 export function getCapLinkedCategoryIds(capabilityId) {
   return store.categoryCaps.filter(cc => cc.capabilityId === capabilityId).map(cc => cc.categoryId)
 }
@@ -1625,6 +1719,7 @@ const initialServices = [
 ]
 store.services = JSON.parse(JSON.stringify(initialServices))
 
+
 export function getAlgorithmServiceId(algorithmId) {
   const svc = store.services.find(s => s.algorithmIds.includes(algorithmId))
   return svc ? svc.serviceId : '-'
@@ -1810,3 +1905,13 @@ function _updateEventRefCounts() {
     } catch { a.referencedCount = 0 }
   })
 }
+
+
+// ===================== 类目演示数据 =====================
+// 摄像机通用（父级）：3 个平台服务 + 7 个 APP 配置项
+;[1, 2, 7].forEach(sid => store.categoryServices.push({ categoryId: _catIpc, serviceId: sid, excluded: false, enabled: true }))
+APP_CONFIG_ITEMS.forEach(item => store.categoryAppConfigs.push({ categoryId: _catIpc, appConfigId: item.id, excluded: false }))
+// 长电球机（子类目）：移除父级的「低功耗PIR检测」
+store.categoryServices.push({ categoryId: _catPtz, serviceId: 7, excluded: true })
+// 低功耗摄像机（子类目）：继承父级全部服务，再加一个
+store.categoryServices.push({ categoryId: _catLowCam, serviceId: 3, excluded: false, enabled: true })
