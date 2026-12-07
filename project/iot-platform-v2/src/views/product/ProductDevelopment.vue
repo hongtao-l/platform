@@ -221,39 +221,6 @@
         <el-form-item label="产品描述">
           <el-input v-model="createForm.description" type="textarea" :rows="4" placeholder="请输入产品描述" maxlength="200" show-word-limit />
         </el-form-item>
-
-        <!-- ===== 网络信息 ===== -->
-        <div class="drawer-section-title">网络信息</div>
-
-        <el-form-item label="联网方式" required>
-          <el-checkbox-group v-model="createForm.netTypes">
-            <el-checkbox v-for="t in NET_TYPES" :key="t.value" :value="t.value">{{ t.label }}</el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-
-        <el-form-item v-if="hasWifi" label="是否支持 5GHz">
-          <el-radio-group v-model="createForm.supportDualBand">
-            <el-radio value="no">否</el-radio>
-            <el-radio value="yes">是</el-radio>
-          </el-radio-group>
-        </el-form-item>
-
-        <el-form-item label="配网方式" required>
-          <el-checkbox-group v-model="createForm.provisioningMethods" @change="syncDefaultProvision">
-            <el-checkbox v-for="m in provisionOptions" :key="m.value" :value="m.value">{{ m.label }}</el-checkbox>
-          </el-checkbox-group>
-        </el-form-item>
-
-        <el-form-item label="默认配网方式" required>
-          <el-select v-model="createForm.defaultProvisioningMethod" placeholder="请选择默认配网方式" style="width:100%">
-            <el-option
-              v-for="m in selectedProvisionOptions"
-              :key="m.value"
-              :label="m.label"
-              :value="m.value"
-            />
-          </el-select>
-        </el-form-item>
       </el-form>
 
       <template #footer>
@@ -270,7 +237,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch } from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -364,67 +331,11 @@ const createForm = reactive({
   category: '',
   name: '',
   model: '',
-  description: '',
-  // 网络信息
-  netTypes: ['wifi'],
-  supportDualBand: 'no',
-  provisioningMethods: ['ap'],
-  defaultProvisioningMethod: 'ap'
+  description: ''
 })
 const createFormRef = ref(null)
 const createSubmitting = ref(false)
 const imageFileList = ref([])
-
-// ===== 网络信息 =====
-const NET_TYPES = [
-  { label: '有线', value: 'wired' },
-  { label: 'WIFI', value: 'wifi' },
-  { label: '移动网络', value: 'cellular' }
-]
-
-const PROVISION_ALL = [
-  { label: 'AP', value: 'ap' },
-  { label: '声音', value: 'sound' },
-  { label: 'smartlink', value: 'smartlink' },
-  { label: '摄像机识别二维码添加', value: 'qr_camera' },
-  { label: '局域网', value: 'lan' },
-  { label: 'APP扫码添加', value: 'qr_app' },
-  { label: '蓝牙添加', value: 'ble' }
-]
-
-// 不含 WIFI 时只保留扫码两类
-const PROVISION_NON_WIFI = [
-  { label: '扫描机身二维码', value: 'qr_app' },
-  { label: '摄像头扫码', value: 'qr_camera' }
-]
-
-const hasWifi = computed(() => createForm.netTypes.includes('wifi'))
-const provisionOptions = computed(() => (hasWifi.value ? PROVISION_ALL : PROVISION_NON_WIFI))
-const selectedProvisionOptions = computed(() =>
-  provisionOptions.value.filter(o => createForm.provisioningMethods.includes(o.value))
-)
-
-// 默认配网方式必须落在已选配网方式内
-function syncDefaultProvision() {
-  const allowed = selectedProvisionOptions.value.map(o => o.value)
-  if (!allowed.includes(createForm.defaultProvisioningMethod)) {
-    createForm.defaultProvisioningMethod = allowed[0] || ''
-  }
-}
-
-// 联网方式变化 → 收敛配网方式
-watch(() => createForm.netTypes.slice(), () => {
-  const allowed = provisionOptions.value.map(o => o.value)
-  const kept = createForm.provisioningMethods.filter(v => allowed.includes(v))
-  if (kept.length) {
-    createForm.provisioningMethods = kept
-  } else {
-    // 不含 WIFI：扫码两类默认全选；含 WIFI：默认 AP
-    createForm.provisioningMethods = hasWifi.value ? ['ap'] : allowed.slice()
-  }
-  if (!hasWifi.value) createForm.supportDualBand = 'no'
-  syncDefaultProvision()
-}, { immediate: true })
 
 // 企业远程搜索
 const ALL_COMPANIES = [
@@ -452,11 +363,7 @@ function handleCreate() {
     category: '',
     name: '',
     model: '',
-    description: '',
-    netTypes: ['wifi'],
-    supportDualBand: 'no',
-    provisioningMethods: ['ap'],
-    defaultProvisioningMethod: 'ap'
+    description: ''
   })
   imageFileList.value = []
   createDialogVisible.value = true
@@ -465,9 +372,6 @@ async function handleCreateSubmit(andDevelop = false) {
   if (!createForm.company) { ElMessage.warning('请选择产品归属企业'); return }
   if (!createForm.category) { ElMessage.warning('请选择产品类目'); return }
   if (!createForm.name.trim()) { ElMessage.warning('请输入产品名称'); return }
-  if (!createForm.netTypes.length) { ElMessage.warning('请至少选择一种联网方式'); return }
-  if (!createForm.provisioningMethods.length) { ElMessage.warning('请至少选择一种配网方式'); return }
-  if (!createForm.defaultProvisioningMethod) { ElMessage.warning('请选择默认配网方式'); return }
 
   createSubmitting.value = true
   try {
@@ -481,12 +385,6 @@ async function handleCreateSubmit(andDevelop = false) {
       category: createForm.category,
       devMethod: createForm.devMethod,
       description: createForm.description.trim(),
-      network: {
-        types: [...createForm.netTypes],
-        supportDualBand: hasWifi.value ? createForm.supportDualBand : 'no',
-        provisioningMethods: [...createForm.provisioningMethods],
-        defaultProvisioningMethod: createForm.defaultProvisioningMethod
-      },
       sourceCompany: '本公司',
       status: 'developing',
       authInfo: '未授权',
