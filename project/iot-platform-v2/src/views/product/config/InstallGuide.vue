@@ -90,6 +90,9 @@
         点击左上角 <b>+</b> 添加第一个安装指引步骤
       </div>
     </section>
+
+    <!-- 右侧：APP 预览 -->
+    <InstallGuidePreview :steps="model.steps" :active-index="activeIndex" />
   </div>
 </template>
 
@@ -98,6 +101,7 @@ import { ref, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { InfoFilled } from '@element-plus/icons-vue'
 import LangField from '@/components/LangField.vue'
+import InstallGuidePreview from './InstallGuidePreview.vue'
 
 const props = defineProps({
   model: { type: Object, required: true }

@@ -1,12 +1,12 @@
 <template>
   <div class="flex flex-1 min-w-0 overflow-hidden">
-    <div class="page-container config-page flex-1 min-w-0 overflow-auto flex flex-col" :class="{ 'embedded-config': definitionOnly }">
+    <div class="page-container config-page flex-1 min-w-0 overflow-auto flex flex-col" :class="{ 'embedded-config': isEmbedded }">
     <!-- 页面头部 -->
-    <div :class="definitionOnly ? 'w-full p-0 space-y-4' : 'w-full p-4 pb-16 space-y-4 flex-1'">
-      <PageBackBar v-if="!definitionOnly" title="开发产品" back-label="返回列表" @back="handleBack" />
+    <div :class="isEmbedded ? 'w-full p-0 space-y-4' : 'w-full p-4 pb-16 space-y-4 flex-1'">
+      <PageBackBar v-if="!isEmbedded" title="开发产品" back-label="返回列表" @back="handleBack" />
 
       <!-- 产品信息卡片 -->
-      <div v-if="!definitionOnly" class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-4">
+      <div v-if="!isEmbedded" class="bg-white rounded-lg border border-slate-200 p-5 shadow-sm space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div class="flex items-center space-x-3 min-w-0">
             <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-sky-500 to-blue-600 flex items-center justify-center text-white shadow-sm shadow-sky-500/20 flex-shrink-0">
@@ -61,40 +61,19 @@
         </div>
       </div>
 
-      <!-- 步骤条 -->
-      <nav v-if="!definitionOnly" class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
+      <!-- 步骤条（无 APP 配置项的类目自动省略该步） -->
+      <nav v-if="!definitionOnly && !isSingleStep" class="bg-white rounded-lg border border-slate-200 p-4 shadow-sm">
         <ol class="flex items-center w-full">
-          <li class="flex items-center space-x-3 flex-shrink-0 cursor-pointer" @click="currentStep = 0">
-            <span class="flex items-center justify-center w-6 h-6 rounded-full border-2 bg-white font-mono text-xs font-bold" :class="currentStep === 0 ? 'border-sky-600 text-sky-600' : (currentStep > 0 ? 'border-sky-500 text-sky-500' : 'border-slate-200 text-slate-400')">1</span>
-            <div class="text-xs">
-              <span class="block" :class="currentStep === 0 ? 'font-semibold text-sky-700' : 'font-medium text-slate-600'">功能定义与配置</span>
-              <span class="text-[10px] text-slate-400 font-normal">物模型能力配置 ({{ standardCapTree.length }}项就绪)</span>
-            </div>
-          </li>
-          <div aria-hidden="true" class="stepper-connector mx-4" />
-          <li class="flex items-center space-x-3 flex-shrink-0 cursor-pointer" @click="currentStep = 1">
-            <span class="flex items-center justify-center w-6 h-6 rounded-full border-2 bg-white font-mono text-xs font-bold" :class="currentStep === 1 ? 'border-sky-600 text-sky-600' : (currentStep > 1 ? 'border-sky-500 text-sky-500' : 'border-slate-200 text-slate-400')">2</span>
-            <div class="text-xs">
-              <span class="block" :class="currentStep === 1 ? 'font-semibold text-sky-700' : 'font-medium text-slate-600'">APP配置</span>
-              <span class="text-[10px] text-slate-400 font-normal">控制面板显示与交互</span>
-            </div>
-          </li>
-          <div aria-hidden="true" class="stepper-connector mx-4" />
-          <li class="flex items-center space-x-3 flex-shrink-0 cursor-pointer" @click="currentStep = 2">
-            <span class="flex items-center justify-center w-6 h-6 rounded-full border-2 bg-white font-mono text-xs font-bold" :class="currentStep === 2 ? 'border-sky-600 text-sky-600' : (currentStep > 2 ? 'border-sky-500 text-sky-500' : 'border-slate-200 text-slate-400')">3</span>
-            <div class="text-xs">
-              <span class="block" :class="currentStep === 2 ? 'font-semibold text-sky-700' : 'font-medium text-slate-600'">产品配置</span>
-              <span class="text-[10px] text-slate-400 font-normal">配网信息 / 安装指引</span>
-            </div>
-          </li>
-          <div aria-hidden="true" class="stepper-connector mx-4" />
-          <li class="flex items-center space-x-3 flex-shrink-0 cursor-pointer" @click="currentStep = 3">
-            <span class="flex items-center justify-center w-6 h-6 rounded-full border-2 bg-white font-mono text-xs font-bold" :class="currentStep === 3 ? 'border-sky-600 text-sky-600' : 'border-slate-200 text-slate-400'">4</span>
-            <div class="text-xs">
-              <span class="block" :class="currentStep === 3 ? 'font-semibold text-sky-700' : 'font-medium text-slate-600'">平台服务 &amp; 发布</span>
-              <span class="text-[10px] text-slate-400 font-normal">数据流转规则与固件联调</span>
-            </div>
-          </li>
+          <template v-for="(s, i) in steps" :key="s.index">
+            <div v-if="i > 0" aria-hidden="true" class="stepper-connector mx-4" />
+            <li class="flex items-center space-x-3 flex-shrink-0 cursor-pointer" @click="currentStep = s.index">
+              <span class="flex items-center justify-center w-6 h-6 rounded-full border-2 bg-white font-mono text-xs font-bold" :class="currentStep === s.index ? 'border-sky-600 text-sky-600' : (currentStep > s.index ? 'border-sky-500 text-sky-500' : 'border-slate-200 text-slate-400')">{{ i + 1 }}</span>
+              <div class="text-xs">
+                <span class="block" :class="currentStep === s.index ? 'font-semibold text-sky-700' : 'font-medium text-slate-600'">{{ s.title }}</span>
+                <span class="text-[10px] text-slate-400 font-normal">{{ s.subtitle }}</span>
+              </div>
+            </li>
+          </template>
         </ol>
       </nav>
 
@@ -337,7 +316,7 @@
     </div>
 
     <!-- 底部操作条 -->
-    <footer v-if="!definitionOnly" class="sticky bottom-0 z-20 h-16 bg-white border-t border-slate-200 px-4 flex items-center justify-between shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.03)] flex-shrink-0">
+    <footer v-if="!definitionOnly && !isSingleStep" class="sticky bottom-0 z-20 h-16 bg-white border-t border-slate-200 px-4 flex items-center justify-between shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.03)] flex-shrink-0">
       <div class="flex items-center space-x-2 text-xs text-slate-500">
         <span class="w-2 h-2 rounded-full bg-emerald-500" />
         <span>已自动保存至云端草稿</span>
@@ -1121,10 +1100,16 @@ import AppPanel from './config/AppPanel.vue'
 
 const props = defineProps({
   definitionOnly: { type: Boolean, default: false },
+  // 只渲染指定步骤（0~3），用于在弹窗内单独配置某一步，不显示步骤条与底部操作条
+  stepOnly: { type: Number, default: null },
   initialId: { type: String, default: '' },
   initialName: { type: String, default: '' },
   initialCategory: { type: String, default: '' }
 })
+
+const isSingleStep = computed(() => props.stepOnly !== null && props.stepOnly !== undefined)
+// 弹窗内嵌模式：不显示返回栏、产品信息卡、步骤条与底部操作条
+const isEmbedded = computed(() => props.definitionOnly || isSingleStep.value)
 
 const route = useRoute()
 const router = useRouter()
@@ -1142,6 +1127,9 @@ const appConfigKeys = computed(() => {
   )
   return cat ? getEffectiveCategoryAppConfigIds(cat.id) : []
 })
+
+// 类目未挂载 APP 配置项时，整个「APP配置」步骤不展示
+const hasAppConfig = computed(() => appConfigKeys.value.length > 0)
 const productDescription = computed(() =>
   productCategory.value === '香薰机'
     ? '支持超声波冷雾雾化、多色情境氛围灯联动及定时喷雾逻辑'
@@ -1155,15 +1143,14 @@ const customEmptyDesc = computed(() =>
     ? '当平台标准物模型无法满足该香薰机专属业务（如精油余量探测、雾化片压电陶瓷振荡频段校准）时，可在此进行自主扩展。'
     : `当平台标准物模型无法满足「${productCategory.value || '该产品'}」专属业务时，可在此进行自主扩展。`
 )
-const footerNextLabel = computed(() =>
-  currentStep.value === 0
-    ? '保存并下一步: APP 配置'
-    : currentStep.value === 1
-      ? '保存并下一步: 产品配置'
-      : currentStep.value === 2
-        ? '保存并下一步: 平台服务'
-        : '保存并完成'
-)
+const footerNextLabel = computed(() => {
+  if (currentStep.value === 0) {
+    return hasAppConfig.value ? '保存并下一步: APP 配置' : '保存并下一步: 产品配置'
+  }
+  if (currentStep.value === 1) return '保存并下一步: 产品配置'
+  if (currentStep.value === 2) return '保存并下一步: 平台服务'
+  return '保存并完成'
+})
 
 function copyProductId() {
   navigator.clipboard.writeText(productId.value)
@@ -1174,7 +1161,7 @@ function copyProductId() {
 function handleFooterNext() {
   if (currentStep.value === 0) {
     ElMessage.success('已保存功能定义与配置')
-    currentStep.value = 1
+    currentStep.value = hasAppConfig.value ? 1 : 2
   } else if (currentStep.value === 1) {
     ElMessage.success('已保存 APP 配置')
     currentStep.value = 2
@@ -1188,8 +1175,13 @@ function handleFooterNext() {
 }
 
 // ===== 步骤导航 =====
-const initialStep = props.definitionOnly ? 0 : Number(route.query.step)
+const initialStep = props.definitionOnly
+  ? 0
+  : (isSingleStep.value ? props.stepOnly : Number(route.query.step))
 const currentStep = ref([0, 1, 2, 3].includes(initialStep) ? initialStep : 0)
+
+// 类目未挂载 APP 配置项时，不允许停在「APP配置」步骤（弹窗单步模式除外）
+if (!isSingleStep.value && currentStep.value === 1 && !hasAppConfig.value) currentStep.value = 2
 
 // new：已去掉 网络配置/设备能力/镜头能力配置/麦克风能力配置 四个子 tab
 // APP 控制面板示例展开状态
@@ -1467,6 +1459,19 @@ const standardCapTree = computed(() => {
     g.paramCount = g.params.length
   })
   return [...map.values()]
+})
+
+// 步骤条：按当前类目动态生成，无 APP 配置项时自动少一步（序号随之重排）
+const steps = computed(() => {
+  const list = [
+    { index: 0, title: '功能定义与配置', subtitle: `物模型能力配置 (${standardCapTree.value.length}项就绪)` }
+  ]
+  if (hasAppConfig.value) {
+    list.push({ index: 1, title: 'APP配置', subtitle: '控制面板显示与交互' })
+  }
+  list.push({ index: 2, title: '产品配置', subtitle: '配网信息 / 安装指引' })
+  list.push({ index: 3, title: '平台服务 & 发布', subtitle: '数据流转规则与固件联调' })
+  return list
 })
 
 function editStandardCapParam(p) {

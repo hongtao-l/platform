@@ -284,7 +284,7 @@ function confirmGrant() {
 
 // Manage / delete
 function handleManageProduct(row) {
-  router.push({ path: '/product-new/audit/detail', query: { productId: row.productId, name: row.name } })
+  router.push({ path: '/product-new/audit/detail', query: { productId: row.productId, name: row.name, category: row.category } })
 }
 function handleDelete(row) {
   ElMessageBox.confirm(`确定删除产品「${row.name}」？`, '删除确认', {

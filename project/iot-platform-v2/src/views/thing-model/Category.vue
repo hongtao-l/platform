@@ -82,7 +82,6 @@
           <el-table-column label="操作" width="220" align="right" fixed="right">
             <template #default="{ row }">
               <div class="row-actions">
-                <button class="link-action" @click="openImportTabDialog(row.id)">关联能力</button>
                 <button class="link-action" @click="openEdit(row)">编辑</button>
                 <button class="link-danger" @click="handleDelete(row)">删除</button>
               </div>

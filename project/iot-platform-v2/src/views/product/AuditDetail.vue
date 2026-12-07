@@ -85,18 +85,31 @@
         </div>
       </div>
 
-      <!-- App配置 -->
-      <div class="card">
+      <!-- App配置（类目未挂载 APP 配置项时整块不展示） -->
+      <div v-if="hasAppConfig" class="card">
         <div class="card-header">
           <span class="card-title">App配置</span>
         </div>
         <div class="config-row">
           <div class="config-info">
-            <span class="config-text">安装指引：<em>{{ appConfig.installGuideStatus }}</em></span>
-            <span class="config-divider">|</span>
-            <span class="config-text">App使用范围：<em>{{ appConfig.scopeStatus }}</em></span>
+            <span class="config-text">控制面板配置项：<em>{{ appConfigKeys.length }} 项</em></span>
           </div>
-          <el-button type="primary" link @click="goToAppConfig">前往查看/修改</el-button>
+          <el-button type="primary" link @click="openAppConfigDialog">查看/修改</el-button>
+        </div>
+      </div>
+
+      <!-- 产品配置 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">产品配置</span>
+        </div>
+        <div class="config-row">
+          <div class="config-info">
+            <span class="config-text">配网信息：<em>{{ productConfig.network }}</em></span>
+            <span class="config-divider">|</span>
+            <span class="config-text">安装指引：<em>{{ productConfig.installGuide }}</em></span>
+          </div>
+          <el-button type="primary" link @click="openProductConfigDialog">查看/修改</el-button>
         </div>
       </div>
 
@@ -159,6 +172,52 @@
       <template #footer>
         <el-button @click="thingModelDialogVisible = false">关闭</el-button>
         <el-button type="primary" @click="thingModelDialogVisible = false">保存,完成</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- App配置弹窗：复用产品开发的「APP配置」步骤 -->
+    <el-dialog
+      v-model="appConfigDialogVisible"
+      title="App配置"
+      width="1200px"
+      top="3vh"
+      :close-on-click-modal="false"
+      append-to-body
+    >
+      <div class="h-[72vh] overflow-y-auto">
+        <ProductConfig
+          :step-only="1"
+          :initial-id="product.productId"
+          :initial-name="product.name"
+          :initial-category="product.category"
+        />
+      </div>
+      <template #footer>
+        <el-button @click="appConfigDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="appConfigDialogVisible = false">保存,完成</el-button>
+      </template>
+    </el-dialog>
+
+    <!-- 产品配置弹窗：复用产品开发的「产品配置」步骤 -->
+    <el-dialog
+      v-model="productConfigDialogVisible"
+      title="产品配置"
+      width="1200px"
+      top="3vh"
+      :close-on-click-modal="false"
+      append-to-body
+    >
+      <div class="h-[72vh] overflow-y-auto">
+        <ProductConfig
+          :step-only="2"
+          :initial-id="product.productId"
+          :initial-name="product.name"
+          :initial-category="product.category"
+        />
+      </div>
+      <template #footer>
+        <el-button @click="productConfigDialogVisible = false">关闭</el-button>
+        <el-button type="primary" @click="productConfigDialogVisible = false">保存,完成</el-button>
       </template>
     </el-dialog>
 
@@ -729,7 +788,7 @@ import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { SetUp, InfoFilled, QuestionFilled, Edit, Delete, ArrowRight, ArrowLeft, Search, CircleCheck } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { listAlgorithms, getAllAlgorithmServices, getAlgorithmEvents, allEvents } from '@/data/thing-model'
+import { store, getEffectiveCategoryAppConfigIds, listAlgorithms, getAllAlgorithmServices, getAlgorithmEvents, allEvents } from '@/data/thing-model'
 import PageBackBar from '@/components/layout/PageBackBar.vue'
 import ProductConfig from './ProductConfig.vue'
 
@@ -738,16 +797,26 @@ const router = useRouter()
 
 const productId = computed(() => route.query.productId || '')
 const productName = computed(() => route.query.name || '')
+const productCategory = computed(() => route.query.category || 'UITest_Edit_285367')
 
 // ===== Mock product data =====
 const product = reactive({
   name: productName,
   productId: productId,
-  category: 'UITest_Edit_285367',
+  category: productCategory,
   company: '深圳市汇云通讯科技有限公司',
   status: 'approved',
   unitPrice: 0.00
 })
+
+// ===== 该类目挂载的 APP 配置项 =====
+const appConfigKeys = computed(() => {
+  const cat = store.categories.find(
+    c => c.name === product.category || c.identifier === product.category
+  )
+  return cat ? getEffectiveCategoryAppConfigIds(cat.id) : []
+})
+const hasAppConfig = computed(() => appConfigKeys.value.length > 0)
 
 // ===== 物模型 =====
 const thingModelCount = ref(6)
@@ -1417,14 +1486,17 @@ function confirmPackageBinding(pkgId) {
   packageDrawerVisible.value = false
 }
 
-// ===== App配置 =====
-const appConfig = reactive({
-  installGuideStatus: '已配置',
-  scopeStatus: '不限范围'
+// ===== App配置 / 产品配置：就地弹窗，不再跳转到产品开发页 =====
+const appConfigDialogVisible = ref(false)
+const productConfigDialogVisible = ref(false)
+
+const productConfig = reactive({
+  network: '已配置',
+  installGuide: '已配置'
 })
-function goToAppConfig() {
-  router.push({ path: '/product-new/config', query: { id: productId.value, name: productName.value, step: '2' } })
-}
+
+function openAppConfigDialog() { appConfigDialogVisible.value = true }
+function openProductConfigDialog() { productConfigDialogVisible.value = true }
 
 // ===== 语音助手 =====
 const voiceConfig = reactive({
