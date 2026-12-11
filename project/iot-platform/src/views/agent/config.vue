@@ -96,7 +96,26 @@
                 }"
               />
             </div>
-            <p v-else class="toggle-desc">设备上报的全部事件均触发抓图</p>
+
+            <template v-else>
+              <label class="field-label sub-label">排除事件（选填）</label>
+              <div class="event-select-box">
+                <div class="event-tags">
+                  <el-tag
+                    v-for="evt in form.captureExcludeEvents"
+                    :key="evt"
+                    size="small"
+                    closable
+                    @close="removeExcludeEvent(evt)"
+                  >
+                    {{ excludeEventName(evt) }}
+                  </el-tag>
+                  <span v-if="!form.captureExcludeEvents.length" class="event-empty">未排除任何事件</span>
+                </div>
+                <el-button size="small" @click="openExcludeDrawer">选择事件</el-button>
+              </div>
+              <p class="toggle-desc">全部可抓图事件均触发抓图；此处勾选的事件将被排除</p>
+            </template>
           </div>
 
           <div class="field-group" v-if="['timed','hybrid'].includes(form.captureMode)">
@@ -755,6 +774,29 @@
       </template>
     </el-drawer>
 
+    <!-- 排除事件侧边弹窗（事件库全量，不过滤） -->
+    <el-drawer v-model="showExcludeDrawer" title="选择排除事件" direction="rtl" size="640px" :close-on-click-modal="false">
+      <el-table ref="excludeTableRef" :data="allEventOptions" stripe @selection-change="onExcludeSelectionChange">
+        <el-table-column type="selection" width="44" />
+        <el-table-column label="事件名称" min-width="150">
+          <template #default="{ row }">{{ row.name?.['1'] || row.eventId }}</template>
+        </el-table-column>
+        <el-table-column label="事件ID" width="110">
+          <template #default="{ row }">{{ row.eventId }}</template>
+        </el-table-column>
+        <el-table-column label="参与抓图" width="100" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.captureEnabled" size="small" type="success" effect="plain">参与</el-tag>
+            <el-tag v-else size="small" type="info" effect="plain">不参与</el-tag>
+          </template>
+        </el-table-column>
+      </el-table>
+      <template #footer>
+        <el-button @click="showExcludeDrawer = false">取消</el-button>
+        <el-button type="primary" @click="confirmExcludeSelect">保存</el-button>
+      </template>
+    </el-drawer>
+
   </div>
 </template>
 
@@ -768,6 +810,7 @@ import {
   Connection, Grid, Close, Select
 } from '@element-plus/icons-vue'
 import { modelList, findAgent } from './data'
+import { listCapturableEvents, listAllEventOptions } from '@/views/iot/thing-model/data'
 import LangDialog from '../algorithm/LangDialog.vue'
 
 const route = useRoute()
@@ -800,7 +843,8 @@ const form = reactive({
   // ① 抓图配置（始终开启）
   captureMode: 'hybrid',    // event | timed | hybrid
   captureEventMode: 'all',  // all | specified
-  captureEvents: [],        // 事件触发：选中的事件类型
+  captureEvents: [],        // 事件触发：选中的事件类型（specified 模式）
+  captureExcludeEvents: [], // 全部模式下排除掉的事件
   captureInterval: 5,       // 定时：间隔（分钟）
   captureDailyLimit: 288,   // 每日抓图上限（张）
   // ② 事件识别
@@ -830,17 +874,13 @@ const form = reactive({
   showAnswerSource: true
 })
 
-// ===== 抓图事件类型选项 =====
-const captureEventOptions = [
-  { label: '移动侦测', value: 'motion' },
-  { label: '声音侦测', value: 'sound' },
-  { label: '人形检测', value: 'person' },
-  { label: '宠物检测', value: 'pet' },
-  { label: '车辆检测', value: 'vehicle' },
-  { label: '门铃呼叫', value: 'doorbell' },
-  { label: '烟雾告警', value: 'smoke' },
-  { label: '温度告警', value: 'temp' }
-]
+// ===== 抓图事件类型选项（来自事件库，仅「参与抓图」的事件）=====
+const captureEventOptions = computed(() =>
+  listCapturableEvents().map(e => ({
+    label: e.name?.['1'] || e.name?.['2'] || e.eventId,
+    value: e.eventId
+  }))
+)
 
 // 事件识别 - 指定事件可选列表（事件库算法ID 4003 关联事件，参考 carecam_pro 宠物看护/家门看护）
 const recogEventOptions = [
@@ -906,6 +946,42 @@ const confirmRecogEventSelect = () => {
 
 const removeRecogEvent = (id) => {
   form.recogEvents = form.recogEvents.filter(e => e !== id)
+}
+
+// ===== 排除事件抽屉（事件库全量，不过滤非抓图事件）=====
+const allEventOptions = computed(() => listAllEventOptions())
+const showExcludeDrawer = ref(false)
+const excludeTableRef = ref(null)
+const tempExcludeEvents = ref([])
+
+const openExcludeDrawer = () => {
+  tempExcludeEvents.value = [...form.captureExcludeEvents]
+  showExcludeDrawer.value = true
+  nextTick(() => {
+    allEventOptions.value.forEach(evt => {
+      if (tempExcludeEvents.value.includes(evt.eventId)) {
+        excludeTableRef.value?.toggleRowSelection(evt, true)
+      }
+    })
+  })
+}
+
+const onExcludeSelectionChange = (rows) => {
+  tempExcludeEvents.value = rows.map(r => r.eventId)
+}
+
+const confirmExcludeSelect = () => {
+  form.captureExcludeEvents = [...tempExcludeEvents.value]
+  showExcludeDrawer.value = false
+}
+
+const excludeEventName = (id) => {
+  const evt = allEventOptions.value.find(e => e.eventId === id)
+  return evt?.name?.['1'] || id
+}
+
+const removeExcludeEvent = (id) => {
+  form.captureExcludeEvents = form.captureExcludeEvents.filter(e => e !== id)
 }
 
 // ===== 自定义事件 - 默认事件配置 =====
@@ -1411,6 +1487,14 @@ const sendDebugMessage = async () => {
   font-weight: 500;
   color: var(--text-primary);
   margin-bottom: 6px;
+}
+
+/* 同一字段组内的次级小标题（如「排除事件」） */
+.sub-label {
+  margin-top: 14px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .field-label-row {

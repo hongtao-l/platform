@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="g3" x1="0" y1="200" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4FD8CF"/>
+      <stop offset="100%" stop-color="#2E6BE6"/>
+    </linearGradient>
+    <linearGradient id="bg3" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7FBFF"/>
+      <stop offset="100%" stop-color="#EAF3FE"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="url(#bg3)"/>
+
+  <!-- 月亮与星 -->
+  <path d="M262 44 a18 18 0 1 1 -13 -26 a14 14 0 0 0 13 26z" fill="#DDEBFA"/>
+  <circle cx="66" cy="40" r="2" fill="#CFE0F2"/>
+  <circle cx="94" cy="62" r="1.6" fill="#CFE0F2"/>
+  <circle cx="212" cy="34" r="1.6" fill="#CFE0F2"/>
+
+  <!-- 远山 -->
+  <path d="M0 150 L54 112 L104 150 Z" fill="#E2EEFA"/>
+  <path d="M96 150 L160 104 L224 150 Z" fill="#D8E8F8"/>
+
+  <!-- 地面 -->
+  <path d="M0 150 H320" stroke="#D6E3F1" stroke-width="2"/>
+  <rect x="0" y="150" width="320" height="50" fill="#F2F8FE"/>
+
+  <!-- 树 -->
+  <rect x="58" y="126" width="6" height="26" rx="2" fill="#BBD2E8"/>
+  <circle cx="61" cy="116" r="20" fill="url(#g3)" opacity=".18"/>
+  <circle cx="61" cy="116" r="12" fill="url(#g3)" opacity=".35"/>
+
+  <!-- 围栏 -->
+  <path d="M120 150 V132 M136 150 V132 M152 150 V132 M168 150 V132 M184 150 V132"
+        stroke="#C3D5E8" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M116 140 H188" stroke="#C3D5E8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- 立杆摄像头 -->
+  <path d="M232 150 V96" stroke="#BBD2E8" stroke-width="3" stroke-linecap="round"/>
+  <rect x="218" y="82" width="30" height="16" rx="6" fill="url(#g3)"/>
+  <circle cx="236" cy="90" r="3.2" fill="#FFFFFF"/>
+  <path d="M250 86 a10 10 0 0 1 0 -12" fill="none" stroke="url(#g3)" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+
+  <!-- 草丛 -->
+  <path d="M24 168 l4 -10 4 10 M36 168 l4 -8 4 8 M92 170 l3 -9 3 9"
+        fill="none" stroke="#CFE1F2" stroke-width="2" stroke-linecap="round"/>
+</svg>

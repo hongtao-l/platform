@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="200" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4FD8CF"/>
+      <stop offset="100%" stop-color="#2E6BE6"/>
+    </linearGradient>
+    <linearGradient id="bg1" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7FBFF"/>
+      <stop offset="100%" stop-color="#EAF3FE"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="url(#bg1)"/>
+  <circle cx="258" cy="46" r="20" fill="#DDEBFA"/>
+  <circle cx="64" cy="52" r="10" fill="#E6F1FC"/>
+
+  <!-- 地面 -->
+  <path d="M0 162 H320" stroke="#D6E3F1" stroke-width="2"/>
+
+  <!-- 房子 -->
+  <path d="M104 160 V96 L160 62 L216 96 V160 Z" fill="#FFFFFF" stroke="#C3D5E8" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M92 100 L160 58 L228 100" fill="none" stroke="url(#g1)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 门 -->
+  <rect x="148" y="122" width="24" height="38" rx="3" fill="url(#g1)" opacity=".9"/>
+  <circle cx="166" cy="142" r="1.6" fill="#fff"/>
+
+  <!-- 窗 -->
+  <rect x="116" y="110" width="22" height="20" rx="3" fill="#EAF4FF" stroke="#C3D5E8" stroke-width="2"/>
+  <rect x="182" y="110" width="22" height="20" rx="3" fill="#EAF4FF" stroke="#C3D5E8" stroke-width="2"/>
+
+  <!-- 摄像头 -->
+  <rect x="196" y="140" width="14" height="9" rx="3" fill="url(#g1)"/>
+  <circle cx="203" cy="144.5" r="2.2" fill="#fff"/>
+
+  <!-- 信号 -->
+  <path d="M209 138 a8 8 0 0 1 0 -12" fill="none" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+  <path d="M213 134 a14 14 0 0 1 0 -20" fill="none" stroke="url(#g1)" stroke-width="2" stroke-linecap="round" opacity=".45"/>
+
+  <!-- 灌木 -->
+  <circle cx="86" cy="158" r="8" fill="#D8EAF8"/>
+  <circle cx="232" cy="156" r="6" fill="#D8EAF8"/>
+</svg>

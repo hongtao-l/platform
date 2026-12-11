@@ -36,6 +36,12 @@
           <span class="text-muted">{{ row._push?.['1'] || '—' }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="参与抓图" width="100" align="center">
+        <template #default="{ row }">
+          <el-tag v-if="row.captureEnabled !== false" size="small" type="success" effect="plain">参与</el-tag>
+          <el-tag v-else size="small" type="info" effect="plain">不参与</el-tag>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" width="140" align="center" fixed="right">
         <template #default="{ row }">
           <el-button size="small" text type="primary" @click="handleEdit(row)">编辑</el-button>

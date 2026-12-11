@@ -840,14 +840,20 @@ const initialAlgorithms = [
 ]
 
 const initialEvents = [
-  { id: nextId(), eventId: 100001, eventName: JSON.stringify({ '1': '移动侦测告警', '2': 'Motion Alert' }), eventRemark: 'PIR传感器检测到移动物体时触发', pushCopy: JSON.stringify({ '1': '检测到移动物体', '2': 'Motion detected' }), referencedCount: 2 },
-  { id: nextId(), eventId: 100002, eventName: JSON.stringify({ '1': '人形识别告警', '2': 'Person Alert' }), eventRemark: 'AI人形识别到有人出现时触发', pushCopy: JSON.stringify({ '1': '发现有人活动', '2': 'Person detected' }), referencedCount: 1 },
-  { id: nextId(), eventId: 100003, eventName: JSON.stringify({ '1': '异常声音告警', '2': 'Abnormal Sound' }), eventRemark: '检测到异常声音时触发（玻璃破碎、尖叫声等）', pushCopy: JSON.stringify({ '1': '检测到异常声音', '2': 'Abnormal sound detected' }), referencedCount: 1 },
-  { id: nextId(), eventId: 100004, eventName: JSON.stringify({ '1': '灯光状态变更', '2': 'Light Status Changed' }), eventRemark: '灯光模式切换时触发', pushCopy: JSON.stringify({ '1': '灯光状态已更新', '2': 'Light status updated' }), referencedCount: 1 },
-  { id: nextId(), eventId: 100005, eventName: JSON.stringify({ '1': '低电量告警', '2': 'Low Battery' }), eventRemark: '设备电量低于阈值时触发', pushCopy: JSON.stringify({ '1': '设备电量不足，请及时充电', '2': 'Device battery low' }), referencedCount: 1 },
-  { id: nextId(), eventId: 100006, eventName: JSON.stringify({ '1': '设备上线通知', '2': 'Device Online' }), eventRemark: '设备从离线恢复在线时触发', pushCopy: JSON.stringify({ '1': '设备已重新上线', '2': 'Device is back online' }), referencedCount: 0 },
-  { id: nextId(), eventId: 100007, eventName: JSON.stringify({ '1': '门铃呼叫', '2': 'Bell Ring' }), eventRemark: '访客按下门铃时触发', pushCopy: JSON.stringify({ '1': '有人在门口', '2': 'Someone is at the door' }), referencedCount: 0 },
-  { id: nextId(), eventId: 100008, eventName: JSON.stringify({ '1': '车辆识别告警', '2': 'Vehicle Alert' }), eventRemark: 'AI识别到车辆进入监控区域', pushCopy: JSON.stringify({ '1': '检测到车辆进入', '2': 'Vehicle detected' }), referencedCount: 0 }
+  { id: nextId(), eventId: 100001, eventName: JSON.stringify({ '1': '移动侦测告警', '2': 'Motion Alert' }), eventRemark: 'PIR传感器检测到移动物体时触发', pushCopy: JSON.stringify({ '1': '检测到移动物体', '2': 'Motion detected' }), captureEnabled: true, referencedCount: 2 },
+  { id: nextId(), eventId: 100002, eventName: JSON.stringify({ '1': '人形识别告警', '2': 'Person Alert' }), eventRemark: 'AI人形识别到有人出现时触发', pushCopy: JSON.stringify({ '1': '发现有人活动', '2': 'Person detected' }), captureEnabled: true, referencedCount: 1 },
+  { id: nextId(), eventId: 100003, eventName: JSON.stringify({ '1': '异常声音告警', '2': 'Abnormal Sound' }), eventRemark: '检测到异常声音时触发（玻璃破碎、尖叫声等）', pushCopy: JSON.stringify({ '1': '检测到异常声音', '2': 'Abnormal sound detected' }), captureEnabled: true, referencedCount: 1 },
+  { id: nextId(), eventId: 100004, eventName: JSON.stringify({ '1': '灯光状态变更', '2': 'Light Status Changed' }), eventRemark: '灯光模式切换时触发', pushCopy: JSON.stringify({ '1': '灯光状态已更新', '2': 'Light status updated' }), captureEnabled: false, referencedCount: 1 },
+  { id: nextId(), eventId: 100005, eventName: JSON.stringify({ '1': '低电量告警', '2': 'Low Battery' }), eventRemark: '设备电量低于阈值时触发', pushCopy: JSON.stringify({ '1': '设备电量不足，请及时充电', '2': 'Device battery low' }), captureEnabled: false, referencedCount: 1 },
+  { id: nextId(), eventId: 100006, eventName: JSON.stringify({ '1': '设备上线通知', '2': 'Device Online' }), eventRemark: '设备从离线恢复在线时触发', pushCopy: JSON.stringify({ '1': '设备已重新上线', '2': 'Device is back online' }), captureEnabled: false, referencedCount: 0 },
+  { id: nextId(), eventId: 100007, eventName: JSON.stringify({ '1': '门铃呼叫', '2': 'Bell Ring' }), eventRemark: '访客按下门铃时触发', pushCopy: JSON.stringify({ '1': '有人在门口', '2': 'Someone is at the door' }), captureEnabled: true, referencedCount: 0 },
+  { id: nextId(), eventId: 100008, eventName: JSON.stringify({ '1': '车辆识别告警', '2': 'Vehicle Alert' }), eventRemark: 'AI识别到车辆进入监控区域', pushCopy: JSON.stringify({ '1': '检测到车辆进入', '2': 'Vehicle detected' }), captureEnabled: true, referencedCount: 0 },
+  // 以下为无画面的状态类事件，不参与抓图
+  { id: nextId(), eventId: 100009, eventName: JSON.stringify({ '1': '烟雾告警', '2': 'Smoke Alert' }), eventRemark: '烟感探测器触发时上报，设备无摄像头画面', pushCopy: JSON.stringify({ '1': '检测到烟雾', '2': 'Smoke detected' }), captureEnabled: false, referencedCount: 0 },
+  { id: nextId(), eventId: 100010, eventName: JSON.stringify({ '1': '温度告警', '2': 'Temperature Alert' }), eventRemark: '环境温度超出阈值时触发', pushCopy: JSON.stringify({ '1': '环境温度异常', '2': 'Temperature abnormal' }), captureEnabled: false, referencedCount: 0 },
+  { id: nextId(), eventId: 100011, eventName: JSON.stringify({ '1': '设备离线', '2': 'Device Offline' }), eventRemark: '设备与平台断开连接超过设定时长时触发', pushCopy: JSON.stringify({ '1': '设备已离线', '2': 'Device is offline' }), captureEnabled: false, referencedCount: 0 },
+  { id: nextId(), eventId: 100012, eventName: JSON.stringify({ '1': '固件升级完成', '2': 'Firmware Updated' }), eventRemark: '设备完成固件升级并重启后触发', pushCopy: JSON.stringify({ '1': '固件升级已完成', '2': 'Firmware update completed' }), captureEnabled: false, referencedCount: 0 },
+  { id: nextId(), eventId: 100013, eventName: JSON.stringify({ '1': '宠物检测', '2': 'Pet Detected' }), eventRemark: 'AI识别到宠物出现在监控画面中', pushCopy: JSON.stringify({ '1': '发现宠物活动', '2': 'Pet detected' }), captureEnabled: true, referencedCount: 0 }
 ]
 
 store.algorithms = JSON.parse(JSON.stringify(initialAlgorithms))
@@ -1019,6 +1025,7 @@ export function addEvent(data) {
     eventName: data.eventName || '{}',
     eventRemark: data.eventRemark || '',
     pushCopy: data.pushCopy || '{}',
+    captureEnabled: data.captureEnabled !== false,
     referencedCount: 0
   }
   store.events.push(item)
@@ -1033,7 +1040,36 @@ export function updateEvent(data) {
   if (data.eventName !== undefined) cur.eventName = data.eventName
   if (data.eventRemark !== undefined) cur.eventRemark = data.eventRemark
   if (data.pushCopy !== undefined) cur.pushCopy = data.pushCopy
+  if (data.captureEnabled !== undefined) cur.captureEnabled = data.captureEnabled
   return { code: 0 }
+}
+
+/**
+ * 可参与抓图的事件（供智能体抓图配置使用）
+ * captureEnabled 缺省视为 true，兼容早期没有该字段的事件
+ */
+export function listCapturableEvents() {
+  return store.events
+    .filter(e => e.captureEnabled !== false)
+    .map(e => {
+      let name = {}
+      try { name = JSON.parse(e.eventName || '{}') } catch { name = {} }
+      return { eventId: String(e.eventId), name, remark: e.eventRemark || '' }
+    })
+}
+
+/** 全部事件（含不参与抓图的），供「排除事件」选择使用 */
+export function listAllEventOptions() {
+  return store.events.map(e => {
+    let name = {}
+    try { name = JSON.parse(e.eventName || '{}') } catch { name = {} }
+    return {
+      eventId: String(e.eventId),
+      name,
+      remark: e.eventRemark || '',
+      captureEnabled: e.captureEnabled !== false
+    }
+  })
 }
 
 export function deleteEvent(id) {

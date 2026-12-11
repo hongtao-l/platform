@@ -30,7 +30,13 @@
         </div>
       </el-form-item>
 
+      <el-form-item label="参与抓图">
+        <el-switch v-model="form.captureEnabled" />
+      </el-form-item>
+
     </el-form>
+
+    <p class="form-hint">关闭「参与抓图」后，该事件不会触发抓图，也不会出现在智能体抓图事件的候选列表中。</p>
 
     <template #footer>
       <el-button @click="visible = false" :disabled="loading">取消</el-button>
@@ -67,7 +73,8 @@ const langData = computed({
 })
 
 const form = reactive({
-  eventId: null, eventName: { '1': '' }, eventRemark: '', pushCopy: { '1': '' }
+  eventId: null, eventName: { '1': '' }, eventRemark: '', pushCopy: { '1': '' },
+  captureEnabled: true
 })
 
 const rules = {
@@ -85,11 +92,15 @@ async function loadDetail() {
       try { form.eventName = JSON.parse(d.eventName || '{}') } catch { form.eventName = { '1': '' } }
       form.eventRemark = d.eventRemark || ''
       try { form.pushCopy = JSON.parse(d.pushCopy || '{}') } catch { form.pushCopy = { '1': '' } }
+      form.captureEnabled = d.captureEnabled !== false
     }
   } catch { /* ignore */ } finally { pageLoading.value = false }
 }
 
-function resetForm() { form.eventId = null; form.eventName = { '1': '' }; form.eventRemark = ''; form.pushCopy = { '1': '' } }
+function resetForm() {
+  form.eventId = null; form.eventName = { '1': '' }; form.eventRemark = ''
+  form.pushCopy = { '1': '' }; form.captureEnabled = true
+}
 function handleOpen() { isEdit.value ? loadDetail() : resetForm() }
 
 async function handleSubmit() {
@@ -101,7 +112,8 @@ async function handleSubmit() {
   try {
     const data = {
       eventId: form.eventId, eventRemark: form.eventRemark,
-      eventName: JSON.stringify(form.eventName), pushCopy: JSON.stringify(form.pushCopy)
+      eventName: JSON.stringify(form.eventName), pushCopy: JSON.stringify(form.pushCopy),
+      captureEnabled: form.captureEnabled
     }
     const res = isEdit.value
       ? updateEvent({ id: props.editId, ...data })
@@ -117,4 +129,10 @@ async function handleSubmit() {
 <style lang="scss" scoped>
 .lang-row { display: flex; align-items: center; gap: 8px; width: 100%; }
 .lang-label { font-size: 13px; color: var(--text-regular); white-space: nowrap; }
+.form-hint {
+  margin: 0 0 0 100px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
 </style>

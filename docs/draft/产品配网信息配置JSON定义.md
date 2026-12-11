@@ -4,7 +4,7 @@
 
 设备添加时，APP 先看设备支持哪些通讯方式，再按当前通讯方式给出可用的配网方式和一套共用的配网引导步骤。
 
-> 配网信息是**独立的一类配置**，《产品基础配置JSON定义》不再包含任何网络字段；APP 需要先取基础配置拿 `device_type`，再取本文拿配网方式与步骤。
+> 与《产品基础配置JSON定义》中 `network` 块的关系：配网相关字段已细化为「按通讯方式分别配置」，**以本文为准**，基础配置里的 `network` 已同步为本文结构。
 
 ---
 
@@ -73,6 +73,7 @@
 
 | 字段 | 类型 | 说明 |
 |---|---|---|
+| `updated_at` | string | 最后更新时间，ISO 8601 |
 | `network.types` | string[] | 通讯方式，多选，见 3.1；**数组顺序即 APP 配网入口的展示顺序**，第一项为推荐 |
 | `network.support_dual_band` | bool | 是否支持 5GHz 双频路由器；仅当 `types` 含 `wifi` 时有效 |
 | `network.provisioning` | object | key 为通讯方式 code，value 为该方式下的配网配置；key 必须是 `types` 的子集 |

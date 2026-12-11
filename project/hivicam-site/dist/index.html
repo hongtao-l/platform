@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>汇视爱 Hivicam — 智能摄像机管理应用</title>
+<meta name="description" content="汇视爱（Hivicam）是一款面向家庭与商铺的智能摄像机管理应用，支持远程实时查看、智能告警、云端与本地回放、多设备统一管理。Hivicam is a smart camera app for home and small-business security." />
+<meta name="theme-color" content="#0B0F14" />
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+<!-- ============ 导航 ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="assets/logo.svg" alt="" />
+      </span>
+      <span class="brand-name" data-i18n="brand.name">汇视爱</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#features" data-i18n="nav.features">核心功能</a>
+      <a href="#scenes" data-i18n="nav.scenes">使用场景</a>
+      <a href="#support" data-i18n="nav.support">帮助与支持</a>
+    </nav>
+
+    <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">
+      <span class="lang-cn">EN</span>
+      <span class="lang-en">中文</span>
+    </button>
+  </div>
+</header>
+
+<!-- ============ 首屏 ============ -->
+<section class="hero" id="top">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="hero-eyebrow" data-i18n="hero.eyebrow">Hivicam · 家庭与商铺的智能看护</p>
+    <h1 class="hero-title" data-i18n="hero.title">无论在哪儿，<br class="br-desktop" />都看得见。</h1>
+    <p class="hero-sub" data-i18n="hero.sub">
+      连接你的摄像机，随时查看现场画面、回看历史录像，
+      并在异常发生时第一时间收到提醒。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#features" data-i18n="hero.cta1">了解功能</a>
+      <a class="btn btn-ghost" href="#support" data-i18n="hero.cta2">联系我们</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 使用场景 ============ -->
+<section class="section section-scenes" id="scenes">
+  <div class="container">
+    <header class="section-head">
+      <h2 data-i18n="scenes.title">放得下的地方，都照看得到</h2>
+      <p data-i18n="scenes.sub">同一套流程，适配不同场所的看护需求。</p>
+    </header>
+
+    <div class="grid grid-3">
+      <article class="scene">
+        <div class="scene-art">
+          <img src="assets/scenes/home.jpg" alt="" loading="lazy"
+               onerror="this.onerror=null;this.src='assets/scenes/home.svg'" />
+        </div>
+        <div class="scene-body">
+          <span class="scene-tag" data-i18n="scenes.s1.t">家庭</span>
+          <p data-i18n="scenes.s1.d">照看老人与孩童、留意外来访客，出门在外也能安心。</p>
+        </div>
+      </article>
+
+      <article class="scene">
+        <div class="scene-art">
+          <img src="assets/scenes/shop.jpg" alt="" loading="lazy"
+               onerror="this.onerror=null;this.src='assets/scenes/shop.svg'" />
+        </div>
+        <div class="scene-body">
+          <span class="scene-tag" data-i18n="scenes.s2.t">商铺</span>
+          <p data-i18n="scenes.s2.d">收银台、入口与仓库分区布点，营业状况随时可查。</p>
+        </div>
+      </article>
+
+      <article class="scene">
+        <div class="scene-art">
+          <img src="assets/scenes/outdoor.jpg" alt="" loading="lazy"
+               onerror="this.onerror=null;this.src='assets/scenes/outdoor.svg'" />
+        </div>
+        <div class="scene-body">
+          <span class="scene-tag" data-i18n="scenes.s3.t">户外</span>
+          <p data-i18n="scenes.s3.d">院落、停车位与工地等开阔区域，夜间同样可用。</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 核心功能 ============ -->
+<section class="section section-features" id="features">
+  <div class="container">
+    <header class="section-head">
+      <h2 data-i18n="features.title">该有的能力，都在这儿</h2>
+      <p data-i18n="features.sub">从接入设备到日常查看，覆盖你在家与在外的每一个环节。</p>
+    </header>
+
+    <div class="grid grid-3">
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="6" width="13" height="12" rx="2.5" />
+            <path d="M15.5 11l5-2.5v7l-5-2.5z" />
+          </svg>
+        </div>
+        <h3 data-i18n="features.f1.t">远程实时查看</h3>
+        <p data-i18n="features.f1.d">打开应用即可调取现场画面，无论身在何处。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.5l7 3v5.2c0 4.2-2.9 7.1-7 8.8-4.1-1.7-7-4.6-7-8.8V6.5z" />
+            <path d="M9 12l2.2 2.2L15.5 10" />
+          </svg>
+        </div>
+        <h3 data-i18n="features.f2.t">智能告警</h3>
+        <p data-i18n="features.f2.d">人形、移动与声音异常发生时，提醒即时送达手机。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="8.5" />
+            <path d="M12 8v4.2l2.8 1.8" />
+          </svg>
+        </div>
+        <h3 data-i18n="features.f3.t">录像回放</h3>
+        <p data-i18n="features.f3.d">按时间翻阅云端或设备本地的历史录像。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="1.6" />
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.6" />
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6" />
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.6" />
+          </svg>
+        </div>
+        <h3 data-i18n="features.f4.t">多设备管理</h3>
+        <p data-i18n="features.f4.d">一台手机统一照看家中、店铺与更多场所。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.8 6.8 0 0 0 9.7 9.7z" />
+          </svg>
+        </div>
+        <h3 data-i18n="features.f5.t">夜视画面</h3>
+        <p data-i18n="features.f5.d">光线不足时依然清晰，夜间看护不断档。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="8" r="3.2" />
+            <path d="M3.5 19.5c0-3 2.5-5 5.5-5s5.5 2 5.5 5" />
+            <path d="M16 5.5a3 3 0 0 1 0 5.6" />
+            <path d="M17.5 14.2c2 .5 3.4 2 3.4 4.3" />
+          </svg>
+        </div>
+        <h3 data-i18n="features.f6.t">设备分享</h3>
+        <p data-i18n="features.f6.d">把画面分享给家人或同事，共同关注同一处。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 帮助与支持 ============ -->
+<section class="section section-support" id="support">
+  <div class="container support-inner">
+    <h2 data-i18n="support.title">遇到问题，随时找我们</h2>
+    <p data-i18n="support.desc">
+      使用过程中如有疑问、设备接入困难或反馈建议，欢迎通过邮箱与我们联系，
+      我们会尽快回复。
+    </p>
+    <a class="support-mail" href="mailto:support@smartcloudcon.com">support@smartcloudcon.com</a>
+  </div>
+</section>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <img src="assets/logo.svg" alt="" />
+      </span>
+      <div>
+        <div class="footer-name" data-i18n="brand.name">汇视爱</div>
+        <div class="footer-org" data-i18n="footer.org">深圳市汇云通讯科技有限公司</div>
+        <div class="footer-org-en">Shenzhen Hui Yun Communication Technology Co., Ltd.</div>
+      </div>
+    </div>
+
+    <div class="footer-meta">
+      <span class="footer-icp" data-i18n="footer.icp">粤ICP备18044354号</span>
+      <span class="footer-copy">© <span id="year">2026</span> Shenzhen Hui Yun Communication Technology Co., Ltd.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

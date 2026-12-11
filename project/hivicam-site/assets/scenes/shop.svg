@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" width="320" height="200">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="200" x2="320" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4FD8CF"/>
+      <stop offset="100%" stop-color="#2E6BE6"/>
+    </linearGradient>
+    <linearGradient id="bg2" x1="0" y1="0" x2="0" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7FBFF"/>
+      <stop offset="100%" stop-color="#EAF3FE"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="320" height="200" fill="url(#bg2)"/>
+  <circle cx="58" cy="44" r="16" fill="#DDEBFA"/>
+
+  <!-- 地面 -->
+  <path d="M0 168 H320" stroke="#D6E3F1" stroke-width="2"/>
+
+  <!-- 店体 -->
+  <rect x="80" y="86" width="164" height="82" fill="#FFFFFF" stroke="#C3D5E8" stroke-width="2.5" rx="4"/>
+
+  <!-- 雨棚 -->
+  <path d="M70 86 H254 L268 66 H56 Z" fill="url(#g2)" opacity=".92"/>
+  <path d="M96 86 V66 M124 86 V66 M152 86 V66 M180 86 V66 M208 86 V66 M236 86 V66"
+        stroke="#FFFFFF" stroke-width="2" opacity=".55"/>
+
+  <!-- 橱窗 -->
+  <rect x="96" y="102" width="70" height="52" rx="4" fill="#EAF4FF" stroke="#C3D5E8" stroke-width="2"/>
+  <path d="M96 138 L118 118 L136 132 L150 120 L166 138" fill="none" stroke="#BBD2E8" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- 门 -->
+  <rect x="186" y="110" width="42" height="58" rx="4" fill="#EAF4FF" stroke="#C3D5E8" stroke-width="2"/>
+  <path d="M207 110 V168" stroke="#C3D5E8" stroke-width="2"/>
+  <circle cx="200" cy="140" r="1.8" fill="#8FA8C6"/>
+  <circle cx="214" cy="140" r="1.8" fill="#8FA8C6"/>
+
+  <!-- 摄像头 -->
+  <rect x="104" y="90" width="13" height="8" rx="3" fill="url(#g2)"/>
+  <path d="M120 90 a10 10 0 0 0 -10 -6" fill="none" stroke="url(#g2)" stroke-width="1.8" opacity=".6" stroke-linecap="round"/>
+
+  <!-- 招牌线 -->
+  <path d="M92 78 H242" stroke="#C3D5E8" stroke-width="2" stroke-dasharray="6 6"/>
+</svg>
