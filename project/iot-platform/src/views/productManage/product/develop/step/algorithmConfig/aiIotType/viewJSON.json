@@ -1,0 +1,698 @@
+[
+    {
+        "id": 1000,
+        "value": {
+            "FaceAbility": 1,
+            "HumanAbility": 0,
+            "TraceAbility": 0,
+            "MotionAbility": 0
+        }
+    },
+    {
+        "id": 1002,
+        "value": {
+            "Streamer": 0,
+            "SIMAbility": 1,
+            "StorageType": 1
+        }
+    },
+    {
+        "id": 1003,
+        "value": {
+            "BUSS": {
+                "Trace": "1",
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "1",
+                            "CtrlType": 1,
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    },
+                    {
+                        "Output": {
+                            "CtrlType": 1,
+                            "Duration": "30"
+                        },
+                        "AIIoTType": "1030"
+                    }
+                ],
+                "Status": "1",
+                "Interval": "30",
+                "Schedule": [],
+                "Sensitive": "50",
+                "ReletEvent": [
+                    {
+                        "EventID": "100001",
+                        "OpenFlag": "0"
+                    },
+                    {
+                        "EventID": "108300",
+                        "OpenFlag": "0"
+                    },
+                    {
+                        "EventID": "102900",
+                        "OpenFlag": "0"
+                    }
+                ],
+                "DetectAreaList": [],
+                "DetectAreaStatus": "0"
+            }
+        }
+    },
+    {
+        "id": 1004,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "1",
+                            "CtrlType": "1",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    },
+                    {
+                        "Output": {
+                            "CtrlType": "0",
+                            "Duration": "30"
+                        },
+                        "AIIoTType": "1030"
+                    }
+                ],
+                "Status": "1",
+                "Interval": "30",
+                "Schedule": [],
+                "Sensitive": "75"
+            },
+            "ABILITY": {
+                "VoiceDetectionAbility": "0"
+            }
+        }
+    },
+    {
+        "id": 1005,
+        "value": {
+            "AutoInputFlag": 1
+        }
+    },
+    {
+        "id": 1006,
+        "value": {
+            "CruiseAbility": "0",
+            "PTZSpeedAbility": "0",
+            "PositionAbility": "0",
+            "SetPresetAbility": "0",
+            "PTZAbility": 2
+        }
+    },
+    {
+        "id": 1007,
+        "value": {
+            "openFlag": "1",
+            "BrightnessAbility": {
+                "openFlag": "0",
+                "Brightness": 1
+            },
+            "ColorTemperatureAbility": {
+                "openFlag": "0",
+                "ColorTemperature": 1
+            }
+        }
+    },
+    {
+        "id": 1009,
+        "value": {
+            "openFlag": "1",
+            "TimerBuzzer": "1",
+            "DefaultVolume": 0,
+            "VoicePlayAbility": "0",
+            "RingToneDecAbility": "0",
+            "RingToneSetAbility": "0",
+            "VolumeAdjustmentAbility": "0"
+        }
+    },
+    {
+        "id": 1010,
+        "value": {
+            "Duration": 30,
+            "StorageList": [],
+            "ForceStreamID": -1,
+            "StorageAbility": 0,
+            "StreamID": 1
+        }
+    },
+    {
+        "id": 1011,
+        "value": {
+            "GifFlag": 0,
+            "PicType": 1,
+            "LoopDays": 1,
+            "RecordType": 1,
+            "SnapJpgCnt": 0,
+            "GifOpenFlag": 0,
+            "StorageType": 0
+        }
+    },
+    {
+        "id": 1012,
+        "value": {
+            "CamCnt": 1,
+            "CamList": [],
+            "CamWorkType": 1,
+            "ResolutionLimit": 1
+        }
+    },
+    {
+        "id": 1013,
+        "value": {
+            "LoopDays": 1
+        }
+    },
+    {
+        "id": 1014,
+        "value": {
+            "IDRDay": 12,
+            "IDRMax": 1,
+            "IDRNight": 1,
+            "openFlag": "1",
+            "IrcutType": "0"
+        }
+    },
+    {
+        "id": 1016,
+        "value": {
+            "StayTime": 0,
+            "StayOpenFlag": 0
+        }
+    },
+    {
+        "id": 1018,
+        "value": {
+            "RecogAbility": 1,
+            "AutoInputFlag": "1"
+        }
+    },
+    {
+        "id": 1027,
+        "value": {
+            "HumanCountFlag": 1,
+            "HumanCountInterval": 0
+        }
+    },
+    {
+        "id": 1028,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "2",
+                            "CtrlType": "1",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    },
+                    {
+                        "Output": {
+                            "CtrlType": "0",
+                            "Duration": "30"
+                        },
+                        "AIIoTType": "1030"
+                    }
+                ],
+                "Status": "1",
+                "Interval": "30",
+                "Schedule": [],
+                "Sensitive": "50"
+            },
+            "ABILITY": {
+                "CryingDetectionAbility": "0"
+            }
+        }
+    },
+    {
+        "id": 1029,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "2",
+                            "CtrlType": "0",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    }
+                ],
+                "Status": 1,
+                "Schedule": [],
+                "Sensitive": "50",
+                "DetectAreaList": [],
+                "DetectAreaStatus": 1
+            },
+            "ABILITY": {
+                "PetDetectionAbility": 0
+            }
+        }
+    },
+    {
+        "id": 1034,
+        "value": {
+            "GestureCall": {
+                "Hand": 1,
+                "Hush": 1,
+                "Heart": 0,
+                "SignOk": 0,
+                "UpEight": 0,
+                "UpThump": 0,
+                "DownEight": 0,
+                "DownThump": 0
+            }
+        }
+    },
+    {
+        "id": 1037,
+        "value": {
+            "OneClickCall": 1
+        }
+    },
+    {
+        "id": 1040,
+        "value": {
+            "Capacity": 1,
+            "openFlag": "1",
+            "SupplyShowPowerAbility": "1"
+        }
+    },
+    {
+        "id": 1041,
+        "value": {
+            "SimSlotCnt": 1,
+            "ApSetPasswd": 0,
+            "SimWorkMode": 1,
+            "DualFrequency": 0,
+            "WifiSetAbility": [
+                8
+            ],
+            "NetAccessAbility": [
+                2
+            ]
+        }
+    },
+    {
+        "id": 1051,
+        "value": {
+            "Depth": 0,
+            "Channel": 0,
+            "EncType": [
+                1,
+                2
+            ],
+            "SampleRate": 0,
+            "AudioEncAbility": "0",
+            "MicroPhoneAbility": "0"
+        }
+    },
+    {
+        "id": 1053,
+        "value": {
+            "OTAAbility": 1
+        }
+    },
+    {
+        "id": 1054,
+        "value": {
+            "AwakeAbility": 1,
+            "SwithAbility": 1,
+            "SleepWaitTime": 0
+        }
+    },
+    {
+        "id": 1055,
+        "value": {
+            "ConnectingBluetooth": 1
+        }
+    },
+    {
+        "id": 1056,
+        "value": {
+            "LogCollectAbility": 1
+        }
+    },
+    {
+        "id": 1070,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "2",
+                            "CtrlType": "1",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    }
+                ],
+                "Status": "1",
+                "Interval": "30",
+                "Schedule": [],
+                "Sensitive": "50",
+                "OnDutyCount": "1",
+                "DetectAreaList": [],
+                "DetectAreaStatus": 0,
+                "LeaveAlarmTimeout": "30"
+            },
+            "ABILITY": {
+                "DetectAreaAbility": "0"
+            }
+        }
+    },
+    {
+        "id": 1082,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "2",
+                            "CtrlType": "0",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    },
+                    {
+                        "Output": {
+                            "CtrlType": 1,
+                            "Duration": "30"
+                        },
+                        "AIIoTType": "1030"
+                    }
+                ],
+                "Status": 1,
+                "Schedule": [],
+                "Sensitive": "50"
+            },
+            "ABILITY": {
+                "FireworksAbility": 0
+            }
+        }
+    },
+    {
+        "id": 1083,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "2",
+                            "CtrlType": "0",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    },
+                    {
+                        "Output": {
+                            "CtrlType": 1,
+                            "Duration": "30"
+                        },
+                        "AIIoTType": "1030"
+                    }
+                ],
+                "Status": 1,
+                "Interval": "30",
+                "Schedule": [],
+                "Sensitive": "50"
+            },
+            "ABILITY": {
+                "CarDetectionAbility": 0
+            }
+        }
+    },
+    {
+        "id": 1086,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "2",
+                            "CtrlType": "0",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    },
+                    {
+                        "Output": {
+                            "CtrlType": 1,
+                            "Duration": "30"
+                        },
+                        "AIIoTType": "1030"
+                    }
+                ],
+                "Status": "1",
+                "Schedule": [],
+                "Sensitive": "50",
+                "ReletEvent": [
+                    {
+                        "EventID": "108600",
+                        "OpenFlag": "0"
+                    },
+                    {
+                        "EventID": "108601",
+                        "OpenFlag": "0"
+                    },
+                    {
+                        "EventID": "108602",
+                        "OpenFlag": "0"
+                    }
+                ],
+                "DetectAreaList": [],
+                "DetectAreaStatus": "0"
+            }
+        }
+    },
+    {
+        "id": 1090,
+        "value": {
+            "BUSS": {
+                "Status": 1,
+                "OSDStatus": 0,
+                "CalcStatus": 1,
+                "DetectArea": [],
+                "CalcInterval": "60"
+            }
+        }
+    },
+    {
+        "id": 1093,
+        "value": {
+            "Buss": {
+                "Status": 1,
+                "Schedule": []
+            },
+            "Prop": {
+                "StoreFlag": 1
+            },
+            "AIIoTID": "0",
+            "OpenFlag": 0,
+            "AIIoTType": "1093"
+        }
+    },
+    {
+        "id": 1096,
+        "value": {
+            "EventList": [
+                {
+                    "EventID": "109602"
+                }
+            ],
+            "bussConfig": {
+                "EventList": []
+            }
+        }
+    },
+    {
+        "id": 1098,
+        "value": {
+            "EventList": [
+                {
+                    "EventID": "109702"
+                }
+            ],
+            "bussConfig": {
+                "EventList": []
+            }
+        }
+    },
+    {
+        "id": 1100,
+        "value": {
+            "AlbumList": [
+                {
+                    "OpenFlag": 0,
+                    "AlbumType": 3
+                }
+            ],
+            "TimerPolicys": []
+        }
+    },
+    {
+        "id": 1101,
+        "value": {
+            "bussConfig": {
+                "PlayPolicy": {
+                    "PlayMode": "1",
+                    "PlayInterval": "60"
+                }
+            }
+        }
+    },
+    {
+        "id": 1103,
+        "value": {
+            "EventList": [
+                {
+                    "EventID": "109701"
+                }
+            ],
+            "bussConfig": {
+                "EventList": []
+            }
+        }
+    },
+    {
+        "id": 1104,
+        "value": {
+            "EventList": [
+                {
+                    "EventID": "110400"
+                }
+            ],
+            "bussConfig": {
+                "EventList": []
+            }
+        }
+    },
+    {
+        "id": 1105,
+        "value": {
+            "EventList": [
+                {
+                    "EventID": "100017"
+                }
+            ],
+            "bussConfig": {
+                "EventList": []
+            }
+        }
+    },
+    {
+        "id": 1106,
+        "value": {
+            "EventList": [
+                {
+                    "EventID": "102902"
+                }
+            ],
+            "bussConfig": {
+                "EventList": []
+            }
+        }
+    },
+    {
+        "id": 1108,
+        "value": {
+            "BUSS": {
+                "Interval": "3",
+                "AutoUpFlag": "0"
+            }
+        }
+    },
+    {
+        "id": 1109,
+        "value": {
+            "BUSS": {
+                "Action": [
+                    {
+                        "Output": {
+                            "LoopCnt": "2",
+                            "CtrlType": "1",
+                            "SoundName": ""
+                        },
+                        "AIIoTType": "1009"
+                    }
+                ],
+                "Status": "1",
+                "Interval": "30",
+                "Schedule": [],
+                "Sensitive": "50",
+                "DetectAreaList": [],
+                "DetectAreaStatus": 0
+            },
+            "ABILITY": {
+                "DetectAreaAbility": "0"
+            }
+        }
+    },
+    {
+        "id": 1111,
+        "value": {
+            "BUSS": {
+                "Sensitive": "75",
+                "FishStatus": "1",
+                "FishSpecies": "0",
+                "FeedSchedule": [
+                    {
+                        "Week": "127",
+                        "EndTime": "86399",
+                        "StartTime": "1"
+                    }
+                ],
+                "DefFishSpecies": "1",
+                "DetectAreaList": [],
+                "DetectAreaStatus": "0",
+                "WaterQualityStatus": "1",
+                "WaterTemperatureStatus": "1",
+                "ShowUnit": "2"
+            }
+        }
+    },
+    {
+        "id": 1112,
+        "value": {
+            "BUSS": {
+                "Mode": "1",
+                "Status": "1",
+                "Schedule": [],
+                "Sensitive": "50",
+                "Confidence": "2",
+                "DetectAreaList": [],
+                "DetectAreaStatus": 0
+            },
+            "ABILITY": {
+                "DetectAreaAbility": "0"
+            }
+        }
+    },
+    {
+        "id": 1114,
+        "value": {
+            "BUSS": {
+                "FeedSpeed": "5",
+                "FeedSchedule": [],
+                "AutoFeedSwitch": "1",
+                "CurVolume": "0",
+                "TotalVolume": "12"
+            }
+        }
+    },
+    {
+        "id": 1061,
+        "value": {
+            "Algorithms": []
+        }
+    }
+]

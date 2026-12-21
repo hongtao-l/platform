@@ -1,0 +1,32 @@
+{
+  "itemList": [
+    {
+      "key": "HWType",
+      "keyName": "硬件类型",
+      "valueType": "0",
+      "valueArray": [
+        {
+          "value": "0",
+          "valueName": "未定义"
+        },
+        {
+          "value": "1",
+          "valueName": "摇头机"
+        }
+      ]
+    },
+    {
+      "key": "TdAdjustStepY",
+      "keyName": "校准步长Y",
+      "valueType": "1",
+      "minValue": "1",
+      "maxValue": "10000"
+    },
+    {
+      "key": "osd",
+      "keyName": "OSD",
+      "valueType": "2",
+      "maxLen": "1024"
+    }
+  ]
+}

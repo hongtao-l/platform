@@ -1,0 +1,7 @@
+@import './base.css';
+
+.pageContainer {
+    flex: 1;
+    overflow: hidden;
+    padding: 32px 40px;
+}

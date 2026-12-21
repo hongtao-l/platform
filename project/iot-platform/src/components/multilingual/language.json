@@ -1,0 +1,81 @@
+[
+    {
+        "label": "中文简体",
+        "value": "1"
+    },
+    {
+        "label": "英语",
+        "value": "2",
+        "code": "en"
+    },
+    {
+        "label": "中文繁体",
+        "value": "3",
+        "code": "zh-Hant"
+    },
+    {
+        "label": "法语",
+        "value": "4",
+        "code": "fr"
+    },
+    {
+        "label": "日语",
+        "value": "5",
+        "code": "ja"
+    },
+    {
+        "label": "西班牙语",
+        "value": "6",
+        "code": "es"
+    },
+    {
+        "label": "韩语",
+        "value": "7",
+        "code": "ko"
+    },
+    {
+        "label": "德语",
+        "value": "8",
+        "code": "de"
+    },
+    {
+        "label": "意大利语",
+        "value": "9",
+        "code": "it"
+    },
+    {
+        "label": "俄语",
+        "value": "10",
+        "code": "ru"
+    },
+    {
+        "label": "葡萄牙语",
+        "value": "11",
+        "code": "pt"
+    },
+    {
+        "label": "越南语",
+        "value": "12",
+        "code": "vi"
+    },
+    {
+        "label": "泰语",
+        "value": "13",
+        "code": "th"
+    },
+    {
+        "label": "土耳其语",
+        "value": "14",
+        "code": "tr"
+    },
+    {
+        "label": "波斯语",
+        "value": "15",
+        "code": "fa"
+    },
+    {
+        "label": "印尼语",
+        "value": "16",
+        "code": "id"
+    }
+]

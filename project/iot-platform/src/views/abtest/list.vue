@@ -1,192 +1,125 @@
 <template>
-  <div class="page-container">
-    <div class="card">
-        <div class="card-header">
-          <span class="card-title">实验列表</span>
-          <el-button type="primary" @click="openDrawer('add')">
-            <el-icon><Plus /></el-icon>
-            创建实验
-          </el-button>
-        </div>
-        <el-table :data="experiments" stripe>
-          <el-table-column label="实验名称" min-width="180">
-            <template #default="{ row }">
-              <span class="text-medium">{{ row.name }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="实验Key" width="180">
-            <template #default="{ row }">
-              <code class="key-tag">{{ row.key }}</code>
-            </template>
-          </el-table-column>
-          <!-- TODO: 目标分群和变体URL暂时隐藏 -->
-          <el-table-column label="流量" width="120">
-            <template #default="{ row }">
-              A {{ row.trafficA }}% / B {{ 100 - row.trafficA }}%
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="100">
-            <template #default="{ row }">
-              <el-tag :type="statusType(row.status)" size="small">{{ statusLabel(row.status) }}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdAt" label="创建时间" width="120" />
-          <el-table-column label="操作" width="300" fixed="right">
-            <template #default="{ row }">
-              <el-button
-                v-if="row.status === 'pending'"
-                size="small" text type="primary" @click="startExperiment(row)"
-              >启动</el-button>
-              <el-button
-                v-if="row.status !== 'ended'"
-                size="small" text type="primary" @click="openDrawer('edit', row)"
-              >编辑</el-button>
-              <el-button
-                v-if="row.status === 'running'"
-                size="small" text type="warning" @click="pauseExperiment(row)"
-              >暂停</el-button>
-              <el-button
-                v-if="row.status === 'paused'"
-                size="small" text type="success" @click="resumeExperiment(row)"
-              >恢复</el-button>
-              <el-button
-                size="small" text type="primary" @click="goDashboard(row)"
-              >数据</el-button>
-              <el-button
-                v-if="row.status === 'ended' && row.winner"
-                size="small" text type="success" @click="applyWinner(row)"
-              >应用{{ row.winner }}(胜出)</el-button>
-              <el-button
-                size="small" text type="danger" @click="deleteExperiment(row)"
-              >删除</el-button>
-            </template>
-          </el-table-column>
-        </el-table>
+  <HmContainer>
+    <a-card>
+      <div class="flex items-center justify-between mb-12">
+        <span class="text-16 font-600">实验列表</span>
+        <a-button type="primary" @click="openDrawer('add')">
+          <template #icon><PlusOutlined /></template>
+          创建实验
+        </a-button>
       </div>
+      <a-table
+        :data-source="experiments"
+        :columns="columns"
+        bordered
+        row-key="id"
+        :pagination="false"
+        :scroll="{ x: 1000 }"
+      >
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'name'">
+            <span class="font-500">{{ record.name }}</span>
+          </template>
+          <template v-else-if="column.key === 'key'">
+            <code class="key-tag">{{ record.key }}</code>
+          </template>
+          <template v-else-if="column.key === 'traffic'">
+            A {{ record.trafficA }}% / B {{ 100 - record.trafficA }}%
+          </template>
+          <template v-else-if="column.key === 'status'">
+            <a-tag :color="STATUS_COLOR[record.status] || 'default'">{{ STATUS_LABEL[record.status] || record.status }}</a-tag>
+          </template>
+          <template v-else-if="column.key === 'action'">
+            <a-space :size="4" wrap>
+              <a-button v-if="record.status === 'pending'" type="link" size="small" class="p-0" @click="startExperiment(record)">启动</a-button>
+              <a-button v-if="record.status !== 'ended'" type="link" size="small" class="p-0" @click="openDrawer('edit', record)">编辑</a-button>
+              <a-button v-if="record.status === 'running'" type="link" size="small" class="p-0" @click="pauseExperiment(record)">暂停</a-button>
+              <a-button v-if="record.status === 'paused'" type="link" size="small" class="p-0" @click="resumeExperiment(record)">恢复</a-button>
+              <a-button type="link" size="small" class="p-0" @click="goDashboard(record)">数据</a-button>
+              <a-button v-if="record.status === 'ended' && record.winner" type="link" size="small" class="p-0" @click="applyWinner(record)">
+                应用{{ record.winner }}(胜出)
+              </a-button>
+              <a-popconfirm title="确定删除该实验？此操作不可撤销。" @confirm="deleteExperiment(record)">
+                <a-button type="link" size="small" class="p-0" danger>删除</a-button>
+              </a-popconfirm>
+            </a-space>
+          </template>
+        </template>
+      </a-table>
+    </a-card>
 
     <!-- 创建/编辑抽屉 -->
-    <el-drawer
-      v-model="drawerVisible"
+    <a-drawer
+      v-model:open="drawerVisible"
       :title="drawerMode === 'add' ? '创建实验' : '编辑实验'"
-      size="560px"
-      :close-on-click-modal="false"
+      :size="560"
+      :mask-closable="false"
     >
-      <el-form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
-        label-position="top"
-      >
+      <a-form ref="formRef" :model="form" :rules="rules" layout="vertical">
         <span class="section-label">基础信息</span>
-
-        <el-form-item label="实验名称" prop="name">
-          <el-input v-model="form.name" placeholder="如：全能AI落地页v1 vs v2" />
-        </el-form-item>
-
-        <el-form-item label="实验Key" prop="key">
-          <el-input
-            v-model="form.key"
+        <a-form-item label="实验名称" name="name">
+          <a-input v-model:value="form.name" placeholder="如：全能AI落地页v1 vs v2" allow-clear />
+        </a-form-item>
+        <a-form-item label="实验Key" name="key">
+          <a-input
+            v-model:value="form.key"
             placeholder="如：ai_landing_test_01"
             :disabled="drawerMode === 'edit'"
             class="mono-input"
+            allow-clear
           />
           <span class="form-hint">系统唯一标识，创建后不可修改</span>
-        </el-form-item>
-
-        <!-- TODO: 目标分群和变体URL暂时隐藏，后续开放 -->
+        </a-form-item>
 
         <span class="section-label">流量分配</span>
-
-        <el-form-item label="变体A流量占比">
+        <a-form-item label="变体A流量占比">
           <div class="slider-labels">
             <span>B 端</span>
             <span>A 端</span>
           </div>
-          <el-slider v-model="form.trafficA" :min="0" :max="100" />
+          <a-slider v-model:value="form.trafficA" :min="0" :max="100" />
           <div class="traffic-display">
             <span class="traffic-a">A <strong>{{ form.trafficA }}</strong>%</span>
             <span class="traffic-b">B <strong>{{ 100 - form.trafficA }}</strong>%</span>
           </div>
-        </el-form-item>
+        </a-form-item>
 
-        <el-form-item label="备注">
-          <el-input
-            v-model="form.note"
-            type="textarea"
-            :rows="2"
-            placeholder="实验目的和假设说明（选填）"
-          />
-        </el-form-item>
-      </el-form>
+        <a-form-item label="备注" name="note">
+          <a-textarea v-model:value="form.note" :rows="2" placeholder="实验目的和假设说明（选填）" />
+        </a-form-item>
+      </a-form>
 
       <template #footer>
-        <el-button @click="drawerVisible = false">取消</el-button>
-        <el-button type="primary" @click="saveExperiment" :loading="saving">
+        <a-button @click="drawerVisible = false">取消</a-button>
+        <a-button type="primary" :loading="saving" @click="saveExperiment">
           {{ drawerMode === 'add' ? '保存并启动' : '保存修改' }}
-        </el-button>
+        </a-button>
       </template>
-    </el-drawer>
-  </div>
+    </a-drawer>
+  </HmContainer>
 </template>
 
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
+import { App } from 'antdv-next'
+import { PlusOutlined } from '@antdv-next/icons'
+import HmContainer from '@/layouts/hmContainer.vue'
+import {
+  experiments, STATUS_COLOR, STATUS_LABEL, segmentLabel, segmentValue,
+} from './data.js'
 
 const router = useRouter()
+const { message, modal } = App.useApp()
 
-const experiments = ref([
-  {
-    id: 1,
-    name: '全能AI落地页 v1 vs v2',
-    key: 'ai_landing_test_01',
-    segment: '新注册用户',
-    urlA: 'https://xxx.com/landing/ai_v1.html',
-    urlB: 'https://xxx.com/landing/ai_v2.html',
-    trafficA: 50,
-    status: 'running',
-    createdAt: '2026-05-14',
-    winner: null
-  },
-  {
-    id: 2,
-    name: 'Pro套餐文案测试',
-    key: 'ai_pro_copy_test',
-    segment: '高价值用户',
-    urlA: 'https://xxx.com/landing/ai_pro_v1.html',
-    urlB: 'https://xxx.com/landing/ai_pro_v2.html',
-    trafficA: 50,
-    status: 'paused',
-    createdAt: '2026-05-10',
-    winner: null
-  },
-  {
-    id: 3,
-    name: '全量新用户落地页优化',
-    key: 'ai_all_new_test',
-    segment: '全部用户',
-    urlA: 'https://xxx.com/landing/ai_all_v1.html',
-    urlB: 'https://xxx.com/landing/ai_all_v2.html',
-    trafficA: 50,
-    status: 'ended',
-    createdAt: '2026-04-20',
-    winner: 'B'
-  },
-  {
-    id: 4,
-    name: '沉默用户触达实验',
-    key: 'ai_silent_test',
-    segment: '沉默用户',
-    urlA: 'https://xxx.com/landing/ai_silent_v1.html',
-    urlB: 'https://xxx.com/landing/ai_silent_v2.html',
-    trafficA: 50,
-    status: 'pending',
-    createdAt: '2026-05-16',
-    winner: null
-  }
-])
+const columns = [
+  { title: '实验名称', key: 'name', width: 220 },
+  { title: '实验Key', key: 'key', width: 200 },
+  { title: '流量', key: 'traffic', width: 140 },
+  { title: '状态', key: 'status', width: 110, align: 'center' },
+  { title: '创建时间', dataIndex: 'createdAt', key: 'createdAt', width: 130 },
+  { title: '操作', key: 'action', width: 300, fixed: 'right' },
+]
 
 const drawerVisible = ref(false)
 const drawerMode = ref('add')
@@ -201,26 +134,15 @@ const form = reactive({
   urlA: '',
   urlB: '',
   trafficA: 50,
-  note: ''
+  note: '',
 })
 
 const rules = {
   name: [{ required: true, message: '请输入实验名称', trigger: 'blur' }],
   key: [
     { required: true, message: '请输入实验Key', trigger: 'blur' },
-    { pattern: /^[a-z0-9_]+$/, message: '仅支持小写字母、数字、下划线', trigger: 'blur' }
+    { pattern: /^[a-z0-9_]+$/, message: '仅支持小写字母、数字、下划线', trigger: 'blur' },
   ],
-  // segment/urlA/urlB 校验暂时隐藏
-}
-
-const statusType = (s) => {
-  const map = { running: 'success', paused: 'warning', ended: 'info', pending: '' }
-  return map[s] || 'info'
-}
-
-const statusLabel = (s) => {
-  const map = { running: '运行中', paused: '已暂停', ended: '已结束', pending: '待启动' }
-  return map[s] || s
 }
 
 const resetForm = () => {
@@ -251,13 +173,15 @@ const openDrawer = (mode, row) => {
 }
 
 const saveExperiment = async () => {
-  const valid = await formRef.value?.validate().catch(() => false)
-  if (!valid) return
-
+  try {
+    await formRef.value?.validate()
+  } catch {
+    return
+  }
   saving.value = true
   setTimeout(() => {
     if (drawerMode.value === 'add') {
-      experiments.value.unshift({
+      experiments.unshift({
         id: Date.now(),
         name: form.name,
         key: form.key,
@@ -267,11 +191,11 @@ const saveExperiment = async () => {
         trafficA: form.trafficA,
         status: 'running',
         createdAt: new Date().toISOString().slice(0, 10),
-        winner: null
+        winner: null,
       })
-      ElMessage.success('实验已创建并启动')
+      message.success('实验已创建并启动')
     } else {
-      const exp = experiments.value.find(e => e.id === editingId.value)
+      const exp = experiments.find(e => e.id === editingId.value)
       if (exp) {
         Object.assign(exp, {
           name: form.name,
@@ -279,65 +203,63 @@ const saveExperiment = async () => {
           urlA: form.urlA,
           urlB: form.urlB,
           trafficA: form.trafficA,
-          note: form.note
+          note: form.note,
         })
       }
-      ElMessage.success('实验已更新')
+      message.success('实验已更新')
     }
     drawerVisible.value = false
     saving.value = false
-  }, 500)
-}
-
-const segmentLabel = (key) => {
-  const map = { all: '全部用户', new_user: '新注册用户', high_value: '高价值用户', active: '活跃用户', silent: '沉默用户' }
-  return map[key] || key
-}
-
-const segmentValue = (label) => {
-  const map = { '全部用户': 'all', '新注册用户': 'new_user', '高价值用户': 'high_value', '活跃用户': 'active', '沉默用户': 'silent' }
-  return map[label] || 'new_user'
+  }, 300)
 }
 
 const startExperiment = (row) => {
-  ElMessageBox.confirm('确定启动该实验？启动后用户将被分流到变体A/B。', '启动实验', {
-    confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
-  }).then(() => {
-    row.status = 'running'
-    ElMessage.success('实验已启动')
-  }).catch(() => {})
+  modal.confirm({
+    title: '启动实验',
+    content: '确定启动该实验？启动后用户将被分流到变体A/B。',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      row.status = 'running'
+      message.success('实验已启动')
+    },
+  })
 }
 
 const pauseExperiment = (row) => {
-  ElMessageBox.confirm('确定暂停该实验？暂停后所有用户将看到默认版本。', '提示', {
-    confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
-  }).then(() => {
-    row.status = 'paused'
-    ElMessage.success('实验已暂停')
-  }).catch(() => {})
+  modal.confirm({
+    title: '提示',
+    content: '确定暂停该实验？暂停后所有用户将看到默认版本。',
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      row.status = 'paused'
+      message.success('实验已暂停')
+    },
+  })
 }
 
 const resumeExperiment = (row) => {
   row.status = 'running'
-  ElMessage.success('实验已恢复')
+  message.success('实验已恢复')
 }
 
 const applyWinner = (row) => {
-  ElMessageBox.confirm(`确定将变体${row.winner}应用为默认配置？所有用户将立即看到该版本。`, '应用胜出变体', {
-    confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
-  }).then(() => {
-    ElMessage.success(`变体${row.winner}已应用为默认配置`)
-  }).catch(() => {})
+  modal.confirm({
+    title: '应用胜出变体',
+    content: `确定将变体${row.winner}应用为默认配置？所有用户将立即看到该版本。`,
+    okText: '确定',
+    cancelText: '取消',
+    onOk: () => {
+      message.success(`变体${row.winner}已应用为默认配置`)
+    },
+  })
 }
 
 const deleteExperiment = (row) => {
-  ElMessageBox.confirm('确定删除该实验？此操作不可撤销。', '删除实验', {
-    confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning'
-  }).then(() => {
-    const idx = experiments.value.findIndex(e => e.id === row.id)
-    if (idx >= 0) experiments.value.splice(idx, 1)
-    ElMessage.success('实验已删除')
-  }).catch(() => {})
+  const idx = experiments.findIndex(e => e.id === row.id)
+  if (idx >= 0) experiments.splice(idx, 1)
+  message.success('实验已删除')
 }
 
 const goDashboard = (row) => {
@@ -346,36 +268,19 @@ const goDashboard = (row) => {
 </script>
 
 <style lang="scss" scoped>
-// ===== Table =====
-.text-medium { font-weight: 500; color: var(--text-primary); }
-
 .key-tag {
-  font-size: var(--font-xs);
-  color: var(--primary-color);
-  background: var(--primary-bg);
+  font-size: 12px;
+  color: #2b7af3;
+  background: #e8f3ff;
   padding: 2px 6px;
   border-radius: 4px;
 }
 
-.url-stack { display: flex; flex-direction: column; gap: 2px; }
-
-.url-cell {
-  font-size: var(--font-xs);
-  color: var(--text-secondary);
-  font-family: monospace;
-  max-width: 220px;
-  display: inline-block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-// ===== Drawer Form =====
 .section-label {
   display: block;
   font-size: 11px;
   font-weight: 600;
-  color: var(--text-placeholder);
+  color: #999;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 8px;
@@ -384,16 +289,18 @@ const goDashboard = (row) => {
   &:first-child { margin-top: 0; }
 }
 
-.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-hint {
+  font-size: 12px;
+  color: #999;
+  margin-top: 4px;
+  display: block;
+}
 
-.form-hint { font-size: var(--font-xs); color: var(--text-placeholder); margin-top: 4px; display: block; }
-
-// ===== Slider =====
 .slider-labels {
   display: flex;
   justify-content: space-between;
-  font-size: var(--font-xs);
-  color: var(--text-placeholder);
+  font-size: 12px;
+  color: #999;
   margin-bottom: 4px;
 }
 
@@ -401,21 +308,20 @@ const goDashboard = (row) => {
   display: flex;
   justify-content: space-between;
   margin-top: 4px;
-  font-size: var(--font-md);
+  font-size: 14px;
 }
 
 .traffic-a {
-  color: var(--primary-color);
+  color: #2b7af3;
   strong { font-size: 18px; }
 }
 
 .traffic-b {
-  color: var(--text-secondary);
+  color: #666;
   strong { font-size: 18px; }
 }
 
-// ===== Utilities =====
-.w-full { width: 100%; }
-.mono-input :deep(.el-input__inner) { font-family: monospace; }
-.mono-input-sm :deep(.el-input__inner) { font-family: monospace; font-size: 12px; }
+.mono-input :deep(input) {
+  font-family: monospace;
+}
 </style>

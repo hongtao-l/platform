@@ -1,0 +1,23 @@
+{
+    "compilerOptions": {
+        "target": "esnext",
+        "strict": true,
+        "moduleResolution": "nodenext",
+        "allowSyntheticDefaultImports": true,
+        "module": "NodeNext",
+        "paths": {
+            "@/*": [
+                "./src/*"
+            ],
+        },
+        // "types": ["element-plus/global"] // uncomment after pnpm install
+    },
+    "exclude": [
+        "node_modules",
+        "dist",
+        "temp"
+    ],
+    "include": [
+        "src/**/*",
+    ]
+}
