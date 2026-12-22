@@ -102,8 +102,8 @@ flowchart TD
 | 区域 | 布局/尺寸 | 包含元素 | 交互行为 |
 |------|------|------|------|
 | 抽屉头 | `a-drawer :size="600"`，标题「新增通道 / 编辑通道」，右上自定义关闭按钮（`#extra`）；`:closable="false"` `:mask-closable="false"` `:keyboard="false"` | 关闭按钮 | 有未保存修改时点关闭弹 `modal.confirm`「放弃编辑？」；无修改直接关闭 |
-| 基础信息分区 | 表单顶部（小标题「基础信息」） | ① 通道类型 `a-select`（邮件/短信/WhatsApp，必填；**编辑时禁用**）② 供应商 `a-select`（必填，按通道类型联动：邮件 SendGrid/AWS SES；短信 阿里云/腾讯云；WhatsApp Meta/Twilio）③ 通道名称 `a-input`（1–50，`show-count`）④ 区域标签 `a-segmented`（国内/海外，必选）+ 提示文案「用于发送国内/海外用户验证码，请按供应商支持区域选择，避免配错」⑤ 供应商模板编号 `a-input`（必填，1–80）+ 说明 | 切换通道类型清空供应商/凭证/模板编号；切换供应商清空凭证；区域标签旁常驻提示防配错 |
-| 凭证配置分区 | 基础信息下方（小标题带锁图标「凭证配置」） | 按「通道类型+供应商」动态字段（均为必填，密码型 `a-input-password`）：邮件-SendGrid `API Key`；邮件-AWS SES `AccessKey ID / Secret Access Key / Region`；短信-阿里云 `AccessKey ID / AccessKey Secret`；短信-腾讯云 `SecretId / SecretKey / SdkAppId`；WhatsApp-Meta `Access Token / Phone Number ID`；WhatsApp-Twilio `Account SID / Auth Token` | 编辑态全部留空展示，placeholder「不修改请留空」，不回显明文；下方 12px 提示「凭证将加密存储，仅用于发送验证码；编辑时不回显明文，不修改请留空」 |
+| 基础信息分区 | 表单顶部（小标题「基础信息」） | ① 通道类型 `a-select`（邮件/短信/WhatsApp，必填；**编辑时禁用**）② 供应商 `a-select`（必填，按通道类型联动：邮件 阿里云邮件推送；短信 Mob平台/腾讯云短信/阿里云短信；WhatsApp 阿里云ChatApp/创蓝云智）③ 通道名称 `a-input`（1–50，`show-count`）④ 区域标签 `a-segmented`（国内/海外，必选）+ 提示文案「用于发送国内/海外用户验证码，请按供应商支持区域选择，避免配错」⑤ 供应商模板编号 `a-input`（必填，1–80）+ 说明 | 切换通道类型清空供应商/凭证/模板编号；切换供应商清空凭证；区域标签旁常驻提示防配错 |
+| 凭证配置分区 | 基础信息下方（小标题带锁图标「凭证配置」） | 按「通道类型+供应商」动态字段（均为必填，密码型 `a-input-password`）：邮件-阿里云邮件推送 `AccessKey ID / AccessKey Secret / 发信地址`；短信-Mob平台 `AppKey / AppSecret`；短信-腾讯云短信 `SecretId / SecretKey / SdkAppId`；短信-阿里云短信 `AccessKey ID / AccessKey Secret`；WhatsApp-阿里云ChatApp `InstanceId / AccessKey ID / AccessKey Secret`；WhatsApp-创蓝云智 `账号 / 密码` | 编辑态全部留空展示，placeholder「不修改请留空」，不回显明文；下方 12px 提示「凭证将加密存储，仅用于发送验证码；编辑时不回显明文，不修改请留空」 |
 | 其他 | 凭证下方（小标题「其他」） | 状态 `a-switch` + 文案（启用/停用，默认停用）；备注 `a-textarea`（0–200 `show-count`） | — |
 | 底部操作栏 | footer 右对齐 | `取消`、`保存`（主按钮 `:loading` 防重） | 保存成功 `message.success('保存成功')` → 关闭 → 列表刷新；校验失败字段标红 |
 | 说明 | 无「发送方信息」字段（发件人信息已独立到应用级配置） | — | — |

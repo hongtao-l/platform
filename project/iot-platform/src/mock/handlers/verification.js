@@ -19,16 +19,16 @@ const APP_META = {
 const channels = [
     {
         id: 1, scope: 'platform', companyId: '0', companyName: '平台',
-        type: 'email', provider: 'sendgrid', name: '平台邮件-SendGrid', region: 'overseas',
+        type: 'email', provider: 'aliyun_email', name: '平台邮件-阿里云邮件推送', region: 'domestic',
         senderName: '鹤梦云', senderAddress: 'no-reply@hemengyun.com', smsSign: '', senderNumber: '',
-        templateId: 'd-verify-code-sendgrid', hasCredential: true, status: 1,
+        templateId: 'aliyun_verify_code_01', hasCredential: true, status: 1,
         remark: '平台主邮件通道', createdAt: nowSec() - 86400 * 80, updatedAt: nowSec() - 86400 * 3,
     },
     {
         id: 2, scope: 'platform', companyId: '0', companyName: '平台',
-        type: 'email', provider: 'aws_ses', name: '平台邮件-AWS SES（备用）', region: 'overseas',
+        type: 'email', provider: 'aliyun_email', name: '平台邮件-阿里云邮件推送（备用）', region: 'domestic',
         senderName: '鹤梦云', senderAddress: 'no-reply@hemengyun.com', smsSign: '', senderNumber: '',
-        templateId: 'VerifyCodeTemplate', hasCredential: true, status: 0,
+        templateId: 'aliyun_verify_code_02', hasCredential: true, status: 0,
         remark: '备用邮件通道，未启用', createdAt: nowSec() - 86400 * 60, updatedAt: nowSec() - 86400 * 20,
     },
     {
@@ -47,23 +47,23 @@ const channels = [
     },
     {
         id: 5, scope: 'platform', companyId: '0', companyName: '平台',
-        type: 'whatsapp', provider: 'meta_whatsapp', name: '平台WhatsApp-Meta', region: 'overseas',
+        type: 'whatsapp', provider: 'chuanglan_whatsapp', name: '平台WhatsApp-创蓝云智', region: 'overseas',
         senderName: '', senderAddress: '', smsSign: '', senderNumber: '+1 555 0100',
-        templateId: 'verify_code_v1', hasCredential: true, status: 1,
-        remark: '海外 WhatsApp 主通道', createdAt: nowSec() - 86400 * 50, updatedAt: nowSec() - 86400 * 4,
+        templateId: 'CL_WHATSAPP_VERIFY_01', hasCredential: true, status: 1,
+        remark: '海外 WhatsApp 主通道（创蓝云智）', createdAt: nowSec() - 86400 * 50, updatedAt: nowSec() - 86400 * 4,
     },
     {
         id: 6, scope: 'platform', companyId: '0', companyName: '平台',
-        type: 'whatsapp', provider: 'twilio_whatsapp', name: '平台WhatsApp-Twilio（备用）', region: 'overseas',
+        type: 'whatsapp', provider: 'aliyun_whatsapp', name: '平台WhatsApp-阿里云ChatApp', region: 'overseas',
         senderName: '', senderAddress: '', smsSign: '', senderNumber: '+1 555 0199',
-        templateId: 'HX_VERIFY_CODE', hasCredential: true, status: 0,
+        templateId: 'aliyun_whatsapp_verify_01', hasCredential: true, status: 1,
         remark: '', createdAt: nowSec() - 86400 * 45, updatedAt: nowSec() - 86400 * 15,
     },
     {
         id: 7, scope: 'enterprise', companyId: '1001', companyName: '示例智能科技有限公司',
-        type: 'email', provider: 'sendgrid', name: '示例科技企业邮件-SendGrid', region: 'overseas',
+        type: 'email', provider: 'aliyun_email', name: '示例科技企业邮件-阿里云邮件推送', region: 'domestic',
         senderName: 'SeeMoCam', senderAddress: 'no-reply@seem.example.com', smsSign: '', senderNumber: '',
-        templateId: 'd-seem-verify', hasCredential: true, status: 1,
+        templateId: 'aliyun_seem_verify', hasCredential: true, status: 1,
         remark: '企业自有邮件通道', createdAt: nowSec() - 86400 * 30, updatedAt: nowSec() - 86400 * 1,
     },
     {
@@ -72,6 +72,13 @@ const channels = [
         senderName: '', senderAddress: '', smsSign: 'SeeMoCam', senderNumber: '',
         templateId: 'SMS_202600888', hasCredential: true, status: 1,
         remark: '企业自有短信通道', createdAt: nowSec() - 86400 * 25, updatedAt: nowSec() - 86400 * 1,
+    },
+    {
+        id: 9, scope: 'platform', companyId: '0', companyName: '平台',
+        type: 'sms', provider: 'mob_sms', name: '平台短信-Mob平台', region: 'domestic',
+        senderName: '', senderAddress: '', smsSign: '鹤梦云', senderNumber: '',
+        templateId: 'MOB_VERIFY_001', hasCredential: true, status: 1,
+        remark: 'Mob平台短信通道', createdAt: nowSec() - 86400 * 40, updatedAt: nowSec() - 86400 * 1,
     },
 ]
 
@@ -219,7 +226,7 @@ function referencedAppsOf(channelId) {
     return result
 }
 
-const QUOTA_PROVIDERS = ['aliyun_sms', 'tencent_sms', 'meta_whatsapp', 'twilio_whatsapp']
+const QUOTA_PROVIDERS = ['mob_sms', 'aliyun_sms', 'tencent_sms', 'aliyun_whatsapp', 'chuanglan_whatsapp']
 function quotaOf(ch) {
     return QUOTA_PROVIDERS.includes(ch.provider)
         ? { supported: true, remaining: 8640 + ch.id * 37, total: 10000 }

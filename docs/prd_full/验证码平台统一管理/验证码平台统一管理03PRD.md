@@ -46,7 +46,7 @@
 | 验证码 | 系统生成的一次性校验码，用于验证用户对邮箱/手机号的所有权 |
 | 验证码通道 | 一条验证码发送接入配置：通道类型、供应商、凭证、区域标签、供应商模板编号、状态等 |
 | 通道类型 | 发送媒介类型：**邮件**、**短信**、**WhatsApp** |
-| 通道供应商 | 提供发送服务的第三方服务商。本期接入：邮件=SendGrid、AWS SES；短信=阿里云短信、腾讯云短信；WhatsApp=Meta WhatsApp Cloud API、Twilio |
+| 通道供应商 | 提供发送服务的第三方服务商。本期接入：邮件=阿里云邮件推送；短信=Mob平台、腾讯云短信、阿里云短信；WhatsApp=阿里云ChatApp、创蓝云智 |
 | 区域标签 | 通道适用发送区域：**国内** / **海外**，用于防配错，展示在通道名称旁 |
 | 平台级通道 | 由平台管理员创建和维护、归属平台的通道，可被各企业应用选用 |
 | 企业级通道 | 由企业管理员创建和维护、归属该企业的通道，仅可被本企业及其下属 APP 选用 |
@@ -317,9 +317,9 @@ flowchart LR
 **新增/编辑通道抽屉**
 - 基础信息：通道类型（必填，编辑时不可修改；选项：邮件/短信/WhatsApp）、供应商（必填，随类型联动，见下）、通道名称（必填，1–50 字符）、区域标签（必选：国内/海外；说明：用于发送国内/海外用户验证码，请按供应商支持区域选择，避免配错）、供应商模板编号（必填，1–80 字符）。
 - 供应商与凭证（按类型+供应商动态展示，凭证均为必填、密码显示）：
-  - 邮件-SendGrid：API Key；邮件-AWS SES：AccessKey ID、Secret Access Key、Region；发送方信息不含在通道内（由应用级配置）。
-  - 短信-阿里云短信：AccessKey ID、AccessKey Secret；短信-腾讯云短信：SecretId、SecretKey、SdkAppId。
-  - WhatsApp-Meta WhatsApp Cloud API：Access Token、Phone Number ID；WhatsApp-Twilio：Account SID、Auth Token。
+  - 邮件-阿里云邮件推送：AccessKey ID、AccessKey Secret、发信地址；发送方信息不含在通道内（由应用级配置）。
+  - 短信-Mob平台：AppKey、AppSecret；短信-腾讯云短信：SecretId、SecretKey、SdkAppId；短信-阿里云短信：AccessKey ID、AccessKey Secret。
+  - WhatsApp-阿里云ChatApp：InstanceId、AccessKey ID、AccessKey Secret；WhatsApp-创蓝云智：账号、密码。
 - 其他：状态（启用/停用，默认停用）、备注（0–200 字符）。
 - 凭证说明：「凭证将加密存储，仅用于发送验证码；编辑时不回显明文，不修改请留空」。
 - 说明：**通道不再包含发送方信息**（发件人信息在应用级配置，见 7.3.2）。

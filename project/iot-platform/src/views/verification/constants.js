@@ -39,31 +39,23 @@ export const SENDER_FIELDS_BY_TYPE = {
 export const PROVIDER_CONFIG = {
     email: [
         {
-            value: 'sendgrid',
-            label: 'SendGrid',
-            credentialFields: [
-                { key: 'apiKey', label: 'API Key', secret: true, placeholder: '请输入 SendGrid API Key' },
-            ],
-            senderFields: ['senderName', 'senderAddress'],
-        },
-        {
-            value: 'aws_ses',
-            label: 'AWS SES',
+            value: 'aliyun_email',
+            label: '阿里云邮件推送',
             credentialFields: [
                 { key: 'accessKeyId', label: 'AccessKey ID', placeholder: '请输入 AccessKey ID' },
-                { key: 'secretAccessKey', label: 'Secret Access Key', secret: true, placeholder: '请输入 Secret Access Key' },
-                { key: 'region', label: 'Region', placeholder: '如：us-east-1' },
+                { key: 'accessKeySecret', label: 'AccessKey Secret', secret: true, placeholder: '请输入 AccessKey Secret' },
+                { key: 'accountName', label: '发信地址', placeholder: '如：no-reply@example.com' },
             ],
             senderFields: ['senderName', 'senderAddress'],
         },
     ],
     sms: [
         {
-            value: 'aliyun_sms',
-            label: '阿里云短信',
+            value: 'mob_sms',
+            label: 'Mob平台',
             credentialFields: [
-                { key: 'accessKeyId', label: 'AccessKey ID', placeholder: '请输入 AccessKey ID' },
-                { key: 'accessKeySecret', label: 'AccessKey Secret', secret: true, placeholder: '请输入 AccessKey Secret' },
+                { key: 'appKey', label: 'AppKey', placeholder: '请输入 AppKey' },
+                { key: 'appSecret', label: 'AppSecret', secret: true, placeholder: '请输入 AppSecret' },
             ],
             senderFields: ['smsSign'],
         },
@@ -77,23 +69,33 @@ export const PROVIDER_CONFIG = {
             ],
             senderFields: ['smsSign'],
         },
+        {
+            value: 'aliyun_sms',
+            label: '阿里云短信',
+            credentialFields: [
+                { key: 'accessKeyId', label: 'AccessKey ID', placeholder: '请输入 AccessKey ID' },
+                { key: 'accessKeySecret', label: 'AccessKey Secret', secret: true, placeholder: '请输入 AccessKey Secret' },
+            ],
+            senderFields: ['smsSign'],
+        },
     ],
     whatsapp: [
         {
-            value: 'meta_whatsapp',
-            label: 'Meta WhatsApp Cloud API',
+            value: 'aliyun_whatsapp',
+            label: '阿里云ChatApp',
             credentialFields: [
-                { key: 'accessToken', label: 'Access Token', secret: true, placeholder: '请输入 Access Token' },
-                { key: 'phoneNumberId', label: 'Phone Number ID', placeholder: '请输入 Phone Number ID' },
+                { key: 'instanceId', label: 'InstanceId', placeholder: '请输入 InstanceId' },
+                { key: 'accessKeyId', label: 'AccessKey ID', placeholder: '请输入 AccessKey ID' },
+                { key: 'accessKeySecret', label: 'AccessKey Secret', secret: true, placeholder: '请输入 AccessKey Secret' },
             ],
             senderFields: ['senderNumber'],
         },
         {
-            value: 'twilio_whatsapp',
-            label: 'Twilio',
+            value: 'chuanglan_whatsapp',
+            label: '创蓝云智',
             credentialFields: [
-                { key: 'accountSid', label: 'Account SID', placeholder: '请输入 Account SID' },
-                { key: 'authToken', label: 'Auth Token', secret: true, placeholder: '请输入 Auth Token' },
+                { key: 'account', label: '账号', placeholder: '请输入创蓝云智账号' },
+                { key: 'password', label: '密码', secret: true, placeholder: '请输入创蓝云智密码' },
             ],
             senderFields: ['senderNumber'],
         },
