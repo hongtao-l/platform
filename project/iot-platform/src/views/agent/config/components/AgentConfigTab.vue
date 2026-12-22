@@ -321,7 +321,7 @@
             <a-form-item label="启用阶段总结">
               <a-switch
                 :checked="form.summaryEnabled"
-                @change="(val) => updateForm('summaryEnabled', val)"
+                @change="handleSummaryEnabledChange"
               />
             </a-form-item>
 
@@ -330,18 +330,73 @@
                 <InfoCircleOutlined class="tip-icon" />
                 <span>关闭后用户不会收到周期性AI报告</span>
               </div>
-              <a-button type="primary" @click="updateForm('summaryEnabled', true)"><template #icon><SettingOutlined /></template>开启阶段总结</a-button>
+              <a-button type="primary" @click="handleSummaryEnabledChange(true)"><template #icon><SettingOutlined /></template>开启阶段总结</a-button>
             </div>
 
             <template v-if="form.summaryEnabled">
+              <a-form-item label="报告类型">
+                <div class="cycle-fixed">
+                  <a-radio-group
+                    :value="form.summaryReportType"
+                    :options="summaryReportTypeOptions"
+                    @change="(e) => handleSummaryReportTypeChange(e.target.value)"
+                  />
+                  <p class="toggle-desc">切换报告类型将自动填充对应的提示词模板，已编辑内容会被覆盖</p>
+                </div>
+              </a-form-item>
+
               <a-form-item label="总结周期">
                 <div class="cycle-fixed">
                   <a-tag>日总结</a-tag>
-                  <p class="toggle-desc">
+                </div>
+              </a-form-item>
+
+              <a-form-item label="生成方式">
+                <div class="cycle-fixed">
+                  <a-radio-group
+                    :value="form.summaryGenerateMode"
+                    :options="summaryGenerateModeOptions"
+                    @change="(e) => updateForm('summaryGenerateMode', e.target.value)"
+                  />
+                  <p v-if="form.summaryGenerateMode === 'manual'" class="toggle-desc">
                     用户手动生成，单日最多生成3次，历史未生成总结的日期，仅支持生成1次
+                  </p>
+                  <p v-else class="toggle-desc">
+                    每日到达设定时间点自动生成一次；国内按 UTC+8、海外按 UTC 计算
                   </p>
                 </div>
               </a-form-item>
+
+              <template v-if="form.summaryGenerateMode === 'auto'">
+                <a-form-item label="国内生成时间">
+                  <div class="summary-time-row">
+                    <a-time-picker
+                      :value="form.summaryDomesticTime"
+                      format="HH:mm"
+                      value-format="HH:mm"
+                      placeholder="选择时间"
+                      :allow-clear="false"
+                      style="width: 160px"
+                      @change="(val) => updateForm('summaryDomesticTime', val)"
+                    />
+                    <span class="form-tip">UTC+8</span>
+                  </div>
+                </a-form-item>
+                <a-form-item label="海外生成时间">
+                  <div class="summary-time-row">
+                    <a-time-picker
+                      :value="form.summaryOverseasTime"
+                      format="HH:mm"
+                      value-format="HH:mm"
+                      placeholder="选择时间"
+                      :allow-clear="false"
+                      style="width: 160px"
+                      @change="(val) => updateForm('summaryOverseasTime', val)"
+                    />
+                    <span class="form-tip">UTC</span>
+                  </div>
+                </a-form-item>
+              </template>
 
               <a-form-item label="系统提示词">
                 <div class="prompt-textarea-wrap">
@@ -434,7 +489,12 @@ import { listAllAgentTriggerEvent } from '@/api/agent/triggerEvents.js'
 import { getAlgorithmEvents } from '@/api/algorithm.js'
 import EventSelectDrawer from './EventSelectDrawer.vue'
 import MultiLangDialog from '@/views/algorithm/components/MultiLangDialog.vue'
-import { RECOGNITION_AIIOT_TYPE } from '../constants.js'
+import {
+  RECOGNITION_AIIOT_TYPE,
+  SUMMARY_REPORT_TYPE_OPTIONS,
+  SUMMARY_GENERATE_MODE_OPTIONS,
+  SUMMARY_REPORT_TEMPLATES,
+} from '../constants.js'
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -462,6 +522,10 @@ const form = ref({
   searchTopK: 10,
   searchConfidence: 0.8,
   summaryEnabled: false,
+  summaryReportType: 'general',
+  summaryGenerateMode: 'manual',
+  summaryDomesticTime: '08:00',
+  summaryOverseasTime: '00:00',
   summaryPrompt: '',
   summaryOutputPrompt: '',
 })
@@ -505,6 +569,9 @@ const recogEventModeOptions = [
   { value: 'specified', label: '指定事件' },
   { value: 'custom', label: '自定义事件' },
 ]
+
+const summaryReportTypeOptions = SUMMARY_REPORT_TYPE_OPTIONS
+const summaryGenerateModeOptions = SUMMARY_GENERATE_MODE_OPTIONS
 
 const searchDaysOptions = [
   { label: '近1天', value: 1 },
@@ -658,6 +725,34 @@ function updateForm(key, val) {
   const newForm = { ...form.value, [key]: val }
   form.value = newForm
   emit('update:modelValue', newForm)
+}
+
+function updateSummaryForm(patch) {
+  const newForm = { ...form.value, ...patch }
+  form.value = newForm
+  emit('update:modelValue', newForm)
+}
+
+function handleSummaryEnabledChange(val) {
+  if (!val) {
+    updateForm('summaryEnabled', false)
+    return
+  }
+  const tpl = SUMMARY_REPORT_TEMPLATES[form.value.summaryReportType] || SUMMARY_REPORT_TEMPLATES.general
+  updateSummaryForm({
+    summaryEnabled: true,
+    summaryPrompt: form.value.summaryPrompt || tpl.prompt,
+    summaryOutputPrompt: form.value.summaryOutputPrompt || tpl.outputPrompt,
+  })
+}
+
+function handleSummaryReportTypeChange(val) {
+  const tpl = SUMMARY_REPORT_TEMPLATES[val] || SUMMARY_REPORT_TEMPLATES.general
+  updateSummaryForm({
+    summaryReportType: val,
+    summaryPrompt: tpl.prompt,
+    summaryOutputPrompt: tpl.outputPrompt,
+  })
 }
 
 async function loadModels() {
@@ -908,5 +1003,9 @@ loadRecogEvents()
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.summary-time-row {
+  display: flex;
+  align-items: center;
 }
 </style>

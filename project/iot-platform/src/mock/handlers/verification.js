@@ -1,5 +1,5 @@
 // 重点模块 mock：验证码平台统一管理
-// 覆盖：平台/企业通道管理、默认规则、应用验证码配置（通道优先级 + 场景）、发送记录/统计/详情
+// 覆盖：平台/企业通道管理、应用验证码配置（通道启用单选 + 发件人信息 + 场景模板）、发送记录/统计/详情
 // 数据为内存数据，增删改在当前会话生效；刷新页面重置
 import { ok, fail, toPage, nowSec } from '../response.js'
 import { getMockIdentity } from './core.js'
@@ -75,28 +75,11 @@ const channels = [
     },
 ]
 
-// ---------- 默认规则（按通道类型分别配置） ----------
-const defaultRules = {
-    email: { length: 6, expireMinutes: 10, cooldownSeconds: 60, dailyLimit: 10, maxVerifyAttempts: 5 },
-    sms: { length: 6, expireMinutes: 5, cooldownSeconds: 60, dailyLimit: 10, maxVerifyAttempts: 5 },
-    whatsapp: { length: 6, expireMinutes: 5, cooldownSeconds: 30, dailyLimit: 5, maxVerifyAttempts: 3 },
-}
-const RULE_RANGES = {
-    length: [4, 8], expireMinutes: [1, 30], cooldownSeconds: [30, 300],
-    dailyLimit: [1, 20], maxVerifyAttempts: [1, 10],
-}
-
 // ---------- 应用验证码配置 ----------
-// 场景配置：模板文案（中英文必填，其他选填，未配置语言回退英文）+ 按通道类型的规则覆盖（未覆盖继承平台默认）
-const normalizeScenarioRules = (rules) => ({
-    email: rules?.email ? { ...rules.email } : null,
-    sms: rules?.sms ? { ...rules.sms } : null,
-    whatsapp: rules?.whatsapp ? { ...rules.whatsapp } : null,
-})
-const scenario = (scene, templates, rules = null) => ({
+// 场景配置：仅模板文案（中英文必填，其他选填，未配置语言回退英文）
+const scenario = (scene, templates) => ({
     scene,
     templates,
-    rules: normalizeScenarioRules(rules),
     configured: true,
     updatedAt: nowSec() - 86400 * 2,
 })
@@ -105,7 +88,7 @@ const appConfigs = {
     APP20260001: {
         appCode: 'APP20260001',
         enabledTypes: ['email', 'sms', 'whatsapp'],
-        channelPriority: { email: [1], sms: [3, 4], whatsapp: [5] },
+        channelSelection: { email: 1, sms: 3, whatsapp: 5 },
         senderInfo: {
             email: { senderName: 'SeeMoCam', senderAddress: 'no-reply@seem.example.com' },
             sms: { smsSign: 'SeeMoCam' },
@@ -126,7 +109,7 @@ const appConfigs = {
     APP20260002: {
         appCode: 'APP20260002',
         enabledTypes: ['email', 'sms'],
-        channelPriority: { email: [7], sms: [8], whatsapp: [] },
+        channelSelection: { email: 7, sms: 8, whatsapp: null },
         senderInfo: {
             email: { senderName: '智能看护', senderAddress: 'no-reply@care.example.com' },
             sms: { smsSign: '智能看护' },
@@ -140,7 +123,7 @@ const appConfigs = {
             forgot_password: scenario('forgot_password', {
                 zh: '【智能看护】验证码 {code}，{minutes} 分钟内有效。',
                 en: '[SmartCare] Your verification code is {code}, valid for {minutes} minutes.',
-            }, { sms: { length: 6, expireMinutes: 10, cooldownSeconds: 60, dailyLimit: 10, maxVerifyAttempts: 5 } }),
+            }),
             login: { scene: 'login', templates: {}, configured: false, updatedAt: 0 },
         },
     },
@@ -198,8 +181,8 @@ function buildLogs() {
             receipt: item.receipt || '',
             isTest: !!item.isTest,
             degradeChain: item.degradeChain || [],
-            codeLength: (defaultRules[ch.type] || defaultRules.email).length,
-            expireMinutes: (defaultRules[ch.type] || defaultRules.email).expireMinutes,
+            codeLength: 6,
+            expireMinutes: 5,
             requestId: `req_${String(now - idx).slice(-8)}_${idx}`,
         })
     })
@@ -227,8 +210,8 @@ function referencedAppsOf(channelId) {
     if (!ch) return []
     const result = []
     for (const [appCode, cfg] of Object.entries(appConfigs)) {
-        const ids = cfg.channelPriority?.[ch.type] || []
-        if (ids.map(String).includes(String(channelId))) {
+        const selected = cfg.channelSelection?.[ch.type]
+        if (selected != null && String(selected) === String(channelId)) {
             const meta = APP_META[appCode] || {}
             result.push({ appCode, appName: meta.appName || appCode, companyId: meta.companyId || '' })
         }
@@ -278,18 +261,21 @@ function appConfigOf(appCode) {
         companyId: meta.companyId,
         companyName: meta.companyName,
         enabledTypes: [...(cfg.enabledTypes || [])],
-        channelPriority: cfg.channelPriority,
+        channelSelection: {
+            email: cfg.channelSelection?.email ?? null,
+            sms: cfg.channelSelection?.sms ?? null,
+            whatsapp: cfg.channelSelection?.whatsapp ?? null,
+        },
         senderInfo: {
             email: { senderName: '', senderAddress: '', ...(cfg.senderInfo?.email || {}) },
             sms: { smsSign: '', ...(cfg.senderInfo?.sms || {}) },
             whatsapp: { senderNumber: '', ...(cfg.senderInfo?.whatsapp || {}) },
         },
         scenarios: ['register', 'forgot_password', 'login'].map(scene => {
-            const s = cfg.scenarios[scene] || { scene, templates: {}, rules: null, configured: false, updatedAt: 0 }
+            const s = cfg.scenarios[scene] || { scene, templates: {}, configured: false, updatedAt: 0 }
             return {
                 scene,
                 templates: s.templates || {},
-                rules: normalizeScenarioRules(s.rules),
                 configured: !!s.configured,
                 updatedAt: s.updatedAt || 0,
             }
@@ -510,56 +496,13 @@ export const verificationHandlers = [
                 receipt,
                 isTest: true,
                 degradeChain: [],
-                codeLength: (defaultRules[target.type] || defaultRules.email).length,
-                expireMinutes: (defaultRules[target.type] || defaultRules.email).expireMinutes,
+                codeLength: 6,
+                expireMinutes: 5,
                 requestId: `req_test_${Date.now()}`,
             })
             return ok({ success, failReason, receipt, latency })
         },
     },
-    // ---------- 默认规则（按通道类型分别配置） ----------
-    {
-        method: 'GET',
-        path: '/verification/rule/default',
-        handler() {
-            return ok({
-                email: { ...defaultRules.email },
-                sms: { ...defaultRules.sms },
-                whatsapp: { ...defaultRules.whatsapp },
-            })
-        },
-    },
-    {
-        method: 'POST',
-        path: '/verification/rule/default/save',
-        handler({ body }) {
-            if (isEnterprise()) return fail('无操作权限', 403)
-            for (const type of ['email', 'sms', 'whatsapp']) {
-                const rule = body?.[type]
-                if (!rule || typeof rule !== 'object') return fail('规则参数缺失', 40001)
-                for (const [key, [min, max]] of Object.entries(RULE_RANGES)) {
-                    const v = Number(rule[key])
-                    if (Number.isNaN(v) || v < min || v > max) return fail('规则参数超出允许范围', 40001)
-                }
-            }
-            for (const type of ['email', 'sms', 'whatsapp']) {
-                const rule = body[type]
-                Object.assign(defaultRules[type], {
-                    length: Number(rule.length),
-                    expireMinutes: Number(rule.expireMinutes),
-                    cooldownSeconds: Number(rule.cooldownSeconds),
-                    dailyLimit: Number(rule.dailyLimit),
-                    maxVerifyAttempts: Number(rule.maxVerifyAttempts),
-                })
-            }
-            return ok({
-                email: { ...defaultRules.email },
-                sms: { ...defaultRules.sms },
-                whatsapp: { ...defaultRules.whatsapp },
-            })
-        },
-    },
-
     // ---------- 应用级验证码配置 ----------
     {
         method: 'GET',
@@ -594,34 +537,33 @@ export const verificationHandlers = [
             const meta = APP_META[appCode]
             if (!cfg || !meta) return fail('应用不存在', 40004)
             if (isEnterprise() && meta.companyId !== '1001') return fail('无操作权限', 403)
-            const priority = body?.channelPriority || {}
+            const selection = body?.channelSelection || {}
             const enabledTypes = (Array.isArray(body?.enabledTypes) ? body.enabledTypes : [])
                 .filter(t => ['email', 'sms', 'whatsapp'].includes(t))
-            const next = { email: [], sms: [], whatsapp: [] }
+            const typeLabels = { email: '邮件', sms: '短信', whatsapp: 'WhatsApp' }
+            const next = { email: null, sms: null, whatsapp: null }
             for (const type of ['email', 'sms', 'whatsapp']) {
-                const ids = Array.isArray(priority[type]) ? priority[type] : []
+                const selectedId = selection[type]
                 const typeEnabled = enabledTypes.includes(type)
-                if (typeEnabled && ids.length === 0) {
-                    return fail(`请为已启用的【${type}】类型至少选择一个通道`, 40001)
+                if (typeEnabled && (selectedId === null || selectedId === undefined || selectedId === '')) {
+                    return fail(`请为已启用的【${typeLabels[type]}】类型选择一个通道`, 40001)
                 }
-                if (!typeEnabled && ids.length > 0) {
-                    return fail(`请先启用【${type}】通道类型再选择通道`, 40001)
+                if (!typeEnabled && selectedId != null && selectedId !== '') {
+                    return fail(`请先启用【${typeLabels[type]}】通道类型再选择通道`, 40001)
                 }
-                if (ids.length > 10) return fail('每个通道类型最多启用 10 个通道', 40001)
-                for (const id of ids) {
-                    const ch = channelById(id)
-                    if (!ch) return fail('所选通道不存在', 40002)
-                    if (ch.scope === 'enterprise' && String(ch.companyId) !== String(meta.companyId)) {
-                        return fail('企业通道仅可用于本企业应用', 403)
-                    }
-                    if (ch.type !== type) return fail('通道类型不匹配', 40001)
-                    if (Number(ch.status) !== 1) return fail(`【${ch.name}】通道已停用，请取消勾选或替换为其他通道`, 40002)
-                    next[type].push(ch.id)
+                if (!typeEnabled) continue
+                const ch = channelById(selectedId)
+                if (!ch) return fail('所选通道不存在', 40002)
+                if (ch.scope === 'enterprise' && String(ch.companyId) !== String(meta.companyId)) {
+                    return fail('企业通道仅可用于本企业应用', 403)
                 }
+                if (ch.type !== type) return fail('通道类型不匹配', 40001)
+                if (Number(ch.status) !== 1) return fail(`【${ch.name}】通道已停用，请更换其他通道`, 40002)
+                next[type] = ch.id
             }
             cfg.enabledTypes = enabledTypes
-            cfg.channelPriority = next
-            return ok({ appCode, enabledTypes, channelPriority: next })
+            cfg.channelSelection = next
+            return ok({ appCode, enabledTypes, channelSelection: next })
         },
     },
     {
@@ -694,29 +636,9 @@ export const verificationHandlers = [
                 const bad = vars.find(v => !supportedVars.includes(v))
                 if (bad) return fail(`不支持的变量：{${bad}}，可用变量：{code}、{minutes}、{appName}`, 40001)
             }
-            // 规则覆盖：仅已启用的通道类型可自定义；未启用类型强制继承默认
-            const enabledTypes = cfg.enabledTypes || []
-            const incomingRules = sc.rules || {}
-            const rules = { email: null, sms: null, whatsapp: null }
-            for (const type of ['email', 'sms', 'whatsapp']) {
-                const rule = incomingRules[type]
-                if (rule == null) continue
-                if (!enabledTypes.includes(type)) {
-                    const typeLabels = { email: '邮件', sms: '短信', whatsapp: 'WhatsApp' }
-                    return fail(`【${typeLabels[type]}】通道类型未启用，不能自定义规则`, 40001)
-                }
-                const normalized = {}
-                for (const [key, [min, max]] of Object.entries(RULE_RANGES)) {
-                    const v = Number(rule[key])
-                    if (Number.isNaN(v) || v < min || v > max) return fail('规则参数超出允许范围', 40001)
-                    normalized[key] = v
-                }
-                rules[type] = normalized
-            }
             cfg.scenarios[sc.scene] = {
                 scene: sc.scene,
                 templates: Object.fromEntries(Object.entries(templates).filter(([, v]) => String(v || '').trim())),
-                rules,
                 configured: true,
                 updatedAt: nowSec(),
             }

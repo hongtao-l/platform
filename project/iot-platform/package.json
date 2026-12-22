@@ -5,10 +5,14 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
+        "build": "vite build",
         "build:test": "vite build --mode test",
         "build:prod": "vite build",
         "preview": "vite preview",
         "test:run": "vitest"
+    },
+    "engines": {
+        "node": ">=20.19.0"
     },
     "dependencies": {
         "@antdv-next/icons": "^1.1.2",

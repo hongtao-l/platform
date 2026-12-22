@@ -58,16 +58,10 @@
           重置
         </a-button>
         <div class="flex-1" />
-        <template v-if="!isReadonly">
-          <a-button v-if="isPlatform" @click="ruleDrawerVisible = true">
-            <template #icon><SettingOutlined /></template>
-            默认规则
-          </a-button>
-          <a-button type="primary" @click="openCreate">
-            <template #icon><PlusOutlined /></template>
-            新增通道
-          </a-button>
-        </template>
+        <a-button v-if="!isReadonly" type="primary" @click="openCreate">
+          <template #icon><PlusOutlined /></template>
+          新增通道
+        </a-button>
       </div>
 
       <!-- 错误态 -->
@@ -202,9 +196,6 @@
     <!-- 测试发送弹窗 -->
     <TestSendModal v-model="testVisible" :channel="activeChannel" />
 
-    <!-- 默认规则抽屉（平台端） -->
-    <DefaultRuleDrawer v-model="ruleDrawerVisible" />
-
     <!-- 被引用应用弹窗 -->
     <a-modal
       v-model:open="refAppsVisible"
@@ -230,7 +221,7 @@ import { ref, reactive, computed, h } from 'vue'
 import { App, Empty } from 'antdv-next'
 import {
   PlusOutlined, SearchOutlined, ReloadOutlined, EditOutlined, DeleteOutlined,
-  SendOutlined, MailOutlined, MessageOutlined, WhatsAppOutlined, SettingOutlined,
+  SendOutlined, MailOutlined, MessageOutlined, WhatsAppOutlined,
 } from '@antdv-next/icons'
 import HmContainer from '@/layouts/hmContainer.vue'
 import { useAppStore } from '@/stores/app.js'
@@ -239,7 +230,6 @@ import {
 } from '@/api/verification.js'
 import ChannelFormDrawer from './components/ChannelFormDrawer.vue'
 import TestSendModal from './components/TestSendModal.vue'
-import DefaultRuleDrawer from './components/DefaultRuleDrawer.vue'
 import {
   CHANNEL_TYPES, CHANNEL_TYPE_MAP, REGIONS, REGION_MAP, STATUS_MAP,
   getProviderLabel, formatTime,
@@ -461,7 +451,6 @@ const openEdit = (record) => {
 
 const activeChannel = ref(null)
 const testVisible = ref(false)
-const ruleDrawerVisible = ref(false)
 
 const openTest = (record) => {
     activeChannel.value = record

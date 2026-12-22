@@ -125,6 +125,10 @@ const configForm = reactive({
   searchTopK: 10,
   searchConfidence: 0.8,
   summaryEnabled: false,
+  summaryReportType: 'general',
+  summaryGenerateMode: 'manual',
+  summaryDomesticTime: '08:00',
+  summaryOverseasTime: '00:00',
   summaryPrompt: '',
   summaryOutputPrompt: '',
   regionModels: [],
@@ -176,6 +180,10 @@ async function fetchDetail() {
         searchTopK: ac.TopK ?? 10,
         searchConfidence: ac.Confidence ?? 0.8,
         summaryEnabled: Object.keys(smc).length > 0,
+        summaryReportType: smc.ReportType || 'general',
+        summaryGenerateMode: smc.GenerateMode || 'manual',
+        summaryDomesticTime: smc.DomesticTime || '08:00',
+        summaryOverseasTime: smc.OverseasTime || '00:00',
         summaryPrompt: smc.SummaryPrompt || '',
         summaryOutputPrompt: smc.OutputPrompt || '',
         regionModels: parseJSON(detail.regionModels, []),
@@ -206,6 +214,14 @@ async function handleSave() {
       })
       if (invalid) {
         message.warning(`事件 ${invalid.EventID} 的事件名称和事件描述不能为空`)
+        return
+      }
+    }
+
+    // 校验阶段总结：自动生成方式需配置国内、海外生成时间
+    if (configForm.summaryEnabled && configForm.summaryGenerateMode === 'auto') {
+      if (!configForm.summaryDomesticTime || !configForm.summaryOverseasTime) {
+        message.warning('请配置国内（UTC+8）和海外（UTC）的生成时间')
         return
       }
     }
@@ -241,6 +257,10 @@ async function handleSave() {
       }) : '{}',
       summaryConfig: configForm.summaryEnabled ? JSON.stringify({
         SummaryRange: 'daily',
+        ReportType: configForm.summaryReportType,
+        GenerateMode: configForm.summaryGenerateMode,
+        DomesticTime: configForm.summaryDomesticTime,
+        OverseasTime: configForm.summaryOverseasTime,
         SummaryPrompt: configForm.summaryPrompt,
         OutputPrompt: configForm.summaryOutputPrompt,
       }) : '{}',

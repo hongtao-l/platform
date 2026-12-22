@@ -52,17 +52,6 @@ export function getChannelReferencedApps(id) {
     });
 }
 
-// ---------- 平台默认规则 ----------
-/** 获取默认规则 */
-export function getDefaultRule() {
-    return request.Get("/verification/rule/default", { meta: {} });
-}
-
-/** 保存默认规则 */
-export function saveDefaultRule(data) {
-    return request.Post("/verification/rule/default/save", data, { meta: {} });
-}
-
 // ---------- 应用级验证码配置 ----------
 /** 应用可选通道（平台通道 + 本企业通道） */
 export function getAppAvailableChannels(appCode) {
@@ -80,8 +69,8 @@ export function getAppVerificationConfig(appCode) {
     });
 }
 
-/** 保存应用通道启用（类型启用 + 通道及优先级） */
-export function saveAppChannelPriority(data) {
+/** 保存应用通道启用（类型启用 + 每个类型选择一个通道） */
+export function saveAppChannelConfig(data) {
     return request.Post("/verification/app/config/save", data, { meta: {} });
 }
 
@@ -93,11 +82,6 @@ export function saveAppSender(data) {
 /** 保存单个场景配置（模板文案 + 按通道类型的规则覆盖） */
 export function saveAppScenario(data) {
     return request.Post("/verification/app/scenario/save", data, { meta: {} });
-}
-
-/** 获取平台默认规则（场景规则继承展示用，即 getDefaultRule 别名） */
-export function getFallbackRule() {
-    return getDefaultRule();
 }
 
 // ---------- 发送记录 ----------

@@ -1,4 +1,4 @@
-// 验证码平台统一管理 — 枚举/供应商/规则范围等常量
+// 验证码平台统一管理 — 枚举/供应商/发件人字段等常量
 // 平台级通道 / 企业级通道 / 应用级验证码配置 共用
 
 export const CHANNEL_TYPES = [
@@ -150,15 +150,6 @@ export const TEMPLATE_VARIABLES = ['{code}', '{minutes}', '{appName}']
 export const DEFAULT_TEMPLATES = {
     zh: '您的验证码为 {code}，{minutes} 分钟内有效，请勿泄露给他人。',
     en: 'Your verification code is {code}. It expires in {minutes} minutes. Do not share it with anyone.',
-}
-
-// 验证码规则范围与默认值
-export const RULE_FIELDS = {
-    length: { label: '验证码位数', min: 4, max: 8, default: 6, suffix: '位', hint: '4–8 位数字' },
-    expireMinutes: { label: '有效期', min: 1, max: 30, default: 5, suffix: '分钟', hint: '1–30 分钟' },
-    cooldownSeconds: { label: '发送冷却', min: 30, max: 300, default: 60, suffix: '秒', hint: '30–300 秒' },
-    dailyLimit: { label: '单目标每日上限', min: 1, max: 20, default: 10, suffix: '次', hint: '1–20 次' },
-    maxVerifyAttempts: { label: '最大校验次数', min: 1, max: 10, default: 5, suffix: '次', hint: '1–10 次' },
 }
 
 export const LOG_STATUS_MAP = {
