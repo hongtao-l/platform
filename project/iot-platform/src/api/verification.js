@@ -39,11 +39,6 @@ export function deleteChannel(id) {
     return request.Post("/verification/channel/delete", { id }, { meta: {} });
 }
 
-/** 测试发送（真实消耗额度） */
-export function testSendChannel(data) {
-    return request.Post("/verification/channel/testSend", data, { meta: {} });
-}
-
 /** 通道被引用应用列表 */
 export function getChannelReferencedApps(id) {
     return request.Get("/verification/channel/referencedApps", {

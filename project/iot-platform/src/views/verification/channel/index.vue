@@ -165,10 +165,6 @@
                 <template #icon><EditOutlined /></template>
                 编辑
               </a-button>
-              <a-button type="link" size="small" class="p-0" @click="openTest(record)">
-                <template #icon><SendOutlined /></template>
-                测试发送
-              </a-button>
               <a-popconfirm
                 title="确定删除该通道吗？删除后不可恢复。"
                 @confirm="onDelete(record)"
@@ -192,9 +188,6 @@
       :is-enterprise-scope="formScope === 'enterprise'"
       @success="loadList"
     />
-
-    <!-- 测试发送弹窗 -->
-    <TestSendModal v-model="testVisible" :channel="activeChannel" />
 
     <!-- 被引用应用弹窗 -->
     <a-modal
@@ -221,7 +214,7 @@ import { ref, reactive, computed, h } from 'vue'
 import { App, Empty } from 'antdv-next'
 import {
   PlusOutlined, SearchOutlined, ReloadOutlined, EditOutlined, DeleteOutlined,
-  SendOutlined, MailOutlined, MessageOutlined, WhatsAppOutlined,
+  MailOutlined, MessageOutlined, WhatsAppOutlined,
 } from '@antdv-next/icons'
 import HmContainer from '@/layouts/hmContainer.vue'
 import { useAppStore } from '@/stores/app.js'
@@ -229,7 +222,6 @@ import {
   getChannelList, toggleChannelStatus, deleteChannel, getChannelReferencedApps,
 } from '@/api/verification.js'
 import ChannelFormDrawer from './components/ChannelFormDrawer.vue'
-import TestSendModal from './components/TestSendModal.vue'
 import {
   CHANNEL_TYPES, CHANNEL_TYPE_MAP, REGIONS, REGION_MAP, STATUS_MAP,
   getProviderLabel, formatTime,
@@ -381,7 +373,7 @@ const columns = computed(() => {
         { title: '更新时间', key: 'updatedAt', width: 155 },
     )
     if (!isReadonly.value) {
-        cols.push({ title: '操作', key: 'action', width: 235, fixed: 'right' })
+        cols.push({ title: '操作', key: 'action', width: 140, fixed: 'right' })
     }
     return cols
 })
@@ -447,14 +439,6 @@ const openEdit = (record) => {
     editData.value = record
     formScope.value = record.scope
     drawerVisible.value = true
-}
-
-const activeChannel = ref(null)
-const testVisible = ref(false)
-
-const openTest = (record) => {
-    activeChannel.value = record
-    testVisible.value = true
 }
 
 // ---------- 被引用应用 ----------

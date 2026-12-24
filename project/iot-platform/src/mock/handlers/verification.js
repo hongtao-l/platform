@@ -1,5 +1,5 @@
 // 重点模块 mock：验证码平台统一管理
-// 覆盖：平台/企业通道管理、应用验证码配置（通道启用单选 + 发件人信息 + 场景模板）、发送记录/统计/详情
+// 覆盖：平台/企业通道管理、应用验证码配置（通道启用：邮件/WhatsApp 单选 + 短信多选、发件人信息 + 场景模板）、发送记录/统计/详情
 // 数据为内存数据，增删改在当前会话生效；刷新页面重置
 import { ok, fail, toPage, nowSec } from '../response.js'
 import { getMockIdentity } from './core.js'
@@ -95,7 +95,7 @@ const appConfigs = {
     APP20260001: {
         appCode: 'APP20260001',
         enabledTypes: ['email', 'sms', 'whatsapp'],
-        channelSelection: { email: 1, sms: 3, whatsapp: 5 },
+        channelSelection: { email: 1, sms: [3, 4, 9], whatsapp: 5 },
         senderInfo: {
             email: { senderName: 'SeeMoCam', senderAddress: 'no-reply@seem.example.com' },
             sms: { smsSign: 'SeeMoCam' },
@@ -116,7 +116,7 @@ const appConfigs = {
     APP20260002: {
         appCode: 'APP20260002',
         enabledTypes: ['email', 'sms'],
-        channelSelection: { email: 7, sms: 8, whatsapp: null },
+        channelSelection: { email: 7, sms: [8], whatsapp: null },
         senderInfo: {
             email: { senderName: '智能看护', senderAddress: 'no-reply@care.example.com' },
             sms: { smsSign: '智能看护' },
@@ -218,7 +218,10 @@ function referencedAppsOf(channelId) {
     const result = []
     for (const [appCode, cfg] of Object.entries(appConfigs)) {
         const selected = cfg.channelSelection?.[ch.type]
-        if (selected != null && String(selected) === String(channelId)) {
+        const hit = Array.isArray(selected)
+            ? selected.some(id => String(id) === String(channelId))
+            : (selected != null && String(selected) === String(channelId))
+        if (hit) {
             const meta = APP_META[appCode] || {}
             result.push({ appCode, appName: meta.appName || appCode, companyId: meta.companyId || '' })
         }
@@ -242,7 +245,7 @@ function checkChannelForm(body, excludeId) {
     if (!body?.provider) return '请选择供应商'
     if (!body?.name?.trim()) return '请输入通道名称'
     if (body.name.trim().length > 50) return '通道名称不能超过 50 个字符'
-    if (!['domestic', 'overseas'].includes(body.region)) return '请选择区域标签'
+    if (!['domestic', 'overseas', 'global'].includes(body.region)) return '请选择区域标签'
     if (!body?.templateId?.trim()) return '请输入供应商模板编号'
     if ((body?.remark || '').length > 200) return '备注不能超过 200 个字符'
     const scope = body.scope || (isEnterprise() ? 'enterprise' : 'platform')
@@ -270,7 +273,11 @@ function appConfigOf(appCode) {
         enabledTypes: [...(cfg.enabledTypes || [])],
         channelSelection: {
             email: cfg.channelSelection?.email ?? null,
-            sms: cfg.channelSelection?.sms ?? null,
+            sms: (() => {
+                const raw = cfg.channelSelection?.sms
+                if (Array.isArray(raw)) return raw.filter(id => id !== null && id !== undefined && id !== '')
+                return raw === null || raw === undefined || raw === '' ? [] : [raw]
+            })(),
             whatsapp: cfg.channelSelection?.whatsapp ?? null,
         },
         senderInfo: {
@@ -456,60 +463,6 @@ export const verificationHandlers = [
             return ok(referencedAppsOf(query.id))
         },
     },
-    {
-        method: 'POST',
-        path: '/verification/channel/testSend',
-        handler({ body }) {
-            const target = channelById(body?.id)
-            if (!target) return fail('通道不存在', 40004)
-            const isEmail = target.type === 'email'
-            const rawTarget = String(body?.target || '').trim()
-            if (!rawTarget) return fail(isEmail ? '请输入接收邮箱' : '请输入接收手机号', 40001)
-            if (isEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawTarget)) return fail('邮箱格式不正确', 40001)
-            const willFail = /fail/i.test(rawTarget)
-            const failReasons = {
-                email: '模板未审核通过（Template not approved）',
-                sms: '短信签名未报备（Sign not audited）',
-                whatsapp: '模板未审核通过（Template not approved）',
-            }
-            const latency = 180 + Math.floor(Math.random() * 300)
-            const success = !willFail
-            const receipt = success ? `mock-${Date.now().toString(36)}` : ''
-            const failReason = willFail ? failReasons[target.type] : ''
-            // 写入一条测试发送记录
-            const app = Object.values(APP_META).find(a => a.companyId === target.companyId) || APP_META.APP20260001
-            logs.push({
-                id: ++logSeed,
-                time: nowSec(),
-                appCode: app.appCode,
-                appName: app.appName,
-                companyId: app.companyId,
-                scene: 'test',
-                sceneLabel: sceneLabels.test,
-                channelType: target.type,
-                channelId: target.id,
-                channelName: target.name,
-                supplier: target.provider,
-                region: target.region,
-                owner: target.scope,
-                ownerName: target.companyId === '0' ? '平台' : target.companyName,
-                target: maskTarget(rawTarget),
-                rawTarget,
-                language: 'zh',
-                status: success ? 'success' : 'fail',
-                failReason,
-                errorCode: success ? '' : 'MOCK_PROVIDER_ERROR',
-                latency,
-                receipt,
-                isTest: true,
-                degradeChain: [],
-                codeLength: 6,
-                expireMinutes: 5,
-                requestId: `req_test_${Date.now()}`,
-            })
-            return ok({ success, failReason, receipt, latency })
-        },
-    },
     // ---------- 应用级验证码配置 ----------
     {
         method: 'GET',
@@ -548,10 +501,36 @@ export const verificationHandlers = [
             const enabledTypes = (Array.isArray(body?.enabledTypes) ? body.enabledTypes : [])
                 .filter(t => ['email', 'sms', 'whatsapp'].includes(t))
             const typeLabels = { email: '邮件', sms: '短信', whatsapp: 'WhatsApp' }
-            const next = { email: null, sms: null, whatsapp: null }
+            const next = { email: null, sms: [], whatsapp: null }
             for (const type of ['email', 'sms', 'whatsapp']) {
-                const selectedId = selection[type]
                 const typeEnabled = enabledTypes.includes(type)
+                if (type === 'sms') {
+                    const raw = selection.sms
+                    const ids = Array.isArray(raw)
+                        ? raw.filter(id => id !== null && id !== undefined && id !== '')
+                        : (raw === null || raw === undefined || raw === '' ? [] : [raw])
+                    if (typeEnabled && ids.length === 0) {
+                        return fail(`请为已启用的【${typeLabels[type]}】类型至少选择一个通道`, 40001)
+                    }
+                    if (!typeEnabled && ids.length > 0) {
+                        return fail(`请先启用【${typeLabels[type]}】通道类型再选择通道`, 40001)
+                    }
+                    if (!typeEnabled) continue
+                    const picked = []
+                    for (const selectedId of ids) {
+                        const ch = channelById(selectedId)
+                        if (!ch) return fail('所选通道不存在', 40002)
+                        if (ch.scope === 'enterprise' && String(ch.companyId) !== String(meta.companyId)) {
+                            return fail('企业通道仅可用于本企业应用', 403)
+                        }
+                        if (ch.type !== type) return fail('通道类型不匹配', 40001)
+                        if (Number(ch.status) !== 1) return fail(`【${ch.name}】通道已停用，请更换其他通道`, 40002)
+                        if (!picked.some(id => String(id) === String(ch.id))) picked.push(ch.id)
+                    }
+                    next.sms = picked
+                    continue
+                }
+                const selectedId = selection[type]
                 if (typeEnabled && (selectedId === null || selectedId === undefined || selectedId === '')) {
                     return fail(`请为已启用的【${typeLabels[type]}】类型选择一个通道`, 40001)
                 }

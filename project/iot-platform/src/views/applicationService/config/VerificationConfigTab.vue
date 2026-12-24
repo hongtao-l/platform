@@ -17,7 +17,7 @@
         <span class="font-500">{{ appInfo.appName }}</span>
         <span class="text-12 text-gray-400 font-mono ml-8">{{ appInfo.appCode || appCode }}</span>
         <span class="text-12 text-gray-500 ml-16">
-          仅可选择平台通道与本企业通道；每个已启用的通道类型选择一个通道用于发送验证码
+          仅可选择平台通道与本企业通道；邮件/WhatsApp 单选一个通道，短信支持多选（SaaS 根据接收手机号国家码决定调用哪个通道）
         </span>
       </div>
 
@@ -25,7 +25,7 @@
       <div class="section-head">
         <div>
           <h3 class="section-title">通道启用</h3>
-          <div class="section-sub">先开启需要使用的通道类型，再为该类型选择一个通道（每个已启用类型仅支持选择一个通道）</div>
+          <div class="section-sub">先开启需要使用的通道类型，再为该类型选择通道（邮件/WhatsApp 单选 1 个通道；短信支持多选，SaaS 根据国家码决定调用哪个通道）</div>
         </div>
         <a-button type="primary" :loading="savingChannels" :disabled="!channelsDirty" @click="saveChannels">
           <template #icon><SaveOutlined /></template>
@@ -48,9 +48,11 @@
               </span>
             </a-tag>
             <span v-if="isTypeDraftEnabled(type.value)" class="text-12 text-gray-500">
-              已选择 {{ draft[type.value] != null ? 1 : 0 }}/{{ activeByType(type.value).length }} 个通道
+              已选择 {{ selectedCount(type.value) }}/{{ activeByType(type.value).length }} 个通道
             </span>
-            <span v-else class="text-12 text-gray-400">未启用，开启后可选择一个该类型的通道</span>
+            <span v-else class="text-12 text-gray-400">
+              {{ isMultiSelectType(type.value) ? '未启用，开启后可选择该类型的通道（支持多选）' : '未启用，开启后可选择一个该类型的通道' }}
+            </span>
           </div>
 
           <template v-if="isTypeDraftEnabled(type.value)">
@@ -62,7 +64,14 @@
                 :class="{ checked: isSelected(type.value, ch) }"
                 @click="selectChannel(type.value, ch)"
               >
+                <a-checkbox
+                  v-if="isMultiSelectType(type.value)"
+                  :checked="isSelected(type.value, ch)"
+                  @click.stop
+                  @change="() => selectChannel(type.value, ch)"
+                />
                 <a-radio
+                  v-else
                   :checked="isSelected(type.value, ch)"
                   @click.stop
                   @change="() => selectChannel(type.value, ch)"
@@ -78,6 +87,9 @@
               </div>
             </template>
             <div v-else class="text-12 text-gray-400 py-8">暂无可用的【{{ type.label }}】通道</div>
+            <div v-if="isMultiSelectType(type.value)" class="type-hint">
+              短信支持多选：SaaS 运行时根据接收手机号的国家码匹配通道区域标签决定调用哪个通道（如 +86 走国内通道，+1/+44 等走海外通道）；同一区域选了多个通道时由 SaaS 路由策略决定。
+            </div>
           </template>
         </div>
 
@@ -229,7 +241,7 @@ import {
 import ScenarioConfigDrawer from './components/ScenarioConfigDrawer.vue'
 import {
   CHANNEL_TYPES, CHANNEL_TYPE_MAP, REGION_MAP, SCENES, SCENE_MAP, LANGUAGE_MAP,
-  getProviderLabel, getAppSenderFields,
+  getProviderLabel, getAppSenderFields, isMultiSelectType,
 } from '@/views/verification/constants.js'
 
 const props = defineProps({
@@ -246,7 +258,7 @@ const appInfo = reactive({ appName: '', appCode: '', companyId: '', companyName:
 const availableChannels = ref([])
 const cfg = reactive({
     enabledTypes: [],
-    channelSelection: { email: null, sms: null, whatsapp: null },
+    channelSelection: { email: null, sms: [], whatsapp: null },
     senderInfo: {
         email: { senderName: '', senderAddress: '' },
         sms: { smsSign: '' },
@@ -254,7 +266,7 @@ const cfg = reactive({
     },
     scenarios: [],
 })
-const draft = reactive({ enabledTypes: [], email: null, sms: null, whatsapp: null })
+const draft = reactive({ enabledTypes: [], email: null, sms: [], whatsapp: null })
 const senderDraft = reactive({
     email: { senderName: '', senderAddress: '' },
     sms: { smsSign: '' },
@@ -264,18 +276,27 @@ const senderDraft = reactive({
 const typeIconMap = { email: MailOutlined, sms: MessageOutlined, whatsapp: WhatsAppOutlined }
 const TYPE_ORDER = CHANNEL_TYPES.map(t => t.value)
 
+const normalizeSmsIds = (v) => {
+    if (Array.isArray(v)) return v.filter(id => id !== null && id !== undefined && id !== '')
+    return v === null || v === undefined || v === '' ? [] : [v]
+}
 const normalizeSelection = (s = {}) => ({
     email: s.email ?? null,
-    sms: s.sms ?? null,
+    sms: normalizeSmsIds(s.sms),
     whatsapp: s.whatsapp ?? null,
 })
 const normalizeEnabledTypes = (list = []) => TYPE_ORDER.filter(t => list.includes(t))
 const typeLabel = (type) => CHANNEL_TYPE_MAP[type]?.label || type
+const selectionKey = (sel) => JSON.stringify({
+    email: sel.email ?? null,
+    sms: normalizeSmsIds(sel.sms).map(String).sort(),
+    whatsapp: sel.whatsapp ?? null,
+})
 
 const copyDraft = () => {
     draft.enabledTypes = [...cfg.enabledTypes]
     draft.email = cfg.channelSelection.email
-    draft.sms = cfg.channelSelection.sms
+    draft.sms = [...(cfg.channelSelection.sms || [])]
     draft.whatsapp = cfg.channelSelection.whatsapp
 }
 const copySenderDraft = () => {
@@ -287,15 +308,11 @@ const copySenderDraft = () => {
 const channelsDirty = computed(() => {
     const cur = JSON.stringify({
         enabledTypes: normalizeEnabledTypes(draft.enabledTypes),
-        email: draft.email ?? null,
-        sms: draft.sms ?? null,
-        whatsapp: draft.whatsapp ?? null,
+        sel: selectionKey(draft),
     })
     const saved = JSON.stringify({
         enabledTypes: normalizeEnabledTypes(cfg.enabledTypes),
-        email: cfg.channelSelection.email ?? null,
-        sms: cfg.channelSelection.sms ?? null,
-        whatsapp: cfg.channelSelection.whatsapp ?? null,
+        sel: selectionKey(cfg.channelSelection),
     })
     return cur !== saved
 })
@@ -316,7 +333,7 @@ const applyConfig = (data, { syncSender = true } = {}) => {
     // 兼容旧数据：未返回 enabledTypes 时按已选通道推断
     const enabledTypes = Array.isArray(data.enabledTypes)
         ? normalizeEnabledTypes(data.enabledTypes)
-        : TYPE_ORDER.filter(t => selection[t] != null)
+        : TYPE_ORDER.filter(t => (isMultiSelectType(t) ? normalizeSmsIds(selection[t]).length > 0 : selection[t] != null))
     cfg.enabledTypes = enabledTypes
     cfg.channelSelection = selection
     cfg.senderInfo = {
@@ -372,21 +389,59 @@ const toggleTypeEnabled = (type, checked) => {
         }
     } else {
         draft.enabledTypes = draft.enabledTypes.filter(t => t !== type)
-        draft[type] = null
+        draft[type] = isMultiSelectType(type) ? [] : null
     }
 }
 
-const isSelected = (type, ch) => draft[type] != null && String(draft[type]) === String(ch.id)
+const selectedCount = (type) => {
+    if (isMultiSelectType(type)) return (draft[type] || []).length
+    return draft[type] != null ? 1 : 0
+}
+
+const isSelected = (type, ch) => {
+    if (isMultiSelectType(type)) {
+        return (draft[type] || []).some(id => String(id) === String(ch.id))
+    }
+    return draft[type] != null && String(draft[type]) === String(ch.id)
+}
 
 const selectChannel = (type, ch) => {
+    if (isMultiSelectType(type)) {
+        const ids = draft[type] || []
+        const idx = ids.findIndex(id => String(id) === String(ch.id))
+        if (idx >= 0) {
+            draft[type] = ids.filter((_, i) => i !== idx)
+        } else {
+            draft[type] = [...ids, ch.id]
+        }
+        return
+    }
     draft[type] = ch.id
 }
 
 const saveChannels = async () => {
     if (!channelsDirty.value) return
-    const selection = { email: null, sms: null, whatsapp: null }
+    const selection = { email: null, sms: [], whatsapp: null }
     for (const type of TYPE_ORDER) {
         if (!isTypeDraftEnabled(type)) continue
+        if (isMultiSelectType(type)) {
+            const ids = draft[type] || []
+            if (!ids.length) {
+                message.error(`请为已启用的【${typeLabel(type)}】类型至少选择一个通道`)
+                return
+            }
+            const picked = []
+            for (const id of ids) {
+                const ch = activeByType(type).find(c => String(c.id) === String(id))
+                if (!ch) {
+                    message.error(`【${typeLabel(type)}】所选通道不可用，请重新选择`)
+                    return
+                }
+                if (!picked.some(p => String(p) === String(ch.id))) picked.push(ch.id)
+            }
+            selection[type] = picked
+            continue
+        }
         const id = draft[type]
         if (id === null || id === undefined || id === '') {
             message.error(`请为已启用的【${typeLabel(type)}】类型选择一个通道`)
@@ -480,7 +535,7 @@ const scenarioRows = computed(() => {
 })
 
 const hasAnyDraftEnabledChannel = computed(() =>
-    draft.enabledTypes.some(t => draft[t] != null)
+    draft.enabledTypes.some(t => selectedCount(t) > 0)
 )
 
 const scenarioDrawerVisible = ref(false)
@@ -592,6 +647,14 @@ onMounted(loadAll)
     margin-inline-end: 0;
     font-size: 11px;
     line-height: 18px;
+}
+
+.type-hint {
+    font-size: 12px;
+    color: #8c8c8c;
+    line-height: 1.6;
+    margin-top: 6px;
+    padding-left: 6px;
 }
 
 .block-hint {

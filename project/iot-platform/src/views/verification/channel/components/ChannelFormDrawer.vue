@@ -64,7 +64,7 @@
 
       <a-form-item label="区域标签" name="region">
         <a-segmented v-model:value="form.region" :options="regionOptions" />
-        <div class="field-hint">用于发送{{ form.region === 'overseas' ? '海外' : form.region === 'domestic' ? '国内' : '国内/海外' }}用户验证码，请按供应商支持区域选择，避免配错</div>
+        <div class="field-hint">用于发送{{ regionScopeText }}用户验证码，请按供应商支持区域选择，避免配错</div>
       </a-form-item>
 
       <a-form-item label="供应商模板编号" name="templateId">
@@ -161,6 +161,7 @@ const companyOptions = [
 const isEdit = computed(() => !!props.editData?.id)
 const typeOptions = CHANNEL_TYPES.map(t => ({ label: t.label, value: t.value }))
 const regionOptions = REGIONS.map(r => ({ label: r.label, value: r.value }))
+const regionScopeText = computed(() => ({ domestic: '国内', overseas: '海外', global: '全球' }[form.region] || '国内/海外'))
 
 const form = reactive({
     companyId: undefined,

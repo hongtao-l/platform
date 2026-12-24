@@ -9,9 +9,15 @@ export const CHANNEL_TYPES = [
 
 export const CHANNEL_TYPE_MAP = Object.fromEntries(CHANNEL_TYPES.map(t => [t.value, t]))
 
+// 应用级通道选择模式：短信支持多选（SaaS 运行时根据接收手机号国家码决定调用哪个通道）；邮件/WhatsApp 单选
+export const MULTI_SELECT_TYPES = ['sms']
+
+export const isMultiSelectType = (type) => MULTI_SELECT_TYPES.includes(type)
+
 export const REGIONS = [
     { value: 'domestic', label: '国内', color: 'blue' },
     { value: 'overseas', label: '海外', color: 'purple' },
+    { value: 'global', label: '全球', color: 'orange' },
 ]
 
 export const REGION_MAP = Object.fromEntries(REGIONS.map(r => [r.value, r]))
