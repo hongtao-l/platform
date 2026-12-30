@@ -186,7 +186,7 @@
     >
       <div class="h-[72vh] overflow-y-auto">
         <ProductConfig
-          :step-only="1"
+          :step-only="2"
           :initial-id="product.productId"
           :initial-name="product.name"
           :initial-category="product.category"
@@ -209,7 +209,7 @@
     >
       <div class="h-[72vh] overflow-y-auto">
         <ProductConfig
-          :step-only="2"
+          :step-only="3"
           :initial-id="product.productId"
           :initial-name="product.name"
           :initial-category="product.category"

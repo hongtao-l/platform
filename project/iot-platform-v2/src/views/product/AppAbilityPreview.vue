@@ -1,32 +1,59 @@
 <template>
-  <div class="ability-preview">
+  <div class="app-preview-panel">
     <div class="preview-head">
-      <div class="preview-title">APP 展示预览</div>
-      <div class="preview-sub">按左侧 APP显示能力项 默认值实时联动</div>
+      <div class="preview-title">APP 预览（Fanco）</div>
+      <div class="preview-tabs">
+        <button type="button" class="preview-tab" :class="{ 'is-active': previewMode === 'live' }" @click="previewMode = 'live'">直播</button>
+        <button type="button" class="preview-tab" :class="{ 'is-active': previewMode === 'playback' }" @click="previewMode = 'playback'">回放</button>
+      </div>
     </div>
 
-    <div class="phone">
-      <div class="phone-screen">
-        <div class="phone-status">
-          <span class="phone-dot"></span>
-          <span>Camera_1 · 在线</span>
-        </div>
-        <div class="phone-video">
-          <span class="video-tag">LIVE</span>
-          <span class="video-cam">Camera_1</span>
-        </div>
-
-        <div v-if="visibleGroups.length" class="phone-groups">
-          <div v-for="g in visibleGroups" :key="g.title" class="phone-group">
-            <div class="phone-group-title">{{ g.title }}</div>
-            <div class="phone-chips">
-              <span v-for="f in g.items" :key="f.id" class="phone-chip">
-                {{ f.label }}<em v-if="f.detail">{{ f.detail }}</em>
-              </span>
+    <div class="fanco-phone">
+      <div class="fanco-status">
+        <span>9:41</span>
+        <span class="fanco-island"></span>
+        <span>5G</span>
+      </div>
+      <div class="fanco-nav">
+        <span class="fanco-back">‹</span>
+        <span class="fanco-title">Fanco 多目摄像机</span>
+        <span class="fanco-online"><i></i>在线</span>
+      </div>
+      <div class="fanco-chips">
+        <span v-if="!previewChips.length" class="fanco-chip">暂无启用的功能点</span>
+        <span v-for="chip in previewChips" :key="chip" class="fanco-chip">{{ chip }}</span>
+      </div>
+      <div class="fanco-stage-wrap">
+        <div class="fanco-stage">
+          <div class="fanco-pane">
+            <span class="fanco-pane-watermark">Camera 1</span>
+            <span v-if="previewMode === 'live'" class="fanco-live">● LIVE</span>
+          </div>
+          <div v-if="visibleGroups.length" class="fanco-groups">
+            <div v-for="g in visibleGroups" :key="g.title" class="fanco-group">
+              <div class="fanco-group-title">{{ g.title }}</div>
+              <div class="fanco-group-chips">
+                <span v-for="f in g.items" :key="f.id" class="fanco-group-chip">
+                  {{ f.label }}<em v-if="f.detail">{{ f.detail }}</em>
+                </span>
+              </div>
             </div>
           </div>
+          <div v-else class="fanco-empty">暂无启用的 APP 功能点</div>
         </div>
-        <div v-else class="phone-empty">暂无启用的 APP 功能点</div>
+      </div>
+      <template v-if="previewMode === 'playback'">
+        <div class="fanco-playback">
+          <div class="fanco-timeline"><span></span></div>
+          <div class="fanco-playback-text">回放 · 时间轴（示意）</div>
+        </div>
+      </template>
+      <div v-else class="fanco-tools">
+        <span
+          v-for="tool in previewTools"
+          :key="tool"
+          :class="{ 'is-disabled': isToolDisabled(tool) }"
+        >{{ tool }}</span>
       </div>
     </div>
 
@@ -45,11 +72,14 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 const props = defineProps({
   abilityGroups: { type: Array, default: () => [] }
 })
+
+const previewMode = ref('live')
+const previewTools = ['对讲', '回放', '录制', '截图', '更多']
 
 const FEATURE_GROUPS = [
   {
@@ -144,148 +174,313 @@ const visibleGroups = computed(() => {
   })
   return out
 })
+
+const previewChips = computed(() =>
+  features.value
+    .filter(f => f.visible)
+    .map(f => (f.detail ? `${f.label} · ${f.detail}` : f.label))
+)
+
+function isToolDisabled(tool) {
+  if (tool === '对讲') return !features.value.some(f => f.id === 'intercom' && f.visible)
+  return false
+}
 </script>
 
 <style scoped>
-.ability-preview {
-  padding: 18px 16px;
+.app-preview-panel {
+  position: sticky;
+  top: 16px;
+  padding: 14px 16px;
   background: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 8px;
+  border: 1px solid #F2DFD3;
+  border-radius: 12px;
 }
 
 .preview-head {
-  text-align: center;
-  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .preview-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #303133;
 }
 
-.preview-sub {
-  margin-top: 3px;
-  font-size: 11px;
-  color: #909399;
+.preview-tabs {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: #FFF7F1;
+  border: 1px solid #F2DFD3;
 }
 
-.phone {
-  width: 240px;
-  max-width: 100%;
-  margin: 0 auto;
-  background: #111827;
-  border-radius: 34px;
-  padding: 9px;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.16);
+.preview-tab {
+  min-height: 26px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12px;
+  color: #6B4F43;
+  cursor: pointer;
 }
 
-.phone-screen {
-  background: #f5f7fa;
-  border-radius: 26px;
-  padding: 14px 11px 12px;
+.preview-tab.is-active {
+  background: #FFE6DA;
+  color: #D9481F;
+  font-weight: 600;
+}
+
+.fanco-phone {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  height: 440px;
-  overflow-y: auto;
+  width: 270px;
+  height: 585px;
+  margin: 0 auto;
+  padding: 8px;
+  border-radius: 32px;
+  background: #101116;
+  box-shadow: 0 10px 24px #24233c29;
 }
 
-.phone-status {
+.fanco-status {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #303133;
-  flex-shrink: 0;
-}
-
-.phone-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #67c23a;
-  box-shadow: 0 0 0 2px rgba(103, 194, 58, 0.2);
-}
-
-.phone-video {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  flex-shrink: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  background: linear-gradient(160deg, #5b6b7a 0%, #2f3b47 55%, #1b2530 100%);
-}
-
-.video-tag,
-.video-cam {
-  position: absolute;
-  top: 8px;
-  font-size: 10px;
+  justify-content: space-between;
+  flex: none;
+  height: 26px;
+  padding: 0 14px;
+  border-radius: 24px 24px 0 0;
+  background: #1B120E;
   color: #fff;
-  background: rgba(0, 0, 0, 0.42);
-  padding: 2px 7px;
-  border-radius: 4px;
-  line-height: 1.4;
-}
-
-.video-tag { left: 8px; font-weight: 600; }
-.video-cam { right: 8px; }
-
-.phone-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.phone-group-title {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
-  color: #606266;
-  margin-bottom: 5px;
 }
 
-.phone-chips {
+.fanco-island {
+  width: 64px;
+  height: 16px;
+  border-radius: 10px;
+  background: #000;
+}
+
+.fanco-nav {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+  padding: 4px 10px 8px;
+  background: #1B120E;
+  color: #fff;
+}
+
+.fanco-back {
+  font-size: 18px;
+  line-height: 1;
+  color: #fff;
+}
+
+.fanco-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.fanco-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #FFFFFF14;
+  font-size: 9px;
+  color: #FFFFFFCC;
+}
+
+.fanco-online i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22A06B;
+}
+
+.fanco-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  flex: none;
+  gap: 4px;
+  max-height: 48px;
+  overflow: hidden;
+  padding: 0 10px 6px;
+  background: #1B120E;
 }
 
-.phone-chip {
+.fanco-chip {
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: #FFFFFF14;
+  color: #FFFFFFCC;
+  font-size: 9px;
+  line-height: 14px;
+}
+
+.fanco-stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  background: #000;
+}
+
+.fanco-stage {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #000;
+}
+
+.fanco-stage::-webkit-scrollbar {
+  display: none;
+}
+
+.fanco-pane {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: radial-gradient(120% 120% at 50% 30%, #3B2419, #1B120E 70%);
+  color: #FFFFFF66;
+  font-size: 10px;
+}
+
+.fanco-pane-watermark {
+  pointer-events: none;
+}
+
+.fanco-live {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: #0009;
+  color: #FFB38A;
+  font-size: 9px;
+  line-height: 14px;
+}
+
+.fanco-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  background: #1B120E;
+}
+
+.fanco-group-title {
+  margin-bottom: 3px;
+  font-size: 9px;
+  font-weight: 600;
+  color: #FFFFFF99;
+}
+
+.fanco-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.fanco-group-chip {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #fff;
-  border: 1px solid #e4e7ed;
-  font-size: 11px;
-  color: #303133;
-  line-height: 1.3;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #FFFFFF14;
+  color: #FFFFFFCC;
+  font-size: 9px;
+  line-height: 14px;
 }
 
-.phone-chip em {
+.fanco-group-chip em {
   font-style: normal;
-  font-size: 10px;
-  color: #7c3aed;
+  color: #FFB38A;
 }
 
-.phone-empty {
+.fanco-empty {
   flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 24px 0;
+  font-size: 10px;
+  color: #FFFFFF59;
+}
+
+.fanco-tools {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  color: #c0c4cc;
-  padding: 24px 0;
+  justify-content: space-around;
+  flex: none;
+  padding: 8px 4px 10px;
+  border-radius: 0 0 24px 24px;
+  background: #1B120E;
+  color: #fff;
+  font-size: 9px;
+}
+
+.fanco-tools .is-disabled {
+  color: #FFFFFF59;
+  text-decoration: line-through;
+}
+
+.fanco-playback {
+  flex: none;
+  padding: 8px 10px 10px;
+  border-radius: 0 0 24px 24px;
+  background: #1B120E;
+  color: #FFFFFFB3;
+  font-size: 9px;
+}
+
+.fanco-timeline {
+  height: 4px;
+  border-radius: 2px;
+  background: #FFFFFF33;
+  overflow: hidden;
+}
+
+.fanco-timeline span {
+  display: block;
+  width: 42%;
+  height: 100%;
+  background: #F2612E;
+}
+
+.fanco-playback-text {
+  margin-top: 6px;
+  text-align: center;
 }
 
 .link-panel {
   margin-top: 14px;
-  border-top: 1px dashed #e4e7ed;
+  border-top: 1px dashed #F2DFD3;
   padding-top: 12px;
 }
 
@@ -325,7 +520,7 @@ const visibleGroups = computed(() => {
 }
 
 .link-dot.on {
-  background: #7c3aed;
+  background: #D9481F;
 }
 
 .link-label {
@@ -354,7 +549,7 @@ const visibleGroups = computed(() => {
 }
 
 .link-state.on {
-  background: #f5f3ff;
-  color: #7c3aed;
+  background: #FFF7F1;
+  color: #D9481F;
 }
 </style>

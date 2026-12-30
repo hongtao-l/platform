@@ -77,97 +77,12 @@
         </ol>
       </nav>
 
-      <!-- ===== 步骤0: 功能定义与配置 ===== -->
-      <template v-if="currentStep === 0">
+      <!-- ===== 步骤0: APP显示能力配置 ===== -->
+      <template v-if="definitionOnly || currentStep === 0">
         <div class="device-cap-layout">
           <div class="device-cap-main space-y-5">
-            <!-- 平台标准能力项 -->
-            <section class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
-              <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center space-x-2">
-                  <h3 class="font-semibold text-sm text-slate-900">平台标准能力项</h3>
-                  <el-tooltip content="由行业标准物模型库推荐的通用能力，可保证各类主流客户端及生态的即插即用互通性。" placement="top">
-                    <el-icon class="text-slate-400 cursor-help"><QuestionFilled /></el-icon>
-                  </el-tooltip>
-                  <span class="text-xs text-slate-400 font-mono">({{ standardCapTree.length }})</span>
-                </div>
-                <div class="flex items-center space-x-2.5">
-                  <button class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded text-xs font-medium border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors" @click="tslDialogVisible = true">
-                    <el-icon><Document /></el-icon><span>查看 TSL (Schema)</span>
-                  </button>
-                  <button class="inline-flex items-center space-x-1 px-3 py-1.5 rounded text-xs font-medium text-white bg-sky-600 hover:bg-sky-500 shadow-sm transition-colors" @click="openCapabilityDialog('standard')">
-                    <el-icon><Plus /></el-icon><span>添加平台能力项</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="mx-5 my-3 p-3 bg-sky-50/70 border border-sky-100 rounded-md flex items-center justify-between text-xs text-sky-900">
-                <div class="flex items-center space-x-2">
-                  <el-icon class="text-sky-600 flex-shrink-0"><InfoFilled /></el-icon>
-                  <span>平台与自定义能力项共同定义设备物模型，并将直接编译生成硬件固件头文件和手机 APP 控制面板，请根据模组真实管脚能力慎重配置。</span>
-                </div>
-              </div>
-
-              <div v-if="standardCapTree.length" class="overflow-x-auto">
-                <el-table :data="standardCapTree" row-key="id" class="config-table">
-                  <el-table-column type="expand" width="44">
-                    <template #default="{ row }">
-                      <div class="param-panel">
-                        <el-table :data="row.params" size="small">
-                          <el-table-column label="参数名称" min-width="140" prop="name" />
-                          <el-table-column label="参数标识" width="180" prop="identifier" />
-                          <el-table-column label="数据类型" width="100" prop="dataType" />
-                          <el-table-column label="数据定义" min-width="180">
-                            <template #default="{ row: p }">{{ dataDefSummary(p.dataDef) }}</template>
-                          </el-table-column>
-                          <el-table-column label="描述" min-width="140" prop="descr" />
-                          <el-table-column label="操作" width="130" align="right">
-                            <template #default="{ row: p }">
-                              <div class="row-actions">
-                                <button class="link-action" @click="editStandardCapParam(p)">编辑</button>
-                                <button class="link-danger" @click="removeStandardCapParam(p)">删除</button>
-                              </div>
-                            </template>
-                          </el-table-column>
-                          <template #empty><div class="param-empty">暂无参数</div></template>
-                        </el-table>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="能力类型" width="100" align="left">
-                    <template #default="{ row }">
-                      <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="能力项名称" min-width="200">
-                    <template #default="{ row }"><span class="cell-item-name">{{ row.name }}</span></template>
-                  </el-table-column>
-                  <el-table-column label="能力项 ID (Identifier)" min-width="220">
-                    <template #default="{ row }"><code class="cell-id">{{ row.identifier }}</code></template>
-                  </el-table-column>
-                  <el-table-column label="参数数量" width="120" align="center">
-                    <template #default="{ row }">
-                      <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px]">{{ row.paramCount }} 个参数</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="更新时间" width="160">
-                    <template #default="{ row }"><span class="cell-time">{{ row.updateTime || '—' }}</span></template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="90" align="right">
-                    <template #default="{ row }">
-                      <div class="row-actions">
-                        <button class="link-danger" @click="removeStandardCapItem(row)">移除</button>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <template #empty><div class="empty-state">暂无数据</div></template>
-                </el-table>
-              </div>
-              <div v-else class="empty-state">暂无数据</div>
-            </section>
-
             <!-- APP显示能力项（AbilityProperty）：从类目带出，仅配置默认值 -->
-            <section class="order-first bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+            <section class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
               <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center space-x-2">
                   <h3 class="font-semibold text-sm text-slate-900">APP显示能力项</h3>
@@ -246,100 +161,6 @@
               </div>
               <div v-else class="empty-state">当前类目暂无 APP显示能力项</div>
             </section>
-
-            <!-- 自定义能力项 -->
-            <section class="bg-white rounded-lg border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div class="flex items-center space-x-2">
-                    <h3 class="font-semibold text-sm text-slate-900">自定义能力项</h3>
-                    <span class="px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-600 font-mono">{{ customCapTree.length }}</span>
-                  </div>
-                  <p class="text-xs text-slate-500 mt-1">您自定义的每一个功能（属性、服务、事件），都将直接同步生成固件数据结构与 APP 控制面板组件</p>
-                </div>
-                <button class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded text-xs font-medium text-white bg-sky-600 hover:bg-sky-500 shadow-sm transition-colors self-start sm:self-auto" @click="openAddCustomCapItem">
-                  <el-icon><Plus /></el-icon><span>添加自定义能力项</span>
-                </button>
-              </div>
-
-              <div v-if="customCapTree.length" class="overflow-x-auto">
-                <el-table :data="customCapTree" row-key="id" class="config-table">
-                  <el-table-column type="expand" width="44">
-                    <template #default="{ row }">
-                      <div class="param-panel">
-                        <el-table :data="row.params" size="small">
-                          <el-table-column label="参数名称" min-width="140" prop="name" />
-                          <el-table-column label="参数标识" width="180" prop="identifier" />
-                          <el-table-column label="数据类型" width="100" prop="dataType" />
-                          <el-table-column label="数据定义" min-width="180">
-                            <template #default="{ row: p }">{{ dataDefSummary(p.dataDef) }}</template>
-                          </el-table-column>
-                          <el-table-column label="描述" min-width="140" prop="descr" />
-                          <el-table-column label="操作" width="130" align="right">
-                            <template #default="{ row: p }">
-                              <div class="row-actions">
-                                <button class="link-action" @click="editCustomCapParam(p)">编辑</button>
-                                <button class="link-danger" @click="removeCustomCapParam(p)">删除</button>
-                              </div>
-                            </template>
-                          </el-table-column>
-                          <template #empty><div class="param-empty">暂无参数</div></template>
-                        </el-table>
-                      </div>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="能力类型" width="100">
-                    <template #default="{ row }">
-                      <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="能力项名称" min-width="200">
-                    <template #default="{ row }"><span class="cell-item-name">{{ row.name }}</span></template>
-                  </el-table-column>
-                  <el-table-column label="能力项 ID (Identifier)" min-width="220">
-                    <template #default="{ row }"><code class="cell-id">{{ row.identifier }}</code></template>
-                  </el-table-column>
-                  <el-table-column label="参数数量" width="120" align="center">
-                    <template #default="{ row }">
-                      <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px]">{{ row.paramCount }} 个参数</span>
-                    </template>
-                  </el-table-column>
-                  <el-table-column label="操作" width="180" align="right">
-                    <template #default="{ row }">
-                      <div class="row-actions">
-                        <button class="link-action" @click="openCustomCapCreate(row)">添加参数</button>
-                        <span class="text-slate-200">|</span>
-                        <button class="link-danger" @click="removeCustomCapItem(row)">移除</button>
-                      </div>
-                    </template>
-                  </el-table-column>
-                </el-table>
-              </div>
-
-              <div v-else class="border-2 border-dashed border-slate-200 rounded-lg p-8 sm:p-12 text-center bg-slate-50/50">
-                <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center mb-3">
-                  <svg class="w-6 h-6 stroke-slate-500" fill="none" viewBox="0 0 24 24">
-                    <rect height="16" rx="2" stroke-width="1.8" width="16" x="4" y="4" /><rect height="6" stroke-width="1.8" width="6" x="9" y="9" />
-                    <line stroke-linecap="round" stroke-width="1.8" x1="9" x2="9" y1="1" y2="4" /><line stroke-linecap="round" stroke-width="1.8" x1="15" x2="15" y1="1" y2="4" />
-                    <line stroke-linecap="round" stroke-width="1.8" x1="9" x2="9" y1="20" y2="23" /><line stroke-linecap="round" stroke-width="1.8" x1="15" x2="15" y1="20" y2="23" />
-                    <line stroke-linecap="round" stroke-width="1.8" x1="20" x2="23" y1="9" y2="9" /><line stroke-linecap="round" stroke-width="1.8" x1="20" x2="23" y1="14" y2="14" />
-                    <line stroke-linecap="round" stroke-width="1.8" x1="1" x2="4" y1="9" y2="9" /><line stroke-linecap="round" stroke-width="1.8" x1="1" x2="4" y1="14" y2="14" />
-                  </svg>
-                </div>
-                <h4 class="text-xs font-semibold text-slate-800">暂无自定义能力项</h4>
-                <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 leading-relaxed">{{ customEmptyDesc }}</p>
-                <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
-                  <button class="inline-flex items-center space-x-1 px-3 py-1.5 rounded text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all" @click="openCapabilityDialog('custom')">
-                    <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /></svg>
-                    <span>从能力模板库导入</span>
-                  </button>
-                  <button class="inline-flex items-center space-x-1 px-3 py-1.5 rounded text-xs font-medium text-sky-600 bg-sky-50 border border-sky-200 hover:bg-sky-100 transition-colors" @click="openAddCustomCapItem">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /></svg>
-                    <span>立即新建自定义属性</span>
-                  </button>
-                </div>
-              </div>
-            </section>
           </div>
 
           <!-- APP 展示预览（按 APP显示能力项 联动） -->
@@ -349,20 +170,204 @@
         </div>
       </template>
 
+      <!-- ===== 步骤1: 设备物模型配置 ===== -->
+      <template v-if="definitionOnly || currentStep === 1">
+        <div class="space-y-5">
+          <!-- 平台标准能力项 -->
+          <section class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center space-x-2">
+                <h3 class="font-semibold text-sm text-slate-900">平台标准能力项</h3>
+                <el-tooltip content="由行业标准物模型库推荐的通用能力，可保证各类主流客户端及生态的即插即用互通性。" placement="top">
+                  <el-icon class="text-slate-400 cursor-help"><QuestionFilled /></el-icon>
+                </el-tooltip>
+                <span class="text-xs text-slate-400 font-mono">({{ standardCapTree.length }})</span>
+              </div>
+              <div class="flex items-center space-x-2.5">
+                <button class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded text-xs font-medium border border-slate-200 text-slate-700 bg-white hover:bg-slate-50 shadow-sm transition-colors" @click="tslDialogVisible = true">
+                  <el-icon><Document /></el-icon><span>查看 TSL (Schema)</span>
+                </button>
+                <button class="inline-flex items-center space-x-1 px-3 py-1.5 rounded text-xs font-medium text-white bg-sky-600 hover:bg-sky-500 shadow-sm transition-colors" @click="openCapabilityDialog('standard')">
+                  <el-icon><Plus /></el-icon><span>添加平台能力项</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mx-5 my-3 p-3 bg-sky-50/70 border border-sky-100 rounded-md flex items-center justify-between text-xs text-sky-900">
+              <div class="flex items-center space-x-2">
+                <el-icon class="text-sky-600 flex-shrink-0"><InfoFilled /></el-icon>
+                <span>平台与自定义能力项共同定义设备物模型，并将直接编译生成硬件固件头文件和手机 APP 控制面板，请根据模组真实管脚能力慎重配置。</span>
+              </div>
+            </div>
+
+            <div v-if="standardCapTree.length" class="overflow-x-auto">
+              <el-table :data="standardCapTree" row-key="id" class="config-table">
+                <el-table-column type="expand" width="44">
+                  <template #default="{ row }">
+                    <div class="param-panel">
+                      <el-table :data="row.params" size="small">
+                        <el-table-column label="参数名称" min-width="140" prop="name" />
+                        <el-table-column label="参数标识" width="180" prop="identifier" />
+                        <el-table-column label="数据类型" width="100" prop="dataType" />
+                        <el-table-column label="数据定义" min-width="180">
+                          <template #default="{ row: p }">{{ dataDefSummary(p.dataDef) }}</template>
+                        </el-table-column>
+                        <el-table-column label="描述" min-width="140" prop="descr" />
+                        <el-table-column label="操作" width="130" align="right">
+                          <template #default="{ row: p }">
+                            <div class="row-actions">
+                              <button class="link-action" @click="editStandardCapParam(p)">编辑</button>
+                              <button class="link-danger" @click="removeStandardCapParam(p)">删除</button>
+                            </div>
+                          </template>
+                        </el-table-column>
+                        <template #empty><div class="param-empty">暂无参数</div></template>
+                      </el-table>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="能力类型" width="100" align="left">
+                  <template #default="{ row }">
+                    <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="能力项名称" min-width="200">
+                  <template #default="{ row }"><span class="cell-item-name">{{ row.name }}</span></template>
+                </el-table-column>
+                <el-table-column label="能力项 ID (Identifier)" min-width="220">
+                  <template #default="{ row }"><code class="cell-id">{{ row.identifier }}</code></template>
+                </el-table-column>
+                <el-table-column label="参数数量" width="120" align="center">
+                  <template #default="{ row }">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px]">{{ row.paramCount }} 个参数</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="更新时间" width="160">
+                  <template #default="{ row }"><span class="cell-time">{{ row.updateTime || '—' }}</span></template>
+                </el-table-column>
+                <el-table-column label="操作" width="90" align="right">
+                  <template #default="{ row }">
+                    <div class="row-actions">
+                      <button class="link-danger" @click="removeStandardCapItem(row)">移除</button>
+                    </div>
+                  </template>
+                </el-table-column>
+                <template #empty><div class="empty-state">暂无数据</div></template>
+              </el-table>
+            </div>
+            <div v-else class="empty-state">暂无数据</div>
+          </section>
+
+          <!-- 自定义能力项 -->
+          <section class="bg-white rounded-lg border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <h3 class="font-semibold text-sm text-slate-900">自定义能力项</h3>
+                  <span class="px-2 py-0.5 rounded text-[11px] bg-slate-100 text-slate-600 font-mono">{{ customCapTree.length }}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">您自定义的每一个功能（属性、服务、事件），都将直接同步生成固件数据结构与 APP 控制面板组件</p>
+              </div>
+              <button class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded text-xs font-medium text-white bg-sky-600 hover:bg-sky-500 shadow-sm transition-colors self-start sm:self-auto" @click="openAddCustomCapItem">
+                <el-icon><Plus /></el-icon><span>添加自定义能力项</span>
+              </button>
+            </div>
+
+            <div v-if="customCapTree.length" class="overflow-x-auto">
+              <el-table :data="customCapTree" row-key="id" class="config-table">
+                <el-table-column type="expand" width="44">
+                  <template #default="{ row }">
+                    <div class="param-panel">
+                      <el-table :data="row.params" size="small">
+                        <el-table-column label="参数名称" min-width="140" prop="name" />
+                        <el-table-column label="参数标识" width="180" prop="identifier" />
+                        <el-table-column label="数据类型" width="100" prop="dataType" />
+                        <el-table-column label="数据定义" min-width="180">
+                          <template #default="{ row: p }">{{ dataDefSummary(p.dataDef) }}</template>
+                        </el-table-column>
+                        <el-table-column label="描述" min-width="140" prop="descr" />
+                        <el-table-column label="操作" width="130" align="right">
+                          <template #default="{ row: p }">
+                            <div class="row-actions">
+                              <button class="link-action" @click="editCustomCapParam(p)">编辑</button>
+                              <button class="link-danger" @click="removeCustomCapParam(p)">删除</button>
+                            </div>
+                          </template>
+                        </el-table-column>
+                        <template #empty><div class="param-empty">暂无参数</div></template>
+                      </el-table>
+                    </div>
+                  </template>
+                </el-table-column>
+                <el-table-column label="能力类型" width="100">
+                  <template #default="{ row }">
+                    <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="能力项名称" min-width="200">
+                  <template #default="{ row }"><span class="cell-item-name">{{ row.name }}</span></template>
+                </el-table-column>
+                <el-table-column label="能力项 ID (Identifier)" min-width="220">
+                  <template #default="{ row }"><code class="cell-id">{{ row.identifier }}</code></template>
+                </el-table-column>
+                <el-table-column label="参数数量" width="120" align="center">
+                  <template #default="{ row }">
+                    <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px]">{{ row.paramCount }} 个参数</span>
+                  </template>
+                </el-table-column>
+                <el-table-column label="操作" width="180" align="right">
+                  <template #default="{ row }">
+                    <div class="row-actions">
+                      <button class="link-action" @click="openCustomCapCreate(row)">添加参数</button>
+                      <span class="text-slate-200">|</span>
+                      <button class="link-danger" @click="removeCustomCapItem(row)">移除</button>
+                    </div>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </div>
+
+            <div v-else class="border-2 border-dashed border-slate-200 rounded-lg p-8 sm:p-12 text-center bg-slate-50/50">
+              <div class="w-12 h-12 mx-auto rounded-full bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center mb-3">
+                <svg class="w-6 h-6 stroke-slate-500" fill="none" viewBox="0 0 24 24">
+                  <rect height="16" rx="2" stroke-width="1.8" width="16" x="4" y="4" /><rect height="6" stroke-width="1.8" width="6" x="9" y="9" />
+                  <line stroke-linecap="round" stroke-width="1.8" x1="9" x2="9" y1="1" y2="4" /><line stroke-linecap="round" stroke-width="1.8" x1="15" x2="15" y1="1" y2="4" />
+                  <line stroke-linecap="round" stroke-width="1.8" x1="9" x2="9" y1="20" y2="23" /><line stroke-linecap="round" stroke-width="1.8" x1="15" x2="15" y1="20" y2="23" />
+                  <line stroke-linecap="round" stroke-width="1.8" x1="20" x2="23" y1="9" y2="9" /><line stroke-linecap="round" stroke-width="1.8" x1="20" x2="23" y1="14" y2="14" />
+                  <line stroke-linecap="round" stroke-width="1.8" x1="1" x2="4" y1="9" y2="9" /><line stroke-linecap="round" stroke-width="1.8" x1="1" x2="4" y1="14" y2="14" />
+                </svg>
+              </div>
+              <h4 class="text-xs font-semibold text-slate-800">暂无自定义能力项</h4>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1 leading-relaxed">{{ customEmptyDesc }}</p>
+              <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+                <button class="inline-flex items-center space-x-1 px-3 py-1.5 rounded text-xs font-medium bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition-all" @click="openCapabilityDialog('custom')">
+                  <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /></svg>
+                  <span>从能力模板库导入</span>
+                </button>
+                <button class="inline-flex items-center space-x-1 px-3 py-1.5 rounded text-xs font-medium text-sky-600 bg-sky-50 border border-sky-200 hover:bg-sky-100 transition-colors" @click="openAddCustomCapItem">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" /></svg>
+                  <span>立即新建自定义属性</span>
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </template>
+
     <!-- ===== 步骤2: APP配置（控制面板）===== -->
-    <template v-if="!definitionOnly && currentStep === 1">
+    <template v-if="!definitionOnly && currentStep === 2">
       <div class="step-content-card">
         <AppPanel :enabled-keys="appConfigKeys" />
       </div>
     </template>
 
     <!-- ===== 步骤3: 产品配置（配网信息 / 安装指引）===== -->
-    <template v-if="!definitionOnly && currentStep === 2">
+    <template v-if="!definitionOnly && currentStep === 3">
       <ProductConfigStep :category="productCategory" />
     </template>
 
-    <!-- ===== 步骤3: 平台服务 ===== -->
-    <template v-if="!definitionOnly && currentStep === 3">
+    <!-- ===== 步骤4: 平台服务 ===== -->
+    <template v-if="!definitionOnly && currentStep === 4">
       <div class="step-content-card">
         <div class="algo-service-section">
           <el-table :data="platformServices" stripe>
@@ -1226,7 +1231,7 @@ import AppPanel from './config/AppPanel.vue'
 
 const props = defineProps({
   definitionOnly: { type: Boolean, default: false },
-  // 只渲染指定步骤（0~3），用于在弹窗内单独配置某一步，不显示步骤条与底部操作条
+  // 只渲染指定步骤（0~4），用于在弹窗内单独配置某一步，不显示步骤条与底部操作条
   stepOnly: { type: Number, default: null },
   initialId: { type: String, default: '' },
   initialName: { type: String, default: '' },
@@ -1270,11 +1275,12 @@ const customEmptyDesc = computed(() =>
     : `当平台标准物模型无法满足「${productCategory.value || '该产品'}」专属业务时，可在此进行自主扩展。`
 )
 const footerNextLabel = computed(() => {
-  if (currentStep.value === 0) {
+  if (currentStep.value === 0) return '保存并下一步: 设备物模型配置'
+  if (currentStep.value === 1) {
     return hasAppConfig.value ? '保存并下一步: APP 配置' : '保存并下一步: 产品配置'
   }
-  if (currentStep.value === 1) return '保存并下一步: 产品配置'
-  if (currentStep.value === 2) return '保存并下一步: 平台服务'
+  if (currentStep.value === 2) return '保存并下一步: 产品配置'
+  if (currentStep.value === 3) return '保存并下一步: 平台服务'
   return '保存并完成'
 })
 
@@ -1286,14 +1292,17 @@ function copyProductId() {
 
 function handleFooterNext() {
   if (currentStep.value === 0) {
-    ElMessage.success('已保存功能定义与配置')
-    currentStep.value = hasAppConfig.value ? 1 : 2
+    ElMessage.success('已保存 APP显示能力配置')
+    currentStep.value = 1
   } else if (currentStep.value === 1) {
-    ElMessage.success('已保存 APP 配置')
-    currentStep.value = 2
+    ElMessage.success('已保存设备物模型配置')
+    currentStep.value = hasAppConfig.value ? 2 : 3
   } else if (currentStep.value === 2) {
-    ElMessage.success('已保存产品配置')
+    ElMessage.success('已保存 APP 配置')
     currentStep.value = 3
+  } else if (currentStep.value === 3) {
+    ElMessage.success('已保存产品配置')
+    currentStep.value = 4
   } else {
     savePlatformTab()
     finishDev()
@@ -1304,10 +1313,10 @@ function handleFooterNext() {
 const initialStep = props.definitionOnly
   ? 0
   : (isSingleStep.value ? props.stepOnly : Number(route.query.step))
-const currentStep = ref([0, 1, 2, 3].includes(initialStep) ? initialStep : 0)
+const currentStep = ref([0, 1, 2, 3, 4].includes(initialStep) ? initialStep : 0)
 
 // 类目未挂载 APP 配置项时，不允许停在「APP配置」步骤（弹窗单步模式除外）
-if (!isSingleStep.value && currentStep.value === 1 && !hasAppConfig.value) currentStep.value = 2
+if (!isSingleStep.value && currentStep.value === 2 && !hasAppConfig.value) currentStep.value = 3
 
 // new：已去掉 网络配置/设备能力/镜头能力配置/麦克风能力配置 四个子 tab
 
@@ -1729,13 +1738,14 @@ const standardCapTree = computed(() => {
 // 步骤条：按当前类目动态生成，无 APP 配置项时自动少一步（序号随之重排）
 const steps = computed(() => {
   const list = [
-    { index: 0, title: '功能定义与配置', subtitle: `物模型能力配置 (${standardCapTree.value.length + abilityCapTree.value.length}项就绪)` }
+    { index: 0, title: 'APP显示能力配置', subtitle: `APP功能点展示 (${abilityCapTree.value.length}项就绪)` },
+    { index: 1, title: '设备物模型配置', subtitle: `物模型能力配置 (${standardCapTree.value.length + customCapTree.value.length}项就绪)` }
   ]
   if (hasAppConfig.value) {
-    list.push({ index: 1, title: 'APP配置', subtitle: '控制面板显示与交互' })
+    list.push({ index: 2, title: 'APP配置', subtitle: '控制面板显示与交互' })
   }
-  list.push({ index: 2, title: '产品配置', subtitle: '配网信息 / 安装指引' })
-  list.push({ index: 3, title: '平台服务 & 发布', subtitle: '数据流转规则与固件联调' })
+  list.push({ index: 3, title: '产品配置', subtitle: '配网信息 / 安装指引' })
+  list.push({ index: 4, title: '平台服务 & 发布', subtitle: '数据流转规则与固件联调' })
   return list
 })
 
@@ -3188,8 +3198,8 @@ onMounted(() => {
 }
 
 .device-cap-side {
-  width: 300px;
-  max-width: 300px;
+  width: 320px;
+  max-width: 320px;
   flex-shrink: 0;
 }
 

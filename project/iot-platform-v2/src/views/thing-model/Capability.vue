@@ -37,7 +37,7 @@
             <span class="w-1.5 h-1.5 rounded-full" :class="currentModuleId === 'all' ? 'bg-sky-500' : 'bg-slate-300'" />
             <span class="truncate">全部模块</span>
           </div>
-          <span class="text-[10px] font-mono font-medium" :class="currentModuleId === 'all' ? 'text-sky-700 bg-sky-50 px-1 rounded' : 'text-slate-400'">{{ store.capItems.length }}</span>
+          <span class="text-[10px] font-mono font-medium" :class="currentModuleId === 'all' ? 'text-sky-700 bg-sky-50 px-1 rounded' : 'text-slate-400'">{{ visibleCapItems.length }}</span>
         </button>
 
         <button
@@ -105,11 +105,6 @@
               :class="typeFilter === 'ability' ? 'text-slate-900 bg-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
               @click="typeFilter = 'ability'"
             ><span class="w-1.5 h-1.5 rounded-full bg-violet-500" /><span>能力 ({{ typeCounts.ability }})</span></button>
-            <button
-              class="px-2.5 py-1 font-medium rounded-md transition-all flex items-center space-x-1"
-              :class="typeFilter === 'policy' ? 'text-slate-900 bg-white shadow-2xs' : 'text-slate-600 hover:text-slate-900'"
-              @click="typeFilter = 'policy'"
-            ><span class="w-1.5 h-1.5 rounded-full bg-rose-500" /><span>策略 ({{ typeCounts.policy }})</span></button>
           </div>
         </div>
 
@@ -146,7 +141,7 @@
                   </el-table-column>
                   <el-table-column label="读写模式" width="90" align="center">
                     <template #default="{ row: p }">
-                      <span v-if="p.capType === 'prop' || p.capType === 'ability' || p.capType === 'policy'" :class="['type-tag', p.dataDef?.accessMode === 'ro' ? 'type-ro' : 'type-rw']">{{ p.capType === 'ability' || p.dataDef?.accessMode === 'ro' ? '只读' : '读写' }}</span>
+                      <span v-if="p.capType === 'prop' || p.capType === 'ability'" :class="['type-tag', p.dataDef?.accessMode === 'ro' ? 'type-ro' : 'type-rw']">{{ p.capType === 'ability' || p.dataDef?.accessMode === 'ro' ? '只读' : '读写' }}</span>
                       <span v-else class="text-slate-300">—</span>
                     </template>
                   </el-table-column>
@@ -319,7 +314,7 @@
               <el-option label="结构体型 (Struct)" value="struct" />
             </el-select>
           </el-form-item>
-          <el-form-item v-if="capForm.capType === 'prop' || capForm.capType === 'ability' || capForm.capType === 'policy'" label="读写模式">
+          <el-form-item v-if="capForm.capType === 'prop' || capForm.capType === 'ability'" label="读写模式">
             <div class="seg-control">
               <span
                 v-for="m in accessModeOptions"
@@ -602,9 +597,12 @@ watch(searchText, () => { page.value = 1 })
 watch(typeFilter, () => { page.value = 1 })
 watch(currentModuleId, () => { page.value = 1 })
 
+// 能力库不展示策略类能力项
+const visibleCapItems = computed(() => store.capItems.filter(i => i.capType !== 'policy'))
+
 const moduleCounts = computed(() => {
   const map = {}
-  store.capItems.forEach((i) => { map[i.moduleId] = (map[i.moduleId] || 0) + 1 })
+  visibleCapItems.value.forEach((i) => { map[i.moduleId] = (map[i.moduleId] || 0) + 1 })
   return map
 })
 
@@ -626,7 +624,7 @@ function resetFilters() {
 // ===== Tree =====
 const capItemTree = computed(() => {
   const mods = store.modules
-  return getCapItemsByModule(currentModuleId.value).map(item => {
+  return getCapItemsByModule(currentModuleId.value).filter(item => item.capType !== 'policy').map(item => {
     const mod = mods.find(m => m.id === item.moduleId)
     const moduleName = mod ? mod.name : '—'
     const params = getCapsByCapItem(item.id).map(cap => ({
@@ -666,7 +664,7 @@ const filteredTree = computed(() => {
 })
 
 const typeCounts = computed(() => {
-  const c = { all: capItemTree.value.length, prop: 0, svc: 0, evt: 0, ability: 0, policy: 0 }
+  const c = { all: capItemTree.value.length, prop: 0, svc: 0, evt: 0, ability: 0 }
   capItemTree.value.forEach(r => { if (c[r.capType] != null) c[r.capType]++ })
   return c
 })
@@ -681,8 +679,8 @@ const rangeEnd = computed(() => Math.min(page.value * pageSize.value, filteredTr
 function rowClassName() { return '' }
 
 // ===== Labels =====
-const typeTagMap = { prop: '属性', svc: '服务', evt: '事件', ability: '能力', policy: '策略' }
-const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt', ability: 'type-ability', policy: 'type-policy' }
+const typeTagMap = { prop: '属性', svc: '服务', evt: '事件', ability: '能力' }
+const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt', ability: 'type-ability' }
 const paramTypeMap = { int: 'Int', double: 'Double', string: 'String', boolean: 'Boolean', enum: 'Enum' }
 function typeLabel(t) { return typeTagMap[t] || t }
 function typeTagCls(t) { return typeTagClsMap[t] || '' }
@@ -867,8 +865,7 @@ const capTypeOptions = [
   { label: '属性', value: 'prop' },
   { label: '服务', value: 'svc' },
   { label: '事件', value: 'evt' },
-  { label: '能力', value: 'ability' },
-  { label: '策略', value: 'policy' }
+  { label: '能力', value: 'ability' }
 ]
 const eventTypeOptions = [
   { label: '信息 (Info)', value: 'info' },
@@ -896,7 +893,7 @@ const capForm = reactive({
 })
 
 // 属性 / 服务 / 事件 / 能力 都用「数据类型 + 数据定义」编辑器；读写模式属性与能力有
-const isPropLike = computed(() => ['prop', 'svc', 'evt', 'ability', 'policy'].includes(capForm.capType))
+const isPropLike = computed(() => ['prop', 'svc', 'evt', 'ability'].includes(capForm.capType))
 
 function resetCapForm() {
   Object.assign(capForm, {
@@ -1010,7 +1007,6 @@ function capFormModuleId() {
 function buildDataDef() {
   const dd = { dataType: capForm.dataType, defaultVal: capForm.defaultVal }
   if (capForm.capType === 'prop') dd.accessMode = capForm.accessMode === 'ro' ? 'ro' : 'rw'
-  if (capForm.capType === 'policy') dd.accessMode = capForm.accessMode === 'ro' ? 'ro' : 'rw'
   if (capForm.capType === 'ability') dd.accessMode = 'ro'
   if (capForm.dataType === 'enum') {
     dd.enumValues = capForm.enumValues.filter(ev => ev.name.trim())
@@ -1040,7 +1036,7 @@ function handleCapabilityConfirm() {
   if (!capUnique) {
     ElMessage.warning('能力标识符已存在，请更换'); return
   }
-  if (capForm.capType === 'prop' || capForm.capType === 'ability' || capForm.capType === 'policy') {
+  if (capForm.capType === 'prop' || capForm.capType === 'ability') {
     if (capForm.dataType === 'enum' && capForm.enumValues.filter(ev => ev.name.trim()).length < 1) {
       ElMessage.warning('枚举值至少需要一个有效条目'); return
     }

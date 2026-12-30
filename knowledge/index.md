@@ -97,7 +97,7 @@ git checkout oem/oksee/oksee2.5.0 && git pull --ff-only
 |---|---|
 | 新格式 · APP | `docs/prd_full/APP/{需求名}/`（01ReqAnalysis / 02UIDesign / 03PRD / `{需求名}.html`，H5 设计稿直接放需求文件夹下） |
 | 新格式 · 生态平台 | `docs/prd_full/生态平台/{需求名}/`（01ReqAnalysis / 02UIDesign / 03PRD） |
-| 历史旧格式（格式参考） | `docs/prd_full/{需求名}/` |
+| 历史旧格式（格式参考，已收拢） | `docs/prd_full/历史文档/{需求名}/` |
 | 需求准入标准 | `docs/standards/需求准入标准.md` |
 
 ---
