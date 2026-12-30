@@ -5,9 +5,11 @@ import { MockResponse, ok } from './response.js'
 import { coreHandlers } from './handlers/core.js'
 import { applicationServiceHandlers } from './handlers/applicationService.js'
 import { verificationHandlers } from './handlers/verification.js'
+import { productManageHandlers } from './handlers/productManage.js'
+import { csHelpCenterHandlers } from './handlers/csHelpCenter.js'
 import { genericFallback } from './fallback.js'
 
-const ALL_HANDLERS = [...coreHandlers, ...applicationServiceHandlers, ...verificationHandlers]
+const ALL_HANDLERS = [...coreHandlers, ...applicationServiceHandlers, ...verificationHandlers, ...productManageHandlers, ...csHelpCenterHandlers]
 
 // 去掉 API 前缀，得到业务路径（如 /local/user/login → /user/login）
 function normalizeApiPath(urlStr) {

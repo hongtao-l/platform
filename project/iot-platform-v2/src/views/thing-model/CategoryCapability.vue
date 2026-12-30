@@ -45,6 +45,16 @@
               :class="typeFilter === 'evt' ? 'font-semibold text-slate-900 bg-white shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900'"
               @click="typeFilter = 'evt'"
             ><span class="w-1.5 h-1.5 rounded-full bg-amber-500" /><span>事件 ({{ typeCounts.evt }})</span></button>
+            <button
+              class="px-2.5 py-1 rounded-md transition-all flex items-center space-x-1"
+              :class="typeFilter === 'ability' ? 'font-semibold text-slate-900 bg-white shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900'"
+              @click="typeFilter = 'ability'"
+            ><span class="w-1.5 h-1.5 rounded-full bg-violet-500" /><span>能力 ({{ typeCounts.ability }})</span></button>
+            <button
+              class="px-2.5 py-1 rounded-md transition-all flex items-center space-x-1"
+              :class="typeFilter === 'policy' ? 'font-semibold text-slate-900 bg-white shadow-2xs' : 'font-medium text-slate-600 hover:text-slate-900'"
+              @click="typeFilter = 'policy'"
+            ><span class="w-1.5 h-1.5 rounded-full bg-rose-500" /><span>策略 ({{ typeCounts.policy }})</span></button>
           </div>
         </div>
         <div class="flex items-center space-x-2">
@@ -824,7 +834,7 @@ const filteredCapTree = computed(() => {
   return list
 })
 const typeCounts = computed(() => {
-  const c = { prop: 0, svc: 0, evt: 0 }
+  const c = { prop: 0, svc: 0, evt: 0, ability: 0, policy: 0 }
   linkedCapTree.value.forEach(r => { if (c[r.capType] != null) c[r.capType]++ })
   return c
 })
@@ -835,15 +845,15 @@ function resetFilters() {
 }
 
 // ===== Labels =====
-const typeTagMap = { prop: '属性', svc: '服务', evt: '事件' }
-const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt' }
+const typeTagMap = { prop: '属性', svc: '服务', evt: '事件', ability: '能力', policy: '策略' }
+const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt', ability: 'type-ability', policy: 'type-policy' }
 const paramTypeMap = { int: 'Int', double: 'Double', string: 'String', boolean: 'Boolean', enum: 'Enum' }
 function typeLabel(t) { return typeTagMap[t] || t }
 function typeTagCls(t) { return typeTagClsMap[t] || '' }
 function paramTypeLabel(t) { return paramTypeMap[t] || t }
 
 function dataTypeLabel(cap) {
-  if (cap.capType === 'prop') {
+  if (cap.capType === 'prop' || cap.capType === 'ability' || cap.capType === 'policy') {
     const m = { enum: '枚举型', int: '数值型', double: '浮点型', boolean: '布尔型', string: '字符串', array: '数组型', struct: '结构体型' }
     return m[cap.dataDef?.dataType] || ''
   }
@@ -852,7 +862,7 @@ function dataTypeLabel(cap) {
   return ''
 }
 function dataDefDetail(cap) {
-  if (cap.capType === 'prop') {
+  if (cap.capType === 'prop' || cap.capType === 'ability' || cap.capType === 'policy') {
     const dd = cap.dataDef
     if (dd.dataType === 'enum') return (dd.enumValues || []).map(ev => `${ev.name}(${ev.val})`).join(', ')
     if (['int', 'double'].includes(dd.dataType)) {
@@ -998,13 +1008,14 @@ const editForm = reactive({
 
 function openEditCap(cap) {
   // 参数统一按属性内容编辑；旧的服务/事件参数转为属性默认配置
-  editCap.value = { ...cap, capType: 'prop' }
+  // 能力参数（ability）沿用只读，保存时保留原类型
+  editCap.value = { ...cap, capType: 'prop', _originCapType: cap.capType || 'prop' }
   const dd = cap.dataDef || {}
   editForm.descr = cap.descr || ''
   const propTypes = ['enum', 'int', 'double', 'boolean', 'string', 'array', 'struct']
-  if (cap.capType === 'prop' && propTypes.includes(dd.dataType)) {
+  if ((cap.capType === 'prop' || cap.capType === 'ability' || cap.capType === 'policy') && propTypes.includes(dd.dataType)) {
     editForm.dataType = dd.dataType
-    editForm.accessMode = dd.accessMode || 'rw'
+    editForm.accessMode = cap.capType === 'ability' ? 'ro' : (dd.accessMode || 'rw')
     editForm.defaultVal = dd.defaultVal || ''
     editForm.enumValues = dd.enumValues ? JSON.parse(JSON.stringify(dd.enumValues)) : [{ name: '', val: 0 }]
     editForm.min = dd.min || 0; editForm.max = dd.max || 100; editForm.step = dd.step || 1; editForm.unit = dd.unit || ''
@@ -1024,7 +1035,7 @@ function openEditCap(cap) {
 function buildEditDataDef() {
   const cap = editCap.value
   if (cap.capType === 'prop') {
-    const dd = { dataType: editForm.dataType, accessMode: editForm.accessMode, defaultVal: editForm.defaultVal }
+    const dd = { dataType: editForm.dataType, accessMode: cap._originCapType === 'ability' ? 'ro' : editForm.accessMode, defaultVal: editForm.defaultVal }
     if (editForm.dataType === 'enum') dd.enumValues = editForm.enumValues.filter(ev => ev.name.trim())
     else if (['int', 'double'].includes(editForm.dataType)) { dd.min = editForm.min; dd.max = editForm.max; dd.step = editForm.step; dd.unit = editForm.unit }
     else if (editForm.dataType === 'boolean') { dd.trueLabel = editForm.trueLabel; dd.falseLabel = editForm.falseLabel }
@@ -1032,6 +1043,8 @@ function buildEditDataDef() {
     else if (editForm.dataType === 'array') {
       dd.elementType = editForm.elementType; dd.maxLength = editForm.arrayCount
       if (editForm.elementType === 'struct') dd.fields = editForm.fields.filter(f => f.name.trim())
+      const opts = (editForm.enumValues || []).filter(ev => ev.name.trim())
+      if (opts.length) dd.enumValues = JSON.parse(JSON.stringify(opts))
     } else if (editForm.dataType === 'struct') dd.fields = editForm.fields.filter(f => f.name.trim())
     return dd
   }
@@ -1044,7 +1057,7 @@ function handleEditConfirm() {
   updateCapability(cap.id, {
     moduleId: cap.moduleId,
     capItemId: cap.capItemId,
-    capType: cap.capType,
+    capType: cap._originCapType || cap.capType,
     name: cap.name,
     identifier: cap.identifier,
     descr: editForm.descr.trim(),

@@ -281,7 +281,7 @@
             <el-table v-if="standardCapList.length" :data="standardCapList" stripe>
               <el-table-column label="类型" width="80" align="center">
                 <template #default="{ row }">
-                  <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+                  <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
                 </template>
               </el-table-column>
               <el-table-column label="能力名称" min-width="120" show-overflow-tooltip>
@@ -303,7 +303,7 @@
             <el-table v-if="customCapList.length" :data="customCapList" stripe>
               <el-table-column label="类型" width="80" align="center">
                 <template #default="{ row }">
-                  <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+                  <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
                 </template>
               </el-table-column>
               <el-table-column label="能力名称" min-width="120" show-overflow-tooltip>
@@ -392,7 +392,7 @@
                   <el-checkbox :model-value="importCheckedIds.includes(cap.identifier)" @change="toggleImportCheck(cap.identifier)" />
                   <div class="transfer-pkg-info">
                     <div class="transfer-pkg-name">
-                      <span :class="['type-tag', cap.capType === 'prop' ? 'type-prop' : cap.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(cap.capType) }}</span>
+                      <span :class="['type-tag', capTypeTagCls(cap.capType)]">{{ capTypeLabel(cap.capType) }}</span>
                       {{ cap.name }}
                     </div>
                     <div class="transfer-pkg-meta">{{ cap.identifier }}</div>
@@ -438,7 +438,7 @@
                 >
                   <div class="transfer-pkg-info" style="flex:1">
                     <div class="transfer-pkg-name">
-                      <span :class="['type-tag', cap.capType === 'prop' ? 'type-prop' : cap.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(cap.capType) }}</span>
+                      <span :class="['type-tag', capTypeTagCls(cap.capType)]">{{ capTypeLabel(cap.capType) }}</span>
                       {{ cap.name }}
                     </div>
                     <div class="transfer-pkg-meta">{{ cap.identifier }}</div>
@@ -935,12 +935,15 @@ const customCapList = ref([])
 const allCapList = computed(() => [...standardCapList.value, ...customCapList.value])
 
 function capTypeLabel(type) {
-  const map = { prop: '属性', svc: '服务', evt: '事件' }
+  const map = { prop: '属性', svc: '服务', evt: '事件', ability: '能力', policy: '策略' }
   return map[type] || type
+}
+function capTypeTagCls(type) {
+  return { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt', ability: 'type-ability', policy: 'type-policy' }[type] || 'type-evt'
 }
 
 function dataTypeLabel(cap) {
-  if (cap.capType === 'prop') {
+  if (cap.capType === 'prop' || cap.capType === 'ability' || cap.capType === 'policy') {
     const m = { enum: '枚举型', int: '数值型', double: '浮点型', boolean: '布尔型', string: '字符串', array: '数组型', struct: '结构体型' }
     return m[cap.dataDef?.dataType] || ''
   }
@@ -1737,6 +1740,8 @@ onMounted(() => { loadAlgoServices(); loadPlatformServices() })
   &.type-prop { background: #EBF4FF; color: #3B82F6; }
   &.type-svc { background: #F0FDF4; color: #16A34A; }
   &.type-evt { background: #FFF7ED; color: #EA580C; }
+  &.type-ability { background: #F5F3FF; color: #7C3AED; }
+  &.type-policy { background: #FFF1F2; color: #BE123C; }
 }
 
 .type-cards { display: flex; gap: 8px; }

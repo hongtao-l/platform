@@ -18,6 +18,54 @@ const CAM_COUNT_OPTIONS = [
     { label: '4 路', value: 4 },
 ]
 const SPLICE_COUNT_OPTIONS = Array.from({ length: 7 }, (_, i) => ({ label: `${i + 1} 路`, value: i + 1 }))
+const MAX_CAMERA_COUNT = CAMERA_IDS.length
+const LABEL_COUNT_OPTIONS = Array.from({ length: MAX_CAMERA_COUNT }, (_, i) => ({ label: `${i + 1} 路`, value: i + 1 }))
+
+// 画面标签配置相关常量（枚举值由平台保存，APP 按内置多语言词表展示）
+const SCREEN_LABEL_OPTIONS = [
+    { label: '不显示', value: 'none' },
+    { label: '追踪球机', value: 'track' },
+    { label: '固定球机', value: 'ptz' },
+    { label: '枪机', value: 'bullet' },
+    { label: '广角', value: 'wide' },
+    { label: '全景', value: 'pano' },
+    { label: '长焦', value: 'tele' },
+    { label: '细节', value: 'detail' },
+    { label: '画面一', value: 'p1' },
+    { label: '画面二', value: 'p2' },
+    { label: '画面三', value: 'p3' },
+    { label: '画面四', value: 'p4' },
+]
+const SCREEN_LABEL_VALUES = SCREEN_LABEL_OPTIONS.map((item) => item.value)
+
+function createEmptyScreenLabel() {
+    return { Enabled: 0, Count: 0, Labels: [] }
+}
+
+// 与产品开发「镜头配置」解耦，参考画面拼接/拆分：先选原始流路数，再按 Camera 0~N-1 顺序逐路配置；未知/缺失值按「不显示」兜底
+function normalizeScreenLabel(raw) {
+    const src = Array.isArray(raw?.Labels) ? raw.Labels : []
+    const rawCount = Number(raw?.Count)
+    let count = 0
+    if (Number.isInteger(rawCount) && rawCount >= 1 && rawCount <= MAX_CAMERA_COUNT) {
+        count = rawCount
+    } else if (src.length >= 1 && src.length <= MAX_CAMERA_COUNT) {
+        count = src.length
+    }
+    return {
+        Enabled: raw?.Enabled === 1 ? 1 : 0,
+        Count: count,
+        Labels: Array.from({ length: count }, (_, i) => (SCREEN_LABEL_VALUES.includes(src[i]) ? src[i] : 'none')),
+    }
+}
+
+// 原始流路数变化：按路数重建名称列表，已有选择按顺序保留，超出部分截断
+function onLabelCountChange(count) {
+    const labels = config.value.ScreenLabel.Labels || []
+    config.value.ScreenLabel.Labels = Array.from({ length: count || 0 }, (_, i) => labels[i] || 'none')
+}
+
+const labelCameraIds = computed(() => CAMERA_IDS.slice(0, config.value.ScreenLabel.Count || 0))
 
 // 未配置时只保留开关与模式，其余字段留空由用户选择
 function createEmptyScreenLayout() {
@@ -73,8 +121,91 @@ const config = ref({
         DisabledFeatures: []
     },
     ScreenLayout: createEmptyScreenLayout(),
+    ScreenLabel: createEmptyScreenLabel(),
     DevicePreWake: 0
 })
+
+// APP 预览：直播 / 回放两种模式（与当前配置实时联动，样式沿用 Fanco APP 设计基线）
+const previewMode = ref('live')
+// 预览画面路数跟随原始流路数；未选择时按 2 路示意
+const previewCamIds = computed(() => CAMERA_IDS.slice(0, config.value.ScreenLabel.Count || 2))
+const previewLabels = computed(() => {
+    const result = {}
+    const screenLabel = config.value.ScreenLabel
+    if (!screenLabel || screenLabel.Enabled !== 1) return result
+    previewCamIds.value.forEach((camId) => {
+        const code = screenLabel.Labels?.[camId]
+        if (!code || code === 'none') return
+        const option = SCREEN_LABEL_OPTIONS.find((item) => item.value === code)
+        if (option) result[camId] = option.label
+    })
+    return result
+})
+
+// 预览联动左侧其它默认配置项：能体现在直播/回放画面上的项同步更新
+const resolutionLabel = computed(() => (config.value.PriorStreamID === 1 ? '标清 SD' : '超清 HD'))
+const fullColorLabel = computed(() => (config.value.FullColorMode === 2 ? '全彩 · 定时开启' : '全彩 · 夜间智能感知'))
+const lowBatteryInfo = computed(() => {
+    const policy = config.value.LowBatteryPolicy
+    if (!policy || policy.Enabled !== 1) return null
+    const disabled = (policy.DisabledFeatures || [])
+        .map((value) => lowBatteryOptions.find((item) => item.value === value)?.label)
+        .filter(Boolean)
+    return { threshold: policy.Threshold, disabled }
+})
+const previewTools = computed(() => {
+    const tools = ['对讲', '回放', '录制', '截图']
+    if (config.value.ClickAlarm === 1) tools.splice(1, 0, '呼叫')
+    tools.push('更多')
+    return tools
+})
+function isToolDisabled(tool) {
+    if (!lowBatteryInfo.value) return false
+    if (tool === '对讲') return lowBatteryInfo.value.disabled.includes('语音对讲')
+    if (tool === '呼叫') return lowBatteryInfo.value.disabled.includes('一键呼叫')
+    return false
+}
+const previewChips = computed(() => {
+    const chips = [resolutionLabel.value, fullColorLabel.value]
+    const layout = config.value.ScreenLayout
+    if (layout?.Enabled === 1) {
+        if (layout.Mode === 1) {
+            const conf = layout.SpliceConfig || {}
+            const cams = (conf.CameraIDs || []).map((id) => `Camera ${id}`).join(' + ')
+            chips.push(`拼接 · ${conf.SpliceCount || '-'} 路${cams ? `（${cams}）` : ''}`)
+        } else {
+            chips.push(`拆分 · ${layout.SplitList?.length || 0} 项`)
+        }
+    }
+    const splitConf = config.value.ScreenSplit
+    if (splitConf?.OpenFlag === 1) {
+        chips.push(`假三目 · Camera ${splitConf.SplitCamID || '-'} 截取 ${splitConf.ShownPrecent || '-'}%`)
+    }
+    if (config.value.VideoResample === 1) chips.push('视频插值 · 开')
+    if (config.value.JpgResample === 1 && config.value.ResampleHight && config.value.ResampleWidth) {
+        chips.push(`图片插值 · ${config.value.ResampleHight}×${config.value.ResampleWidth}`)
+    }
+    if (lowBatteryInfo.value) {
+        const disabledText = lowBatteryInfo.value.disabled.length ? ` 禁用 ${lowBatteryInfo.value.disabled.join('/')}` : ''
+        chips.push(`低电量 · 低于 ${lowBatteryInfo.value.threshold}%${disabledText}`)
+    }
+    return chips
+})
+// 画面拆分：在对应 Camera 画面上按分割点绘制拆分线
+const splitMarksByCam = computed(() => {
+    const result = {}
+    const layout = config.value.ScreenLayout
+    if (!layout || layout.Enabled !== 1 || layout.Mode !== 2) return result
+    ;(layout.SplitList || []).forEach((item) => {
+        if (item.CameraID === undefined || item.CameraID === null) return
+        const points = (item.SplitPoints || [])
+            .filter((p) => p !== null && p !== undefined && p !== '')
+            .map(Number)
+        if (points.length) result[item.CameraID] = points
+    })
+    return result
+})
+const liveRestricted = computed(() => previewMode.value === 'live' && config.value.PlayRestrictionFlag === 1)
 
 async function loadConfig() {
     const res = await getAppConfigAPI(props.productId)
@@ -82,6 +213,9 @@ async function loadConfig() {
         const parsed = typeof res.data.defaultConfig === 'string' ? JSON.parse(res.data.defaultConfig) : res.data.defaultConfig
         Object.assign(config.value, parsed)
         config.value.ScreenLayout = normalizeScreenLayout(parsed.ScreenLayout)
+        config.value.ScreenLabel = normalizeScreenLabel(parsed.ScreenLabel)
+    } else {
+        config.value.ScreenLabel = normalizeScreenLabel(null)
     }
 }
 
@@ -141,6 +275,19 @@ async function handleSave() {
     if (alertDurationExceeds.value) {
         message.warning('预警时长不可大于限制时长')
         return
+    }
+    // 画面标签配置校验：开关开启时须选择原始流路数，且所选路数每路必须已选合法名称
+    config.value.ScreenLabel = normalizeScreenLabel(config.value.ScreenLabel)
+    if (config.value.ScreenLabel.Enabled === 1) {
+        if (!config.value.ScreenLabel.Count) {
+            message.warning('请选择原始流路数')
+            return
+        }
+        const invalidIndex = config.value.ScreenLabel.Labels.findIndex((value) => !SCREEN_LABEL_VALUES.includes(value))
+        if (invalidIndex !== -1) {
+            message.warning(`请为 Camera ${invalidIndex} 选择画面标签`)
+            return
+        }
     }
     saving.value = true
     try {
@@ -263,7 +410,8 @@ onMounted(loadConfig)
 </script>
 
 <template>
-    <div class="default-config">
+    <div class="default-config-layout">
+        <div class="default-config">
         <div class="section-title">默认生效配置</div>
 
         <!-- 默认分辨率 -->
@@ -427,6 +575,41 @@ onMounted(loadConfig)
             </div>
         </div>
 
+        <!-- 画面标签配置 -->
+        <div class="config-row">
+            <div class="config-label">画面标签配置</div>
+            <div class="config-content">
+                <div class="flex items-center gap-12">
+                    <a-switch v-model:checked="config.ScreenLabel.Enabled" :checked-value="1" :un-checked-value="0" />
+                    <span class="hint-text">{{ config.ScreenLabel.Enabled === 1 ? '开启' : '关闭' }}</span>
+                </div>
+                <div class="hint-text mt-8">
+                    开启后，APP 直播和回放多画面会按所选原始流路数及 Camera 编号为对应镜头显示画面标签；选择「不显示」该路不显示标签。名称由 APP 按其支持的语言内置展示，此处无需维护多语言文本。
+                </div>
+
+                <div v-if="config.ScreenLabel.Enabled === 1" class="screen-label-block mt-12">
+                    <div class="screen-label-row">
+                        <span class="screen-label-name">原始流路数</span>
+                        <a-select
+                            v-model:value="config.ScreenLabel.Count"
+                            :options="LABEL_COUNT_OPTIONS"
+                            placeholder="请选择原始流路数"
+                            style="width: 200px"
+                            @change="onLabelCountChange"
+                        />
+                    </div>
+                    <div v-for="camId in labelCameraIds" :key="camId" class="screen-label-row">
+                        <span class="screen-label-name">Camera {{ camId }}</span>
+                        <a-select
+                            v-model:value="config.ScreenLabel.Labels[camId]"
+                            :options="SCREEN_LABEL_OPTIONS"
+                            style="width: 200px"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- 全彩模式时段 -->
         <div class="config-row">
             <div class="config-label">全彩模式时段</div>
@@ -576,13 +759,401 @@ onMounted(loadConfig)
         <div class="save-bar">
             <a-button type="primary" :loading="saving" @click="handleSave"><template #icon><SaveOutlined /></template>保存默认配置</a-button>
         </div>
+        </div>
+
+        <!-- 右侧 APP 预览（Fanco 样式，与当前配置实时联动） -->
+        <aside class="app-preview-panel">
+            <div class="preview-head">
+                <div class="preview-title">APP 预览（Fanco）</div>
+                <div class="preview-tabs">
+                    <button type="button" class="preview-tab" :class="{ 'is-active': previewMode === 'live' }" @click="previewMode = 'live'">直播</button>
+                    <button type="button" class="preview-tab" :class="{ 'is-active': previewMode === 'playback' }" @click="previewMode = 'playback'">回放</button>
+                </div>
+            </div>
+            <div class="fanco-phone">
+                <div class="fanco-status"><span>9:41</span><span class="fanco-island"></span><span>5G</span></div>
+                <div class="fanco-nav">
+                    <span class="fanco-back">‹</span>
+                    <span class="fanco-title">Fanco 多目摄像机</span>
+                    <span class="fanco-online"><i></i>在线</span>
+                </div>
+                <div class="fanco-chips">
+                    <span v-for="chip in previewChips" :key="chip" class="fanco-chip">{{ chip }}</span>
+                </div>
+                <div class="fanco-stage-wrap">
+                    <div class="fanco-stage">
+                        <div v-for="camId in previewCamIds" :key="camId" class="fanco-pane">
+                            <span class="fanco-pane-watermark">Camera {{ camId }}</span>
+                            <span v-if="previewLabels[camId]" class="fanco-label">{{ previewLabels[camId] }}</span>
+                            <div
+                                v-for="p in splitMarksByCam[camId] || []"
+                                :key="p"
+                                class="fanco-split-line"
+                                :style="{ top: p + '%' }"
+                            ></div>
+                        </div>
+                    </div>
+                    <div v-if="liveRestricted" class="fanco-play-alert">
+                        <template v-if="config.PlayAlertFlag === 1">
+                            <div class="fanco-play-alert-title">已播放 {{ config.PlayAlertDuration || 0 }} 秒</div>
+                            <div class="fanco-play-alert-desc">是否继续播放？</div>
+                            <div class="fanco-play-alert-actions">
+                                <span>退出</span>
+                                <span class="is-primary">继续播放</span>
+                            </div>
+                        </template>
+                        <template v-else>
+                            <div class="fanco-play-alert-desc">播放时长限制 · 最多 {{ config.PlayLenth || '-' }} 秒</div>
+                        </template>
+                    </div>
+                </div>
+                <template v-if="previewMode === 'playback'">
+                    <div class="fanco-playback">
+                        <div class="fanco-timeline"><span></span></div>
+                        <div class="fanco-playback-text">回放 · 时间轴（示意）</div>
+                    </div>
+                </template>
+                <div v-else class="fanco-tools">
+                    <span
+                        v-for="tool in previewTools"
+                        :key="tool"
+                        :class="{ 'is-disabled': isToolDisabled(tool) }"
+                    >{{ tool }}</span>
+                </div>
+            </div>
+            <div class="preview-hint">
+                实时联动左侧配置：画面标签随开关与原始流路数展示；默认分辨率、全彩模式、画面拼接/拆分（拆分线）、假三目、插值、低电量保护（禁用功能置灰）、一键报警（呼叫入口）、App 安全策略（直播播放限制/预警）同步更新。仅预览，不参与保存。
+            </div>
+        </aside>
     </div>
 </template>
 
 <style scoped>
+.default-config-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
 .default-config {
+    flex: 1;
+    min-width: 0;
     padding: 20px;
     background: #fff;
+}
+
+.app-preview-panel {
+    position: sticky;
+    top: 16px;
+    width: 320px;
+    flex: none;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    padding: 14px 16px;
+    background: #fff;
+    border: 1px solid #F2DFD3;
+    border-radius: 12px;
+}
+
+.preview-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.preview-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #303133;
+}
+
+.preview-tabs {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 999px;
+    background: #FFF7F1;
+    border: 1px solid #F2DFD3;
+}
+
+.preview-tab {
+    min-height: 26px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 12px;
+    color: #6B4F43;
+    cursor: pointer;
+}
+
+.preview-tab.is-active {
+    background: #FFE6DA;
+    color: #D9481F;
+    font-weight: 600;
+}
+
+.fanco-phone {
+    display: flex;
+    flex-direction: column;
+    width: 270px;
+    height: 585px;
+    margin: 0 auto;
+    padding: 8px;
+    border-radius: 32px;
+    background: #101116;
+    box-shadow: 0 10px 24px #24233c29;
+}
+
+.fanco-status {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: none;
+    height: 26px;
+    padding: 0 14px;
+    border-radius: 24px 24px 0 0;
+    background: #1B120E;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.fanco-island {
+    width: 64px;
+    height: 16px;
+    border-radius: 10px;
+    background: #000;
+}
+
+.fanco-nav {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 6px;
+    padding: 4px 10px 8px;
+    background: #1B120E;
+    color: #fff;
+}
+
+.fanco-back {
+    font-size: 18px;
+    line-height: 1;
+    color: #fff;
+}
+
+.fanco-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.fanco-online {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+    height: 18px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #FFFFFF14;
+    font-size: 9px;
+    color: #FFFFFFCC;
+}
+
+.fanco-online i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #22A06B;
+}
+
+.fanco-chips {
+    display: flex;
+    flex-wrap: wrap;
+    flex: none;
+    gap: 4px;
+    padding: 0 10px 6px;
+    background: #1B120E;
+}
+
+.fanco-chip {
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: #FFFFFF14;
+    color: #FFFFFFCC;
+    font-size: 9px;
+    line-height: 14px;
+}
+
+.fanco-stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    background: #000;
+}
+
+.fanco-stage {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    background: #000;
+}
+
+.fanco-stage::-webkit-scrollbar {
+    display: none;
+}
+
+.fanco-pane {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: radial-gradient(120% 120% at 50% 30%, #3B2419, #1B120E 70%);
+    color: #FFFFFF66;
+    font-size: 10px;
+}
+
+.fanco-split-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 0;
+    border-top: 1px dashed #FFFFFF99;
+    pointer-events: none;
+}
+
+.fanco-play-alert {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #1B120EE6;
+    color: #fff;
+    font-size: 9px;
+    box-shadow: 0 4px 12px #00000059;
+}
+
+.fanco-play-alert-title {
+    font-weight: 600;
+}
+
+.fanco-play-alert-desc {
+    margin-top: 2px;
+    color: #FFFFFFB3;
+}
+
+.fanco-play-alert-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.fanco-play-alert-actions span {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #FFFFFF1A;
+    color: #FFFFFFCC;
+}
+
+.fanco-play-alert-actions span.is-primary {
+    background: #F2612E;
+    color: #fff;
+}
+
+.fanco-pane-watermark {
+    pointer-events: none;
+}
+
+.fanco-label {
+    position: absolute;
+    left: 5px;
+    top: 5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #0009;
+    color: #fff;
+    font-size: 9px;
+    line-height: 14px;
+    white-space: nowrap;
+}
+
+.fanco-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    flex: none;
+    padding: 8px 4px 10px;
+    border-radius: 0 0 24px 24px;
+    background: #1B120E;
+    color: #fff;
+    font-size: 9px;
+}
+
+.fanco-tools .is-disabled {
+    color: #FFFFFF59;
+    text-decoration: line-through;
+}
+
+.fanco-playback {
+    flex: none;
+    padding: 8px 10px 10px;
+    border-radius: 0 0 24px 24px;
+    background: #1B120E;
+    color: #FFFFFFB3;
+    font-size: 9px;
+}
+
+.fanco-timeline {
+    height: 4px;
+    border-radius: 2px;
+    background: #FFFFFF33;
+    overflow: hidden;
+}
+
+.fanco-timeline span {
+    display: block;
+    width: 42%;
+    height: 100%;
+    background: #F2612E;
+}
+
+.fanco-playback-text {
+    margin-top: 6px;
+    text-align: center;
+}
+
+.preview-hint {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #909399;
+}
+
+@media (max-width: 1200px) {
+    .default-config-layout {
+        flex-direction: column;
+    }
+
+    .app-preview-panel {
+        position: static;
+        width: 100%;
+    }
 }
 
 .section-title {
@@ -710,6 +1281,30 @@ onMounted(loadConfig)
 }
 
 .split-label {
+    width: 90px;
+    flex-shrink: 0;
+    font-size: 14px;
+    color: #606266;
+}
+
+.screen-label-block {
+    background: #f5f7fa;
+    border-radius: 6px;
+    padding: 12px;
+}
+
+.screen-label-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.screen-label-row:last-of-type {
+    margin-bottom: 0;
+}
+
+.screen-label-name {
     width: 90px;
     flex-shrink: 0;
     font-size: 14px;

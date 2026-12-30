@@ -106,7 +106,6 @@
                   <el-icon class="text-sky-600 flex-shrink-0"><InfoFilled /></el-icon>
                   <span>平台与自定义能力项共同定义设备物模型，并将直接编译生成硬件固件头文件和手机 APP 控制面板，请根据模组真实管脚能力慎重配置。</span>
                 </div>
-                <button class="font-medium text-sky-700 hover:underline flex-shrink-0 ml-3" @click="showPhoneDemo = !showPhoneDemo">{{ showPhoneDemo ? '收起物模型示例' : '查看物模型示例' }}</button>
               </div>
 
               <div v-if="standardCapTree.length" class="overflow-x-auto">
@@ -137,7 +136,7 @@
                   </el-table-column>
                   <el-table-column label="能力类型" width="100" align="left">
                     <template #default="{ row }">
-                      <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+                      <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
                     </template>
                   </el-table-column>
                   <el-table-column label="能力项名称" min-width="200">
@@ -165,6 +164,87 @@
                 </el-table>
               </div>
               <div v-else class="empty-state">暂无数据</div>
+            </section>
+
+            <!-- APP显示能力项（AbilityProperty）：从类目带出，仅配置默认值 -->
+            <section class="order-first bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center space-x-2">
+                  <h3 class="font-semibold text-sm text-slate-900">APP显示能力项</h3>
+                  <el-tooltip content="APP显示能力项（AbilityProperty）为只读能力参数，格式与属性一致；随类目自动带出，产品侧只需配置默认值，APP 据此决定功能点显示。" placement="top">
+                    <el-icon class="text-slate-400 cursor-help"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                  <span class="text-xs text-slate-400 font-mono">({{ abilityCapTree.length }})</span>
+                </div>
+                <span class="text-xs text-slate-400">随类目自动带出，仅配置默认值</span>
+              </div>
+              <div class="mx-5 my-3 p-3 bg-violet-50/70 border border-violet-100 rounded-md text-xs text-violet-900 flex items-center space-x-2">
+                <el-icon class="text-violet-600 flex-shrink-0"><InfoFilled /></el-icon>
+                <span>APP显示能力项随类目自动带出，参数只读、格式与属性一致；此处只需配置默认值，保存后随产品物模型能力配置下发 APP，用于决定功能点显示。</span>
+              </div>
+              <div v-if="abilityCapTree.length" class="overflow-x-auto">
+                <el-table :data="abilityCapTree" row-key="id" class="config-table">
+                  <el-table-column type="expand" width="44">
+                    <template #default="{ row }">
+                      <div class="param-panel">
+                        <el-table :data="row.params" size="small">
+                          <el-table-column label="参数名称" min-width="150" prop="name" />
+                          <el-table-column label="参数标识" width="190">
+                            <template #default="{ row: p }"><code class="cell-id">{{ p.identifier }}</code></template>
+                          </el-table-column>
+                          <el-table-column label="数据类型" width="90" align="center">
+                            <template #default="{ row: p }"><span class="cell-datatype">{{ dataTypeLabel(p) || '—' }}</span></template>
+                          </el-table-column>
+                          <el-table-column label="数据定义" min-width="150" show-overflow-tooltip>
+                            <template #default="{ row: p }">{{ dataDefSummary(p.dataDef) || '—' }}</template>
+                          </el-table-column>
+                          <el-table-column label="默认值" width="200">
+                            <template #default="{ row: p }">
+                              <el-select v-if="p.dataDef?.dataType === 'array' && (p.dataDef.enumValues || []).length" v-model="p.abilityValue" multiple collapse-tags collapse-tags-tooltip size="small" style="width:184px">
+                                <el-option v-for="ev in p.dataDef.enumValues" :key="ev.val" :label="ev.name" :value="ev.val" />
+                              </el-select>
+                              <div v-else-if="p.dataDef?.dataType === 'array' && p.dataDef?.elementType === 'struct'" class="inline-flex items-center gap-2">
+                                <span class="text-xs text-slate-500">{{ (p.abilityValue || []).length }} 项</span>
+                                <button type="button" class="link-action" @click="openAbilityArrayConfig(p)">配置</button>
+                              </div>
+                              <el-select v-else-if="p.dataDef?.dataType === 'enum'" v-model="p.abilityValue" size="small" style="width:130px">
+                                <el-option v-for="ev in p.dataDef.enumValues || []" :key="ev.val" :label="ev.name" :value="ev.val" />
+                              </el-select>
+                              <el-switch v-else-if="isAbilityBool(p)" v-model="p.abilityValue" active-value="1" inactive-value="0" size="small" />
+                              <el-input-number v-else-if="['int', 'double'].includes(p.dataDef?.dataType)" v-model="p.abilityValue" :min="p.dataDef.min ?? 0" :max="p.dataDef.max ?? 100" :step="p.dataDef.step || 1" :controls="false" size="small" style="width:120px" />
+                              <el-input v-else-if="p.dataDef?.dataType === 'string'" v-model="p.abilityValue" size="small" style="width:130px" />
+                              <span v-else class="text-[11px] text-slate-400">—</span>
+                            </template>
+                          </el-table-column>
+                          <el-table-column label="描述" min-width="170" show-overflow-tooltip prop="descr" />
+                          <template #empty><div class="param-empty">暂无参数</div></template>
+                        </el-table>
+                      </div>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="能力类型" width="100" align="left">
+                    <template #default="{ row }">
+                      <span class="type-tag type-ability">{{ capTypeLabel(row.capType) }}</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="能力项名称" min-width="200">
+                    <template #default="{ row }"><span class="cell-item-name">{{ row.name }}</span></template>
+                  </el-table-column>
+                  <el-table-column label="能力项 ID (Identifier)" min-width="220">
+                    <template #default="{ row }"><code class="cell-id">{{ row.identifier }}</code></template>
+                  </el-table-column>
+                  <el-table-column label="参数数量" width="120" align="center">
+                    <template #default="{ row }">
+                      <span class="inline-block px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-mono text-[11px]">{{ row.paramCount }} 个参数</span>
+                    </template>
+                  </el-table-column>
+                  <el-table-column label="更新时间" width="160">
+                    <template #default="{ row }"><span class="cell-time">{{ row.updateTime || '—' }}</span></template>
+                  </el-table-column>
+                  <template #empty><div class="empty-state">暂无能力项</div></template>
+                </el-table>
+              </div>
+              <div v-else class="empty-state">当前类目暂无 APP显示能力项</div>
             </section>
 
             <!-- 自定义能力项 -->
@@ -210,7 +290,7 @@
                   </el-table-column>
                   <el-table-column label="能力类型" width="100">
                     <template #default="{ row }">
-                      <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+                      <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
                     </template>
                   </el-table-column>
                   <el-table-column label="能力项名称" min-width="200">
@@ -262,12 +342,10 @@
             </section>
           </div>
 
-          <!-- APP 控制面板预览（右侧展开） -->
-          <transition name="panel-slide">
-            <div v-if="showPhoneDemo" class="device-cap-side">
-              <AppPhonePreview />
-            </div>
-          </transition>
+          <!-- APP 展示预览（按 APP显示能力项 联动） -->
+          <div class="device-cap-side">
+            <AppAbilityPreview :ability-groups="abilityCapTree" />
+          </div>
         </div>
       </template>
 
@@ -384,6 +462,8 @@
         <span>属性：<em>{{ tslPropCount }}</em> 个</span>
         <span class="tsl-meta-sep">|</span>
         <span>服务/事件：<em>{{ tslOtherCount }}</em> 个</span>
+        <span class="tsl-meta-sep">|</span>
+        <span>能力项：<em>{{ tslAbilityCount }}</em> 个</span>
       </div>
       <div class="tip-bar" style="margin-bottom:12px">
         <el-icon><InfoFilled /></el-icon>
@@ -397,6 +477,52 @@
         <el-button type="primary" @click="copyTsl">
           <el-icon><CopyDocument /></el-icon>复制 JSON
         </el-button>
+      </template>
+    </el-dialog>
+
+    <!-- ===== Ability 数组默认值配置 ===== -->
+    <el-dialog v-model="abilityArrayDialogVisible" :title="abilityArrayDialogTitle" width="760px" top="6vh" :close-on-click-modal="false">
+      <div v-if="abilityArrayEditing" class="ability-array-editor">
+        <div class="tip-bar" style="margin-bottom:12px">
+          <el-icon><InfoFilled /></el-icon>
+          <span>配置「{{ abilityArrayEditing.name }}」的默认值，数组项按字段定义填写，最多 {{ abilityArrayEditing.dataDef?.maxLength || 8 }} 项</span>
+        </div>
+        <div v-for="(item, idx) in abilityArrayDraft" :key="idx" class="ability-array-card">
+          <div class="ability-array-card-head">
+            <span class="font-medium text-xs text-slate-700">第 {{ idx + 1 }} 项</span>
+            <button type="button" class="link-danger" @click="removeAbilityArrayItem(idx)">删除</button>
+          </div>
+          <el-form label-width="140px" size="small" class="ability-array-form">
+            <el-form-item v-for="f in abilityArrayFields" :key="f.identifier" :label="f.name || f.identifier">
+              <template v-if="isAbilityFieldBool(f)">
+                <el-switch v-model="item[f.identifier]" active-value="1" inactive-value="0" />
+              </template>
+              <template v-else-if="f.dataType === 'enum'">
+                <el-select v-model="item[f.identifier]" style="width:100%">
+                  <el-option v-for="ev in f.enumValues || []" :key="ev.val" :label="ev.name" :value="ev.val" />
+                </el-select>
+              </template>
+              <template v-else-if="f.dataType === 'array' && (f.enumValues || []).length">
+                <el-select v-model="item[f.identifier]" multiple collapse-tags collapse-tags-tooltip style="width:100%">
+                  <el-option v-for="ev in f.enumValues" :key="ev.val" :label="ev.name" :value="ev.val" />
+                </el-select>
+              </template>
+              <template v-else-if="f.dataType === 'array'">
+                <el-input :model-value="(item[f.identifier] || []).join(',')" placeholder="多个值用英文逗号分隔" @update:model-value="v => setAbilityFieldArray(item, f.identifier, v)" />
+              </template>
+              <template v-else-if="['int', 'double'].includes(f.dataType)">
+                <el-input-number v-model="item[f.identifier]" :step="f.dataType === 'double' ? 0.1 : 1" :controls="false" style="width:160px" />
+              </template>
+              <el-input v-else v-model="item[f.identifier]" />
+              <div v-if="f.descr && f.descr !== f.name" class="ability-array-field-hint">{{ f.descr }}</div>
+            </el-form-item>
+          </el-form>
+        </div>
+        <el-button size="small" @click="addAbilityArrayItem">+ 添加一项</el-button>
+      </div>
+      <template #footer>
+        <el-button @click="abilityArrayDialogVisible = false">取消</el-button>
+        <el-button type="primary" @click="saveAbilityArrayConfig">确定</el-button>
       </template>
     </el-dialog>
 
@@ -442,7 +568,7 @@
                   <el-checkbox :model-value="importCheckedIds.includes(cap.identifier)" @change="toggleImportCheck(cap.identifier)" />
                   <div class="transfer-pkg-info">
                     <div class="transfer-pkg-name">
-                      <span :class="['type-tag', cap.capType === 'prop' ? 'type-prop' : cap.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(cap.capType) }}</span>
+                      <span :class="['type-tag', capTypeTagCls(cap.capType)]">{{ capTypeLabel(cap.capType) }}</span>
                       {{ cap.name }}
                       <span class="pkg-param-count">{{ cap.paramCount }} 个参数</span>
                     </div>
@@ -489,7 +615,7 @@
                 >
                   <div class="transfer-pkg-info" style="flex:1">
                     <div class="transfer-pkg-name">
-                      <span :class="['type-tag', cap.capType === 'prop' ? 'type-prop' : cap.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(cap.capType) }}</span>
+                      <span :class="['type-tag', capTypeTagCls(cap.capType)]">{{ capTypeLabel(cap.capType) }}</span>
                       {{ cap.name }}
                       <span class="pkg-param-count">{{ cap.paramCount }} 个参数</span>
                     </div>
@@ -528,7 +654,7 @@
           <el-table v-if="standardCapList.length" :data="standardCapList" stripe>
             <el-table-column label="类型" width="80" align="center">
               <template #default="{ row }">
-                <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+                <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
               </template>
             </el-table-column>
             <el-table-column label="能力名称" min-width="120" show-overflow-tooltip>
@@ -557,7 +683,7 @@
           <el-table v-if="customCapList.length" :data="customCapList" stripe>
             <el-table-column label="类型" width="80" align="center">
               <template #default="{ row }">
-                <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+                <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
               </template>
             </el-table-column>
             <el-table-column label="能力名称" min-width="120" show-overflow-tooltip>
@@ -638,7 +764,7 @@
         <el-table v-if="standardCapList.length" :data="standardCapList" stripe>
           <el-table-column label="类型" width="80" align="center">
             <template #default="{ row }">
-              <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+              <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="能力名称" min-width="120" show-overflow-tooltip>
@@ -669,7 +795,7 @@
         <el-table v-if="customCapList.length" :data="customCapList" stripe>
           <el-table-column label="类型" width="80" align="center">
             <template #default="{ row }">
-              <span :class="['type-tag', row.capType === 'prop' ? 'type-prop' : row.capType === 'svc' ? 'type-svc' : 'type-evt']">{{ capTypeLabel(row.capType) }}</span>
+              <span :class="['type-tag', capTypeTagCls(row.capType)]">{{ capTypeLabel(row.capType) }}</span>
             </template>
           </el-table-column>
           <el-table-column label="能力名称" min-width="120" show-overflow-tooltip>
@@ -1093,7 +1219,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { listAlgorithms, listServices, allEvents, getCapabilitiesByIds, getModules, getAllCapabilities, getAlgorithmServiceId, getAlgorithmEvents, getAllAlgorithmServices } from '@/data/thing-model'
 import { store, getCategoryLinkedCapIds, getCategoryLinkedLegacyCapIds, getEffectiveCategoryAppConfigIds } from '@/data/thing-model'
 import CapModules from './cap-modules.vue'
-import AppPhonePreview from './AppPhonePreview.vue'
+import AppAbilityPreview from './AppAbilityPreview.vue'
 import PageBackBar from '@/components/layout/PageBackBar.vue'
 import ProductConfigStep from './config/ProductConfigStep.vue'
 import AppPanel from './config/AppPanel.vue'
@@ -1184,8 +1310,6 @@ const currentStep = ref([0, 1, 2, 3].includes(initialStep) ? initialStep : 0)
 if (!isSingleStep.value && currentStep.value === 1 && !hasAppConfig.value) currentStep.value = 2
 
 // new：已去掉 网络配置/设备能力/镜头能力配置/麦克风能力配置 四个子 tab
-// APP 控制面板示例展开状态
-const showPhoneDemo = ref(false)
 
 // ===== 能力项配置模型 =====
 // 每个能力项：先选「支持/不支持」，选「支持」后展开默认值（下发固件）
@@ -1429,6 +1553,147 @@ function openMicCapDialog(type) {
 // ===== 标准/自定义能力 =====
 const standardCapList = ref([])
 const customCapList = ref([])
+// 设备能力项（AbilityProperty）：只读能力参数，产品侧统一配置是否支持与默认值
+const abilityCapList = ref([])
+
+function abilityInitialValue(dd = {}) {
+  const raw = dd.defaultVal
+  const hasRaw = raw !== undefined && raw !== null && raw !== ''
+  switch (dd.dataType) {
+    case 'boolean':
+      return String(raw ?? 0) === '1' ? '1' : '0'
+    case 'enum': {
+      if (hasRaw) return Number.isNaN(Number(raw)) ? raw : Number(raw)
+      return dd.enumValues?.[0]?.val ?? 0
+    }
+    case 'int':
+    case 'double': {
+      const boolLike = dd.dataType === 'int' && dd.min === 0 && dd.max === 1 && (dd.step || 1) === 1
+      if (boolLike) return String(raw ?? 0) === '1' ? '1' : '0'
+      const n = hasRaw ? Number(raw) : (dd.min ?? 0)
+      return Number.isNaN(n) ? (dd.min ?? 0) : n
+    }
+    case 'string':
+      return hasRaw ? String(raw) : ''
+    case 'array': {
+      if (Array.isArray(raw)) return raw
+      if (typeof raw === 'string' && raw.trim()) {
+        try {
+          const parsed = JSON.parse(raw)
+          return Array.isArray(parsed) ? parsed : []
+        } catch (e) {
+          return raw.split(',').map(s => s.trim()).filter(Boolean).map(s => (Number.isNaN(Number(s)) ? s : Number(s)))
+        }
+      }
+      return []
+    }
+    default:
+      return ''
+  }
+}
+
+function isAbilityBool(p) {
+  const dd = p.dataDef || {}
+  return dd.dataType === 'boolean'
+    || (dd.dataType === 'int' && dd.min === 0 && dd.max === 1 && (dd.step || 1) === 1)
+}
+
+// ===== Ability 数组（结构体）默认值配置 =====
+const abilityArrayDialogVisible = ref(false)
+const abilityArrayEditing = ref(null)
+const abilityArrayDraft = ref([])
+const abilityArrayFields = computed(() => abilityArrayEditing.value?.dataDef?.fields || [])
+const abilityArrayDialogTitle = computed(() => abilityArrayEditing.value ? `配置默认值 - ${abilityArrayEditing.value.name}` : '配置默认值')
+
+function isAbilityFieldBool(f) {
+  return f.dataType === 'boolean'
+    || (f.dataType === 'int' && f.min === 0 && f.max === 1 && (f.step || 1) === 1)
+}
+
+function makeAbilityArrayItem(fields) {
+  const obj = {}
+  ;(fields || []).forEach(f => {
+    if (f.dataType === 'boolean') obj[f.identifier] = '0'
+    else if (f.dataType === 'enum') obj[f.identifier] = f.enumValues?.[0]?.val ?? 0
+    else if (f.dataType === 'int' || f.dataType === 'double') obj[f.identifier] = f.min ?? 0
+    else if (f.dataType === 'array') obj[f.identifier] = []
+    else if (f.dataType === 'struct') obj[f.identifier] = makeAbilityArrayItem(f.fields || [])
+    else obj[f.identifier] = ''
+  })
+  return obj
+}
+
+function openAbilityArrayConfig(p) {
+  abilityArrayEditing.value = p
+  const existing = Array.isArray(p.abilityValue) ? JSON.parse(JSON.stringify(p.abilityValue)) : []
+  abilityArrayDraft.value = existing.length ? existing : [makeAbilityArrayItem(p.dataDef?.fields || [])]
+  abilityArrayDialogVisible.value = true
+}
+
+function addAbilityArrayItem() {
+  const max = abilityArrayEditing.value?.dataDef?.maxLength || 8
+  if (abilityArrayDraft.value.length >= max) {
+    ElMessage.warning(`最多可配置 ${max} 项`)
+    return
+  }
+  abilityArrayDraft.value.push(makeAbilityArrayItem(abilityArrayFields.value))
+}
+
+function removeAbilityArrayItem(idx) {
+  abilityArrayDraft.value.splice(idx, 1)
+}
+
+function setAbilityFieldArray(item, key, value) {
+  item[key] = String(value || '').split(',').map(s => s.trim()).filter(Boolean)
+}
+
+function saveAbilityArrayConfig() {
+  if (!abilityArrayEditing.value) return
+  abilityArrayEditing.value.abilityValue = JSON.parse(JSON.stringify(abilityArrayDraft.value))
+  abilityArrayDialogVisible.value = false
+  ElMessage.success('默认值已保存')
+}
+
+function makeAbilityParam(c, capItemId, moduleName) {
+  const dd = JSON.parse(JSON.stringify(c.dataDef || {}))
+  return {
+    id: Date.now() + Math.random(),
+    capItemId,
+    capType: 'ability',
+    name: c.name,
+    identifier: c.identifier,
+    descr: c.descr || '',
+    dataType: dd.dataType || '—',
+    dataDef: dd,
+    moduleName: moduleName || c.moduleName || '',
+    supported: '1',
+    abilityValue: abilityInitialValue(dd)
+  }
+}
+
+const abilityCapTree = computed(() => {
+  const map = new Map()
+  abilityCapList.value.forEach(c => {
+    const key = c.capItemId ?? '_none'
+    if (!map.has(key)) {
+      const it = store.capItems.find(x => x.id === c.capItemId)
+      map.set(key, {
+        id: 'ability_' + key,
+        _rawId: c.capItemId,
+        capType: 'ability',
+        name: it?.name || '未归属参数',
+        identifier: it?.identifier || '—',
+        updateTime: it?.updateTime || '—',
+        params: [],
+        paramCount: 0
+      })
+    }
+    const g = map.get(key)
+    g.params.push(c)
+    g.paramCount = g.params.length
+  })
+  return [...map.values()]
+})
 
 // ===== 自定义能力项（先定义能力项，再在它下面加参数）=====
 const customCapItems = ref([])
@@ -1464,7 +1729,7 @@ const standardCapTree = computed(() => {
 // 步骤条：按当前类目动态生成，无 APP 配置项时自动少一步（序号随之重排）
 const steps = computed(() => {
   const list = [
-    { index: 0, title: '功能定义与配置', subtitle: `物模型能力配置 (${standardCapTree.value.length}项就绪)` }
+    { index: 0, title: '功能定义与配置', subtitle: `物模型能力配置 (${standardCapTree.value.length + abilityCapTree.value.length}项就绪)` }
   ]
   if (hasAppConfig.value) {
     list.push({ index: 1, title: 'APP配置', subtitle: '控制面板显示与交互' })
@@ -1629,6 +1894,7 @@ function tslValue(cap) {
 const tslAllCaps = computed(() => [...standardCapList.value, ...customCapList.value])
 const tslPropCount = computed(() => tslAllCaps.value.filter(c => c.capType === 'prop').length)
 const tslOtherCount = computed(() => tslAllCaps.value.filter(c => c.capType !== 'prop').length)
+const tslAbilityCount = computed(() => abilityCapList.value.length)
 
 const tslPayload = computed(() => {
   const model = {}
@@ -1637,6 +1903,17 @@ const tslPayload = computed(() => {
     if (!model[key]) model[key] = {}
     model[key][cap.identifier] = tslValue(cap)
   })
+  // 能力项单独收敛在 AbilityProperty 下，避免与同名属性参数互相覆盖
+  if (abilityCapTree.value.length) {
+    const abilities = {}
+    abilityCapTree.value.forEach(item => {
+      abilities[item.identifier] = {}
+      item.params.forEach(p => {
+        abilities[item.identifier][p.identifier] = p.supported === '1' ? p.abilityValue : null
+      })
+    })
+    model.AbilityProperty = abilities
+  }
   return model
 })
 
@@ -1663,11 +1940,12 @@ function deleteCap(index) {
   else customCapList.value.splice(item.idx, 1)
 }
 
-const capTypeMap = { prop: '属性', svc: '服务', evt: '事件' }
+const capTypeMap = { prop: '属性', svc: '服务', evt: '事件', ability: '能力', policy: '策略' }
 function capTypeLabel(t) { return capTypeMap[t] || t }
+function capTypeTagCls(t) { return { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt', ability: 'type-ability', policy: 'type-policy' }[t] || 'type-evt' }
 
 function dataTypeLabel(cap) {
-  if (cap.capType === 'prop') {
+  if (cap.capType === 'prop' || cap.capType === 'ability' || cap.capType === 'policy') {
     const m = { enum: '枚举型', int: '数值型', double: '浮点型', boolean: '布尔型', string: '字符串', array: '数组型', struct: '结构体型' }
     return m[cap.dataDef?.dataType] || ''
   }
@@ -1756,8 +2034,10 @@ function openCustomCapCreate(item) {
 
 function openAlgoCapEdit(item) {
   isAlgoCreateMode.value = false
-  algoCapEditRef.value = item
   const cap = item.cap
+  const isAbility = cap.capType === 'ability'
+  const isPolicy = cap.capType === 'policy'
+  algoCapEditRef.value = { ...item, _isAbility: isAbility, _originCapType: cap.capType }
   const dd = cap.dataDef || {}
   // 参数统一按属性内容配置；旧的服务/事件参数转为属性默认配置
   const isParam = !!cap.capItemId
@@ -1767,9 +2047,9 @@ function openAlgoCapEdit(item) {
   algoCapEditForm.descr = cap.descr || ''
   const propTypes = ['enum', 'int', 'double', 'boolean', 'string', 'array', 'struct']
   if (algoCapEditForm.capType === 'prop') {
-    if (cap.capType === 'prop' && propTypes.includes(dd.dataType)) {
+    if ((cap.capType === 'prop' || isAbility || isPolicy) && propTypes.includes(dd.dataType)) {
       algoCapEditForm.dataType = dd.dataType
-      algoCapEditForm.accessMode = dd.accessMode || 'rw'
+      algoCapEditForm.accessMode = isAbility ? 'ro' : (dd.accessMode || 'rw')
       algoCapEditForm.defaultVal = dd.defaultVal ?? ''
       algoCapEditForm.enumValues = dd.enumValues ? JSON.parse(JSON.stringify(dd.enumValues)) : [{ name: '', val: 0 }]
       algoCapEditForm.min = dd.min ?? 0; algoCapEditForm.max = dd.max ?? 100; algoCapEditForm.step = dd.step ?? 1; algoCapEditForm.unit = dd.unit || ''
@@ -1802,7 +2082,13 @@ function buildDataDefFromForm() {
     else if (['int', 'double'].includes(f.dataType)) { dd.min = f.min; dd.max = f.max; dd.step = f.step; dd.unit = f.unit }
     else if (f.dataType === 'boolean') { dd.trueLabel = f.trueLabel; dd.falseLabel = f.falseLabel }
     else if (f.dataType === 'string') dd.maxLength = f.maxLength
-    else if (f.dataType === 'array') { dd.elementType = f.elementType; dd.arrayMaxLength = f.arrayMaxLength; if (f.elementType === 'struct') dd.fields = f.fields.filter(fi => fi.name.trim()) }
+    else if (f.dataType === 'array') {
+      dd.elementType = f.elementType
+      dd.arrayMaxLength = f.arrayMaxLength
+      if (f.elementType === 'struct') dd.fields = f.fields.filter(fi => fi.name.trim())
+      const opts = (f.enumValues || []).filter(ev => ev.name.trim())
+      if (opts.length) dd.enumValues = JSON.parse(JSON.stringify(opts))
+    }
     else if (f.dataType === 'struct') dd.fields = f.fields.filter(fi => fi.name.trim())
     return dd
   }
@@ -1848,11 +2134,19 @@ function saveAlgoCapEdit() {
     customCapList.value.push(cap)
     ElMessage.success('参数已创建')
   } else {
-    const cap = algoCapEditRef.value?.cap
+    const ref = algoCapEditRef.value
+    const cap = ref?.cap
     if (!cap) return
-    if (cap.capItemId) cap.capType = 'prop'
+    const isAbility = !!ref?._isAbility
+    const isPolicy = ref?._originCapType === 'policy'
+    if (cap.capItemId) cap.capType = isAbility ? 'ability' : (isPolicy ? 'policy' : 'prop')
     cap.descr = algoCapEditForm.descr.trim()
     cap.dataDef = buildDataDefFromForm()
+    if (isAbility) {
+      cap.dataDef.accessMode = 'ro'
+      cap.abilityValue = abilityInitialValue(cap.dataDef)
+    }
+    if (isPolicy) cap.dataDef.accessMode = 'rw'
     ElMessage.success('参数已更新')
   }
   algoCapEditVisible.value = false
@@ -1969,6 +2263,17 @@ function handleParamConfirm() {
 
 function dataDefSummary(dd) {
   if (!dd) return '—'
+  if (dd.dataType === 'array') {
+    const fields = (dd.fields || []).map(f => f.name || f.identifier).filter(Boolean)
+    if (dd.elementType === 'struct') return `数组: Struct (${fields.length} 字段${fields.length ? ': ' + fields.join(' / ') : ''})`
+    if (dd.enumValues?.length) return '数组: 枚举 (' + dd.enumValues.map(e => e.name).join(' / ') + ')'
+    const et = { int: 'Int', string: 'String', struct: 'Struct' }[dd.elementType] || dd.elementType || '—'
+    return `数组: ${et}`
+  }
+  if (dd.dataType === 'struct') {
+    const fields = (dd.fields || []).map(f => f.name || f.identifier).filter(Boolean)
+    return `结构体 (${fields.length} 字段${fields.length ? ': ' + fields.join(' / ') : ''})`
+  }
   if (dd.dataType === 'enum' && dd.enumValues) return '枚举: ' + dd.enumValues.map(e => e.name).join(' / ')
   if (dd.dataType === 'boolean') return '布尔型'
   if (dd.dataType === 'int') return `整数 (${dd.min || 0}~${dd.max || 100}${dd.unit ? ' ' + dd.unit : ''})`
@@ -2072,7 +2377,7 @@ function getStandardCapItemPool() {
         paramCount: params.length
       }
     })
-    .filter(it => it.paramCount > 0)
+    .filter(it => it.paramCount > 0 && it.capType !== 'ability')
 }
 
 // 穿梭框左侧分组的展开键（用真实模块名，跟 buildModuleGroups 的 group.id 对齐）
@@ -2088,10 +2393,13 @@ function resolveProductCategory() {
 const importAvailableByModule = computed(() => {
   const pool = getStandardCapItemPool()
   const existingIds = getExistingIds()
-  // 参数已全部加入的能力项不再列出
-  const available = pool.filter(it =>
-    !importSelectedIds.value.includes(it.identifier) && !it.params.every(p => existingIds.has(p.identifier))
-  )
+  const abilityExistingIds = new Set(abilityCapList.value.map(c => c.identifier))
+  // 参数已全部加入的能力项不再列出；能力项按能力表单独去重
+  const available = pool.filter(it => {
+    if (importSelectedIds.value.includes(it.identifier)) return false
+    const ex = it.capType === 'ability' ? abilityExistingIds : existingIds
+    return !it.params.every(p => ex.has(p.identifier))
+  })
   return buildModuleGroups(available)
 })
 
@@ -2192,6 +2500,15 @@ function handleImportConfirm() {
   importSelectedIds.value.forEach(itemId => {
     const it = pool.find(c => c.identifier === itemId)
     if (!it) return
+    // 能力项统一进入 Ability 配置表，其余能力项进入标准/自定义能力表
+    if (it.capType === 'ability') {
+      it.params.forEach(c => {
+        if (abilityCapList.value.some(x => x.capItemId === it.id && x.identifier === c.identifier)) return
+        abilityCapList.value.push(makeAbilityParam(c, it.id, c.moduleName || it.moduleName))
+        added++
+      })
+      return
+    }
     it.params.forEach(c => {
       if (target.some(x => x.identifier === c.identifier)) return
       target.push({
@@ -2599,6 +2916,10 @@ function loadCategoryConfig() {
         descr: cap.descr || '',
         moduleName: modMap[String(cap.moduleId)]?.name || ''
       }))
+    // AbilityProperty 能力项单独进统一配置表
+    abilityCapList.value = store.capabilities
+      .filter(cap => categoryCapIds.value.includes(cap.id) && cap.capType === 'ability')
+      .map(cap => makeAbilityParam(cap, cap.capItemId, modMap[String(cap.moduleId)]?.name || ''))
   }
   if (categoryLegacyCapIds.value.length) {
     // 老能力 → 设备能力 tab（上面的 CapModules）
@@ -2862,13 +3183,14 @@ onMounted(() => {
 .device-cap-main {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .device-cap-side {
   width: 300px;
   max-width: 300px;
   flex-shrink: 0;
-  overflow: hidden;
 }
 
 .panel-slide-enter-active,
@@ -2967,6 +3289,38 @@ onMounted(() => {
   flex-shrink: 0;
 }
 
+// ===== Ability 数组默认值配置弹窗 =====
+.ability-array-editor {
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.ability-array-card {
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: #fafbfc;
+}
+.ability-array-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #e4e7ed;
+}
+.ability-array-form :deep(.el-form-item) {
+  margin-bottom: 14px;
+}
+.ability-array-field-hint {
+  width: 100%;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #909399;
+  line-height: 1.4;
+}
+
 // ===== 类型标签 =====
 .type-tag {
   display: inline-block; padding: 2px 8px; border-radius: 3px;
@@ -2974,6 +3328,8 @@ onMounted(() => {
   &.type-prop { background: #ecf5ff; color: #409eff; border: 1px solid #d9ecff; }
   &.type-svc { background: #f0f9eb; color: #67c23a; border: 1px solid #e1f3d8; }
   &.type-evt { background: #fdf6ec; color: #e6a23c; border: 1px solid #faecd8; }
+  &.type-ability { background: #f5f3ff; color: #7c3aed; border: 1px solid #ddd6fe; }
+  &.type-policy { background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 }
 
 // ===== 算法 =====

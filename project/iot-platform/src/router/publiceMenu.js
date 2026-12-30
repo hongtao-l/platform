@@ -575,6 +575,14 @@ const csManage = [
         }
     },
     {
+        path: "/customer/cs-help-center",
+        component: () => import("@/views/customer/csHelpCenter/index.vue"),
+        meta: {
+            key: "customer:cs:helpCenter",
+            title: "帮助中心",
+        }
+    },
+    {
         path: "/customer/cs-quick-reply",
         component: () => import("@/views/customer/csQuickReply/index.vue"),
         meta: {

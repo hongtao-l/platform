@@ -55,13 +55,11 @@ async function saveAllConfig() {
     }
 }
 
-// 6个能力配置项
-const capabilityItems = [
-    { configType: 1, name: "设备能力" },
-    { configType: 2, name: "镜头" },
-    { configType: 3, name: "麦克风" },
-    { configType: 5, name: "喇叭" },
-    { configType: 7, name: "云端抓图" },
+// 能力配置分组：设备能力（含网络信息/喇叭/麦克风）+ 镜头配置 + 云端抓图
+const capabilityGroups = [
+    { name: "设备能力", configTypes: [1, 3, 5] },
+    { name: "镜头配置", configTypes: [2] },
+    { name: "云端抓图", configTypes: [7] },
 ]
 
 const configuredNames = ref([])
@@ -81,17 +79,21 @@ async function checkCapabilities() {
     ready.value = false
     try {
         const results = await Promise.all(
-            capabilityItems.map(item =>
-                getProductDevelopConfigAPI(props.productId, item.configType)
-                    .then(res => {
-                        if (res.code === 0 && res.data) {
-                            const hasConfig = res.data.configJson && res.data.configJson.trim() !== ""
-                            const hasCapability = Array.isArray(res.data.capabilityConfigs) && res.data.capabilityConfigs.length > 0
-                            return (hasConfig || hasCapability) ? item.name : null
-                        }
-                        return null
-                    })
-                    .catch(() => null)
+            capabilityGroups.map(group =>
+                Promise.all(
+                    group.configTypes.map(configType =>
+                        getProductDevelopConfigAPI(props.productId, configType)
+                            .then(res => {
+                                if (res.code === 0 && res.data) {
+                                    const hasConfig = res.data.configJson && String(res.data.configJson).trim() !== ""
+                                    const hasCapability = Array.isArray(res.data.capabilityConfigs) && res.data.capabilityConfigs.length > 0
+                                    return hasConfig || hasCapability
+                                }
+                                return false
+                            })
+                            .catch(() => false)
+                    )
+                ).then(flags => flags.some(Boolean) ? group.name : null)
             )
         )
         configuredNames.value = results.filter(Boolean)

@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>APP 组件库 · Fanco OEM模板</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+  html { background: #F6F1EC; }
+  body { margin: 0; font: 14px/1.5 var(--ds-font-sans); color: var(--ds-ink-1); }
+  .wrap { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
+  .mast { background: #fff; border-bottom: 1px solid var(--ds-line); }
+  .mast .wrap { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .mast h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  .mast small { color: var(--ds-ink-3); font-size: 12px; }
+  .mast a { color: var(--ds-brand-primary); text-decoration: none; font-size: 12px; }
+  .layout { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 32px; padding: 28px 0 60px; }
+  .sidenav { position: sticky; top: 16px; align-self: start; display: grid; gap: 4px; }
+  .sidenav a { color: var(--ds-ink-2); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 13px; }
+  .sidenav a:hover { background: var(--ds-brand-soft); color: var(--ds-brand-deep); }
+  section { margin-bottom: 36px; }
+  section > h2 { font-size: 16px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--ds-line); }
+  .demo-card { background: #fff; border: 1px solid var(--ds-line); border-radius: 12px; padding: 20px; }
+  .rowwrap { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+  .swatch { width: 150px; border-radius: 10px; overflow: hidden; border: 1px solid var(--ds-line); background: #fff; }
+  .swatch i { display: block; height: 56px; }
+  .swatch span { display: block; padding: 6px 10px; font-size: 11px; color: var(--ds-ink-2); }
+  .swatch code { font-family: var(--ds-font-num); font-size: 11px; color: var(--ds-ink-3); }
+  .type-row { display: flex; align-items: baseline; gap: 16px; padding: 6px 0; border-bottom: 1px dashed var(--ds-line); }
+  .type-row .label { width: 180px; flex: none; font-size: 12px; color: var(--ds-ink-3); }
+  .phone-col { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
+  .phone-col .ds-device { box-shadow: 0 10px 28px #24233c1f; }
+  .landscape-scroll { overflow-x: auto; padding-bottom: 8px; }
+  .landscape-frame { width: 834px; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 28px #24233c1f; }
+  .sheet-stage { position: relative; width: 375px; height: 420px; border-radius: 20px; overflow: hidden; background: var(--ds-bg-page); border: 1px solid var(--ds-line); }
+  .sheet-stage .ds-overlay { border-radius: 20px; }
+  .toast-stage { position: relative; width: 375px; height: 200px; border-radius: 20px; background: var(--ds-bg-page); border: 1px solid var(--ds-line); overflow: hidden; }
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <div><h1>APP 组件库 · Fanco OEM模板</h1><small>design-system/app · tokens.css + components.css</small></div>
+    <a href="https://www.figma.com/design/Gh1MxnDsj2FOHomPrrOYqq/OEM模板?node-id=153-2028" target="_blank" rel="noreferrer">Figma 源文件 ↗</a>
+  </div>
+</header>
+<main class="wrap layout">
+  <nav class="sidenav" aria-label="组件目录">
+    <a href="#tokens">色彩 / 字体</a>
+    <a href="#buttons">按钮</a>
+    <a href="#forms">表单 / 验证码</a>
+    <a href="#pickers">Tabs / 标签</a>
+    <a href="#lists">列表 / 卡片</a>
+    <a href="#states">空 / 加载 / 错误</a>
+    <a href="#overlays">弹层 / Toast</a>
+    <a href="#live">直播</a>
+    <a href="#playback">回放</a>
+    <a href="#landscape">横屏</a>
+  </nav>
+  <div>
+    <section id="tokens">
+      <h2>色彩 Tokens</h2>
+      <div class="demo-card">
+        <div class="rowwrap">
+          <div class="swatch"><i style="background:#F2612E"></i><span>brand/primary<br><code>#F2612E</code></span></div>
+          <div class="swatch"><i style="background:#FF7A3D"></i><span>brand/bright<br><code>#FF7A3D</code></span></div>
+          <div class="swatch"><i style="background:#D9481F"></i><span>brand/deep<br><code>#D9481F</code></span></div>
+          <div class="swatch"><i style="background:#FFE6DA"></i><span>brand/soft<br><code>#FFE6DA</code></span></div>
+          <div class="swatch"><i style="background:#FFF7F1"></i><span>bg/page<br><code>#FFF7F1</code></span></div>
+          <div class="swatch"><i style="background:#FFFFFF"></i><span>surface<br><code>#FFFFFF</code></span></div>
+          <div class="swatch"><i style="background:#2B1B15"></i><span>ink/1<br><code>#2B1B15</code></span></div>
+          <div class="swatch"><i style="background:#6B4F43"></i><span>ink/2<br><code>#6B4F43</code></span></div>
+          <div class="swatch"><i style="background:#A98C7E"></i><span>ink/3<br><code>#A98C7E</code></span></div>
+          <div class="swatch"><i style="background:#F2DFD3"></i><span>line<br><code>#F2DFD3</code></span></div>
+          <div class="swatch"><i style="background:#1B120E"></i><span>dark/bg<br><code>#1B120E</code></span></div>
+          <div class="swatch"><i style="background:#251812"></i><span>dark/surface<br><code>#251812</code></span></div>
+          <div class="swatch"><i style="background:#D84F47"></i><span>danger<br><code>#D84F47</code></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>字体与字阶（Noto Sans SC · Outfit）</h2>
+      <div class="demo-card">
+        <div class="type-row"><span class="label">大标题 26 / Bold / 34</span><span class="ds-h1">我的家</span></div>
+        <div class="type-row"><span class="label">页面标题 18 / Bold / 26</span><span class="ds-h2">智能摄像机</span></div>
+        <div class="type-row"><span class="label">小标题 16 / Medium / 22</span><span class="ds-h3">智能摄像机</span></div>
+        <div class="type-row"><span class="label">正文 15 / Regular / 22</span><span class="ds-body">登录后即可查看你的设备</span></div>
+        <div class="type-row"><span class="label">辅助 13 / Regular / 18</span><span class="ds-caption ds-ink2">来自XXX的分享</span></div>
+        <div class="type-row"><span class="label">微字 11 / Medium / 16</span><span class="ds-micro ds-muted">已开通 · 30s · 3K</span></div>
+        <div class="type-row"><span class="label">数字 / 时间（Outfit）</span><span class="ds-num ds-h3">Fanco · 06:33:00 · 1</span></div>
+      </div>
+    </section>
+
+    <section id="buttons">
+      <h2>按钮</h2>
+      <div class="demo-card rowwrap">
+        <button class="ds-btn ds-btn-primary">主操作</button>
+        <button class="ds-btn ds-btn-secondary">描边按钮</button>
+        <button class="ds-btn ds-btn-ghost">文字主色</button>
+        <button class="ds-btn ds-btn-text">文字次色</button>
+        <button class="ds-btn ds-btn-danger">危险操作</button>
+        <button class="ds-btn ds-btn-primary" disabled>禁用态</button>
+        <button class="ds-btn ds-btn-primary ds-btn-sm">小按钮</button>
+        <button class="ds-btn-icon" aria-label="返回">
+          <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <section id="forms">
+      <h2>表单 / 验证码</h2>
+      <div class="demo-card rowwrap" style="gap:24px">
+        <div style="width:320px" class="ds-form">
+          <div class="ds-field">
+            <label class="ds-label" for="demo-input">输入框</label>
+            <input class="ds-input" id="demo-input" placeholder="请输入名称">
+          </div>
+          <div class="ds-field">
+            <label class="ds-label" for="demo-phone">手机号</label>
+            <div class="ds-phone-field">
+              <button class="ds-dial" type="button">🇺🇸 +1
+                <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <input id="demo-phone" type="tel" placeholder="Phone number">
+            </div>
+          </div>
+          <div class="ds-field">
+            <label class="ds-label" for="demo-pwd">密码</label>
+            <div class="ds-password-row">
+              <input id="demo-pwd" type="password" value="VgDemo123!">
+              <button class="ds-eye" type="button" aria-label="显示密码">
+                <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.4-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.4 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.3"/></svg>
+              </button>
+            </div>
+            <p class="ds-hint">使用至少 8 个字符</p>
+          </div>
+          <div class="ds-field">
+            <label class="ds-label" for="demo-otp">验证码</label>
+            <div class="ds-otp-row">
+              <input class="ds-otp-input" id="demo-otp" value="123456" maxlength="6">
+              <button class="ds-otp-resend" type="button" disabled>Resend in 42s</button>
+            </div>
+          </div>
+          <div class="ds-field">
+            <label class="ds-label" for="demo-err">错误态</label>
+            <input class="ds-input" id="demo-err" aria-invalid="true" value="error@">
+            <p class="ds-error">请输入有效的邮箱地址</p>
+          </div>
+        </div>
+        <div style="width:280px" class="ds-col">
+          <div class="ds-between"><span class="ds-body">开关（48×28）</span><button class="ds-switch" role="switch" aria-checked="true" aria-label="开关"></button></div>
+          <div class="ds-between"><span class="ds-body">开关 · 关</span><button class="ds-switch" role="switch" aria-checked="false" aria-label="开关"></button></div>
+          <label class="ds-consent"><input type="checkbox" checked><span>我已阅读并同意 <button class="ds-link" type="button">用户协议</button> 和 <button class="ds-link" type="button">隐私政策</button></span></label>
+          <button class="ds-picker" type="button"><span class="ds-grow">中国大陆</span>
+            <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <div class="ds-readback">
+            <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.75" width="10" height="18.5" rx="2.6"/><path d="M11 17.5h2"/></svg>
+            <span class="ds-num">+12025550124</span>
+          </div>
+          <input class="ds-search" type="search" placeholder="搜索国家或地区">
+        </div>
+      </div>
+    </section>
+
+    <section id="pickers">
+      <h2>Tabs / 分段 / 标签</h2>
+      <div class="demo-card ds-col">
+        <div class="ds-tabs" role="tablist">
+          <button class="ds-tab" role="tab" aria-selected="true">Phone</button>
+          <button class="ds-tab" role="tab" aria-selected="false">Email</button>
+        </div>
+        <div class="rowwrap">
+          <div class="ds-segmented">
+            <button class="ds-segment" aria-pressed="true">国内</button>
+            <button class="ds-segment" aria-pressed="false">海外</button>
+            <button class="ds-segment" aria-pressed="false">全球</button>
+          </div>
+          <span class="ds-tag">品牌标签</span>
+          <span class="ds-tag ds-tag-muted">默认</span>
+          <span class="ds-tag ds-tag-success">启用</span>
+          <span class="ds-tag ds-tag-danger">已过期</span>
+          <span class="ds-tag ds-tag-warning">待处理</span>
+          <span class="ds-badge">3</span>
+        </div>
+        <div class="ds-sort-bar" style="max-width:320px">
+          <button class="ds-sort-chip" aria-pressed="true">默认排序</button>
+          <button class="ds-sort-chip" aria-pressed="false">按名称</button>
+          <button class="ds-sort-chip" aria-pressed="false">按在线</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="lists">
+      <h2>列表 / 卡片</h2>
+      <div class="demo-card rowwrap" style="gap:24px">
+        <div style="width:330px" class="ds-list">
+          <div class="ds-device-card" role="group">
+            <div class="ds-device-cover">
+              <span class="ds-live-badge"><span class="ds-live-dot"></span>LIVE</span>
+              <svg class="ds-ico" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3Z"/></svg>
+            </div>
+            <div class="ds-device-info">
+              <div class="ds-device-name">智能摄像机 <span class="ds-tag ds-tag-success">在线</span></div>
+              <div class="ds-device-meta">已开通 · 30s · 3K</div>
+            </div>
+            <button class="ds-device-more" aria-label="更多">
+              <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+            </button>
+          </div>
+          <div class="ds-cell-group">
+            <button class="ds-cell" type="button">
+              <span class="ds-cell-icon">
+                <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/></svg>
+              </span>
+              <span class="ds-cell-main"><span class="ds-cell-title">设备设置</span><span class="ds-cell-sub" style="display:block">画面、通知、侦测区域</span></span>
+              <span class="ds-cell-value">已开启</span>
+              <svg class="ds-cell-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+            <button class="ds-cell" type="button">
+              <span class="ds-cell-icon">
+                <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+              </span>
+              <span class="ds-cell-main"><span class="ds-cell-title">成员权限配置</span></span>
+              <svg class="ds-cell-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div style="width:330px" class="ds-col">
+          <div class="ds-card">
+            <div class="ds-h3">卡片</div>
+            <p class="ds-caption ds-muted" style="margin:4px 0 0">圆角 12、内边距 14×16、白底。</p>
+          </div>
+          <div class="ds-password-help">
+            <button class="ds-link" type="button">Use a different account</button>
+            <button class="ds-link" type="button">Forgot password?</button>
+          </div>
+          <div class="ds-names">
+            <input class="ds-input" placeholder="First name">
+            <input class="ds-input" placeholder="Last name">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="states">
+      <h2>空 / 加载 / 错误</h2>
+      <div class="demo-card rowwrap">
+        <div class="ds-state" style="width:200px">
+          <div class="ds-state-art">
+            <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3Z"/><path d="M3 3l18 18"/></svg>
+          </div>
+          <div class="ds-state-title">暂无设备</div>
+          <div class="ds-state-desc">点击「添加设备」开始连接</div>
+          <button class="ds-btn ds-btn-primary ds-btn-sm">添加设备</button>
+        </div>
+        <div class="ds-state" style="width:200px">
+          <div class="ds-spinner"></div>
+          <div class="ds-state-desc">加载中…</div>
+        </div>
+        <div class="ds-col" style="width:200px">
+          <div class="ds-skeleton" style="height:14px;width:60%"></div>
+          <div class="ds-skeleton" style="height:72px"></div>
+          <div class="ds-skeleton" style="height:72px"></div>
+        </div>
+        <div class="ds-state" style="width:200px">
+          <div class="ds-state-art" style="background:#FCE9E8;color:#D84F47">
+            <svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 17.6A1.8 1.8 0 0 0 4 20.3h16a1.8 1.8 0 0 0 1.6-2.7L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+          </div>
+          <div class="ds-state-title">网络不可用</div>
+          <div class="ds-state-desc">请检查网络后重试</div>
+          <button class="ds-btn ds-btn-secondary">重试</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="overlays">
+      <h2>弹层 / Toast</h2>
+      <div class="demo-card rowwrap" style="gap:24px">
+        <div class="sheet-stage">
+          <div class="ds-overlay">
+            <div class="ds-sheet">
+              <div class="ds-grip"></div>
+              <div class="ds-sheet-head"><h3>选择清晰度</h3></div>
+              <div class="ds-quality-list">
+                <button class="ds-quality-option" aria-pressed="true">高清 (3K)
+                  <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>
+                </button>
+                <button class="ds-quality-option" aria-pressed="false">标清 (2K)</button>
+                <button class="ds-quality-option" aria-pressed="false">流畅 (SD)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-stage" style="height:260px">
+          <div class="ds-overlay ds-overlay-center">
+            <div class="ds-dialog">
+              <p class="ds-dialog-title">放弃编辑？</p>
+              <p class="ds-dialog-desc">当前改动尚未保存，关闭后将丢失。</p>
+              <div class="ds-dialog-actions">
+                <button class="ds-btn ds-btn-primary ds-btn-sm">继续编辑</button>
+                <button class="ds-btn ds-btn-text ds-btn-sm">放弃</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="toast-stage">
+          <div class="ds-toast">已保存到相册</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="live">
+      <h2>直播（实时视频）</h2>
+      <div class="phone-col">
+        <div class="ds-phone-shell">
+          <div class="ds-device">
+            <div class="ds-status"><span>9:41</span><span class="ds-island"></span><span class="ds-status-right">● ▮</span></div>
+            <div class="ds-screen">
+              <div class="ds-live">
+                <div class="ds-live-stage">实时画面 16:9</div>
+                <div class="ds-live-top">
+                  <button class="ds-live-btn" aria-label="返回">
+                    <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+                  </button>
+                  <span class="ds-live-title">智能摄像机</span>
+                  <button class="ds-live-chip" aria-pressed="true">3K</button>
+                  <button class="ds-live-btn" aria-label="更多">
+                    <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>
+                  </button>
+                </div>
+                <div class="ds-ptz" aria-label="云台控制">
+                  <button class="ds-ptz-btn ds-ptz-up" aria-label="上">▲</button>
+                  <button class="ds-ptz-btn ds-ptz-left" aria-label="左">◀</button>
+                  <button class="ds-ptz-btn ds-ptz-center" aria-label="居中">居中</button>
+                  <button class="ds-ptz-btn ds-ptz-right" aria-label="右">▶</button>
+                  <button class="ds-ptz-btn ds-ptz-down" aria-label="下">▼</button>
+                </div>
+                <div class="ds-preset-row">
+                  <button class="ds-preset" aria-pressed="true">预置位 1</button>
+                  <button class="ds-preset">预置位 2</button>
+                  <button class="ds-preset">+ 添加</button>
+                </div>
+                <div class="ds-live-bottom">
+                  <button class="ds-live-tool">📷<span>截图</span></button>
+                  <button class="ds-live-tool">⏺<span>录像</span></button>
+                  <button class="ds-live-tool">🎙<span>对讲</span></button>
+                  <button class="ds-live-tool is-active">🌙<span>夜视</span></button>
+                  <button class="ds-live-tool">🎛<span>云台</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="ds-home-indicator"></div>
+          </div>
+        </div>
+        <div class="ds-phone-shell">
+          <div class="ds-device">
+            <div class="ds-status"><span>9:41</span><span class="ds-island"></span><span class="ds-status-right">● ▮</span></div>
+            <div class="ds-screen">
+              <div class="ds-live">
+                <div class="ds-dual-screen">
+                  <div class="ds-dual-pane is-focused">主画面</div>
+                  <div class="ds-dual-pane">副画面</div>
+                </div>
+                <div class="ds-live-top">
+                  <button class="ds-live-btn" aria-label="返回">
+                    <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+                  </button>
+                  <span class="ds-live-title">双屏 · 16:9</span>
+                </div>
+                <div class="ds-live-bottom">
+                  <button class="ds-live-tool">🔄<span>切换</span></button>
+                  <button class="ds-live-tool">⏺<span>录像</span></button>
+                  <button class="ds-live-tool">📷<span>截图</span></button>
+                  <button class="ds-live-tool">↻<span>横屏</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="ds-home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="playback">
+      <h2>回放</h2>
+      <div class="phone-col">
+        <div class="ds-phone-shell">
+          <div class="ds-device">
+            <div class="ds-status"><span>9:41</span><span class="ds-island"></span><span class="ds-status-right">● ▮</span></div>
+            <div class="ds-screen">
+              <div class="ds-playback">
+                <div class="ds-live-stage" style="aspect-ratio:16/10">回放画面</div>
+                <div class="ds-playback-controls">
+                  <button class="ds-live-btn" aria-label="播放">▶</button>
+                  <span class="ds-playback-time">06:33:00 / 07:12:45</span>
+                  <span class="ds-grow"></span>
+                  <button class="ds-live-chip">2x</button>
+                  <button class="ds-live-chip">横屏</button>
+                </div>
+                <div class="ds-date-strip">
+                  <button class="ds-date-chip" aria-pressed="true"><small>今天</small>12-28</button>
+                  <button class="ds-date-chip"><small>昨天</small>12-27</button>
+                  <button class="ds-date-chip"><small>周六</small>12-26</button>
+                  <button class="ds-date-chip"><small>周五</small>12-25</button>
+                </div>
+                <div class="ds-timeline-wrap">
+                  <div class="ds-timeline">
+                    <div class="ds-timeline-track">
+                      <span class="ds-timeline-seg is-basic" style="left:2%;width:22%"></span>
+                      <span class="ds-timeline-seg is-event" style="left:26%;width:9%"></span>
+                      <span class="ds-timeline-seg is-basic" style="left:37%;width:20%"></span>
+                      <span class="ds-timeline-seg is-event" style="left:59%;width:7%"></span>
+                      <span class="ds-timeline-seg" style="left:68%;width:10%"></span>
+                      <span class="ds-timeline-seg is-basic" style="left:80%;width:18%"></span>
+                      <span class="ds-timeline-thumb" style="left:55%"></span>
+                    </div>
+                    <div class="ds-timeline-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+                  </div>
+                </div>
+                <div class="ds-event-list">
+                  <button class="ds-event-item" aria-pressed="true">
+                    <span class="ds-event-thumb">事件</span>
+                    <span class="ds-event-main"><span class="ds-event-title">画面变化</span><span class="ds-event-time" style="display:block">06:33:00 · 00:12</span></span>
+                    <span class="ds-tag ds-tag-warning">下载</span>
+                  </button>
+                  <button class="ds-event-item">
+                    <span class="ds-event-thumb">事件</span>
+                    <span class="ds-event-main"><span class="ds-event-title">画面变化</span><span class="ds-event-time" style="display:block">11:20:15 · 00:08</span></span>
+                    <span class="ds-tag ds-tag-warning">下载</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="ds-home-indicator"></div>
+          </div>
+        </div>
+        <div class="ds-phone-shell">
+          <div class="ds-device">
+            <div class="ds-status"><span>9:41</span><span class="ds-island"></span><span class="ds-status-right">● ▮</span></div>
+            <div class="ds-screen">
+              <div class="ds-playback">
+                <div class="ds-live-top">
+                  <button class="ds-live-btn" aria-label="返回">
+                    <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+                  </button>
+                  <span class="ds-live-title">回放下载</span>
+                </div>
+                <div class="ds-event-list">
+                  <div class="ds-download-list">
+                    <div class="ds-download-card">
+                      <span class="ds-event-main"><span class="ds-download-title">按时间段下载</span><span class="ds-download-meta" style="display:block">06:00 – 07:00 · 约 240 MB</span></span>
+                      <button class="ds-download-btn">下载</button>
+                    </div>
+                    <div class="ds-download-card">
+                      <span class="ds-event-main"><span class="ds-download-title">按事件下载</span><span class="ds-download-meta" style="display:block">3 个事件 · 约 36 MB</span></span>
+                      <button class="ds-download-btn">下载</button>
+                    </div>
+                    <div class="ds-download-card">
+                      <span class="ds-event-main"><span class="ds-download-title">画面变化 06:33:00</span><span class="ds-download-meta" style="display:block">00:12 · 12 MB</span></span>
+                      <button class="ds-download-btn" disabled>下载中 42%</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="ds-home-indicator"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="landscape">
+      <h2>横屏（834 × 375）</h2>
+      <div class="ds-col" style="gap:16px">
+        <div class="landscape-scroll">
+          <div class="landscape-frame">
+            <div class="ds-landscape">
+              <div class="ds-landscape-stage">实时视频 · 横屏画面</div>
+              <div class="ds-landscape-top">
+                <button class="ds-live-btn" aria-label="返回">
+                  <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+                </button>
+                <span class="ds-live-title">智能摄像机 · 横屏</span>
+                <button class="ds-live-chip">3K</button>
+                <button class="ds-live-chip">夜视</button>
+                <button class="ds-live-chip" aria-pressed="true">云台</button>
+              </div>
+              <div class="ds-ptz" aria-label="云台控制">
+                <button class="ds-ptz-btn ds-ptz-up" aria-label="上">▲</button>
+                <button class="ds-ptz-btn ds-ptz-left" aria-label="左">◀</button>
+                <button class="ds-ptz-btn ds-ptz-center">居中</button>
+                <button class="ds-ptz-btn ds-ptz-right" aria-label="右">▶</button>
+                <button class="ds-ptz-btn ds-ptz-down" aria-label="下">▼</button>
+              </div>
+              <div class="ds-landscape-bottom">
+                <button class="ds-live-tool">📷<span>截图</span></button>
+                <button class="ds-live-tool">⏺<span>录像</span></button>
+                <button class="ds-live-tool">🎙<span>对讲</span></button>
+                <span class="ds-grow"></span>
+                <button class="ds-live-chip">3K</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="landscape-scroll">
+          <div class="landscape-frame">
+            <div class="ds-landscape ds-landscape-playback">
+              <div class="ds-multi-grid cols-3">
+                <div class="ds-multi-pane is-focused"><span class="ds-multi-label">1 路流</span>画面 1</div>
+                <div class="ds-multi-pane"><span class="ds-multi-label">2 路流</span>画面 2</div>
+                <div class="ds-multi-pane"><span class="ds-multi-label">3 路流</span>画面 3</div>
+              </div>
+              <div class="ds-landscape-top">
+                <button class="ds-live-btn" aria-label="返回">
+                  <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>
+                </button>
+                <span class="ds-live-title">回放 · 横屏 · 3路流</span>
+                <button class="ds-live-chip" aria-pressed="true">3 路流</button>
+                <button class="ds-live-chip">收起</button>
+              </div>
+              <div class="ds-landscape-bottom">
+                <button class="ds-live-btn" aria-label="播放">▶</button>
+                <div class="ds-landscape-timeline">
+                  <div class="ds-timeline">
+                    <div class="ds-timeline-track">
+                      <span class="ds-timeline-seg is-basic" style="left:2%;width:30%"></span>
+                      <span class="ds-timeline-seg is-event" style="left:32%;width:8%"></span>
+                      <span class="ds-timeline-seg is-basic" style="left:42%;width:28%"></span>
+                      <span class="ds-timeline-seg is-event" style="left:72%;width:9%"></span>
+                      <span class="ds-timeline-thumb" style="left:48%"></span>
+                    </div>
+                    <div class="ds-timeline-ticks"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+                  </div>
+                </div>
+                <span class="ds-playback-time">06:33:00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

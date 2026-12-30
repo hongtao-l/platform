@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>APP 交互设计稿模板 · Fanco OEM模板</title>
+<style>
+/* ============================================================
+   H5 交互设计稿模板（单文件）
+   - 结构与「design-system/app/README.md 第 5 节」一致
+   - tokens 内联自 tokens.css；组件类名同 components.css
+   - 制作新需求设计稿：复制本文件 → 改 screens / 状态机 / 标注
+   ============================================================ */
+:root {
+  --ds-brand-primary: #F2612E; --ds-brand-bright: #FF7A3D; --ds-brand-deep: #D9481F; --ds-brand-soft: #FFE6DA;
+  --ds-bg-page: #FFF7F1; --ds-surface: #FFFFFF;
+  --ds-ink-1: #2B1B15; --ds-ink-2: #6B4F43; --ds-ink-3: #A98C7E; --ds-line: #F2DFD3;
+  --ds-dark-bg: #1B120E; --ds-dark-surface: #251812;
+  --ds-danger: #D84F47; --ds-success: #22A06B; --ds-warning: #E08A00;
+  --ds-font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  --ds-font-num: "Outfit", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #F6F1EC; font: 14px/1.5 var(--ds-font-sans); color: var(--ds-ink-1); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+[hidden] { display: none !important; }
+.wrap { width: min(1000px, calc(100% - 40px)); margin: 0 auto; }
+.mast { background: #fff; border-bottom: 1px solid var(--ds-line); }
+.mast .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mast h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.mast .tools { display: flex; gap: 8px; }
+.tool-btn { min-height: 34px; background: #fff; border: 1px solid var(--ds-line); border-radius: 8px; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+.tool-btn[aria-pressed="true"] { color: var(--ds-brand-deep); background: var(--ds-brand-soft); }
+.layout { display: grid; grid-template-columns: 393px minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; padding: 24px 0 40px; }
+.review { min-width: 0; }
+.review-card { padding: 14px 16px; background: #fff; border: 1px solid var(--ds-line); border-radius: 12px; margin-bottom: 14px; }
+.review-card h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.review-card p { margin: 0; color: var(--ds-ink-2); font-size: 13px; }
+.current { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: start; }
+.current output { background: var(--ds-brand-soft); color: var(--ds-brand-deep); border-radius: 8px; font-size: 11px; padding: 3px 8px; white-space: nowrap; }
+.current p { grid-column: 1 / -1; }
+.demo-values { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; color: var(--ds-ink-2); font-size: 12px; }
+.demo-values code { color: var(--ds-brand-deep); font-weight: 600; }
+.example { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 8px; width: 100%; text-align: left; padding: 9px 0; border-top: 1px solid var(--ds-line); }
+.example:hover { color: var(--ds-brand-primary); }
+.example strong { font-size: 13px; font-weight: 600; }
+.example small { font-size: 12px; color: var(--ds-ink-2); grid-column: 1; }
+.example .ds-ico-sm { grid-column: 2; grid-row: 1 / 3; width: 16px; height: 16px; }
+.annotation-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 9px; }
+.annotation-list li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; font-size: 12px; color: var(--ds-ink-2); }
+.annotation-list b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: var(--ds-brand-primary); font-size: 11px; }
+.annotation-list strong { color: var(--ds-ink-1); font-weight: 600; }
+[data-annotation] { position: relative; outline: 1px dashed var(--ds-brand-primary); outline-offset: 2px; }
+[data-annotation]::after { content: attr(data-annotation); position: absolute; z-index: 4; pointer-events: none; right: -8px; top: -8px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ds-brand-primary); color: #fff; font: 600 11px/1 system-ui; }
+
+/* —— 设备画板 —— */
+.ds-phone-shell { width: 393px; padding: 9px; border-radius: 55px; background: #101116; box-shadow: 0 16px 36px #24233c29; }
+.ds-device { position: relative; isolation: isolate; width: 375px; height: 834px; overflow: hidden; border-radius: 47px; background: var(--ds-surface); color: var(--ds-ink-1); font-size: 15px; line-height: 1.45; }
+.ds-status { position: relative; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 27px 0 34px; font-size: 15px; font-weight: 600; background: var(--ds-surface); }
+.ds-status .ds-island { position: absolute; left: 50%; top: 13px; transform: translateX(-50%); width: 116px; height: 33px; border-radius: 25px; background: #000; }
+.ds-status-right { display: flex; align-items: center; gap: 5px; }
+.ds-home-indicator { position: absolute; z-index: 7; left: 50%; bottom: 8px; transform: translateX(-50%); width: 130px; height: 5px; border-radius: 5px; background: #111; pointer-events: none; }
+#screen { height: calc(100% - 86px); display: flex; flex-direction: column; background: var(--ds-bg-page); }
+.ds-nav { position: relative; flex: none; height: 49px; display: flex; align-items: center; justify-content: center; padding: 0 54px; background: var(--ds-surface); }
+.ds-nav h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 700; text-align: center; }
+.ds-nav .ds-nav-back { position: absolute; left: 10px; }
+.ds-nav-back { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
+.ds-nav-back:hover { background: var(--ds-brand-soft); }
+.ds-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 12px 16px 24px; }
+.ds-scroll::-webkit-scrollbar { display: none; }
+.ds-ico { display: inline-block; vertical-align: middle; width: 23px; height: 23px; flex: none; }
+.ds-ico-sm { width: 18px; height: 18px; }
+
+/* —— 组件（同 components.css） —— */
+.ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 12px 16px; border-radius: 999px; font-size: 16px; line-height: 1.375; }
+.ds-btn-primary { background: var(--ds-brand-primary); color: #fff; }
+.ds-btn-primary:active { background: var(--ds-brand-deep); }
+.ds-btn-secondary { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ds-brand-primary); border-radius: 20px; background: #fff; color: var(--ds-brand-primary); font-size: 14px; }
+.ds-btn-block { width: 100%; }
+.ds-btn:disabled, .ds-btn[disabled] { opacity: .4; cursor: default; }
+.ds-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 500; background: var(--ds-brand-soft); color: var(--ds-brand-deep); }
+.ds-tag-success { background: #E3F5EC; color: #1B7A50; }
+.ds-sort-bar { display: flex; align-items: center; gap: 8px; padding: 4px 0 10px; }
+.ds-sort-chip { display: inline-flex; align-items: center; gap: 3px; min-height: 30px; padding: 0 10px; border: 1px solid var(--ds-line); border-radius: 999px; background: #fff; font-size: 12px; color: var(--ds-ink-2); }
+.ds-sort-chip[aria-pressed="true"] { border-color: var(--ds-brand-primary); color: var(--ds-brand-primary); background: var(--ds-brand-soft); }
+.ds-device-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 12px 14px; margin-bottom: 10px; background: #fff; border-radius: 12px; text-align: left; }
+.ds-device-cover { position: relative; flex: none; width: 96px; height: 72px; border-radius: 10px; overflow: hidden; background: linear-gradient(135deg, #3B2419, #1B120E); color: var(--ds-brand-bright); display: grid; place-items: center; }
+.ds-device-cover .ds-live-badge { position: absolute; left: 6px; top: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 999px; background: #0009; color: #fff; font-size: 10px; }
+.ds-device-cover .ds-live-dot { width: 5px; height: 5px; border-radius: 50%; background: #FF5A3C; }
+.ds-device-info { flex: 1; min-width: 0; }
+.ds-device-name { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 500; }
+.ds-device-meta { margin-top: 4px; font-size: 12px; color: var(--ds-ink-3); }
+.ds-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 48px 24px; text-align: center; }
+.ds-state-art { width: 120px; height: 120px; border-radius: 28px; background: var(--ds-brand-soft); display: grid; place-items: center; color: var(--ds-brand-primary); }
+.ds-state-title { font-size: 15px; font-weight: 500; }
+.ds-state-desc { font-size: 13px; color: var(--ds-ink-3); }
+.ds-overlay { position: absolute; inset: 0; z-index: 6; display: flex; align-items: flex-end; justify-content: center; background: #0006; }
+.ds-sheet { width: 100%; max-height: 84%; overflow: auto; background: #fff; border-radius: 19px 19px 0 0; padding: 15px 16px 30px; }
+.ds-grip { width: 32px; height: 4px; margin: 0 auto 8px; border-radius: 4px; background: #DDD; }
+.ds-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.ds-sheet-head h3 { margin: 0; font-size: 17px; font-weight: 600; }
+.ds-quality-list { display: grid; gap: 4px; }
+.ds-quality-option { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 0 8px; border-radius: 8px; font-size: 15px; text-align: left; }
+.ds-quality-option[aria-pressed="true"] { color: var(--ds-brand-primary); font-weight: 600; background: var(--ds-brand-soft); }
+.ds-toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9; max-width: calc(100% - 64px); padding: 9px 16px; border-radius: 10px; background: #2B1B15E6; color: #fff; font-size: 13px; line-height: 18px; text-align: center; }
+.ds-readback { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid var(--ds-brand-soft); border-radius: 14px; background: #fff; font-size: 15px; margin-bottom: 12px; }
+.ds-body { font-size: 15px; line-height: 22px; }
+.ds-h3 { font-size: 16px; line-height: 22px; font-weight: 500; }
+.ds-caption { font-size: 13px; line-height: 18px; }
+.ds-muted { color: var(--ds-ink-3); }
+.ds-mt-8 { margin-top: 8px; } .ds-mb-12 { margin-bottom: 12px; } .ds-mt-16 { margin-top: 16px; }
+.ds-skeleton { border-radius: 8px; background: linear-gradient(90deg, #F7EDE6 25%, #FFF7F1 37%, #F7EDE6 63%); background-size: 400% 100%; animation: ds-shimmer 1.2s infinite; }
+@keyframes ds-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+@media (max-width: 720px) {
+  .wrap { width: min(420px, calc(100% - 20px)); }
+  .layout { display: block; }
+  .ds-phone-shell { margin: 0 auto 20px; }
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <h1>APP 交互设计稿模板 · 设备列表排序（示例）</h1>
+    <div class="tools">
+      <button class="tool-btn" id="annotation-toggle" type="button" aria-pressed="false">设计标注</button>
+      <button class="tool-btn" data-action="restart" type="button">重新开始</button>
+    </div>
+  </div>
+</header>
+<main class="wrap layout">
+  <figure class="preview" style="margin:0">
+    <figcaption style="display:flex;justify-content:space-between;padding-bottom:10px;color:var(--ds-ink-3);font-size:12px">
+      <b>APP 预览</b><span>375 × 834 · 交互可点</span>
+    </figcaption>
+    <div class="ds-phone-shell">
+      <section class="ds-device" aria-label="APP 交互设计稿预览">
+        <div class="ds-status" aria-hidden="true">
+          <span>9:41</span><span class="ds-island"></span>
+          <span class="ds-status-right">
+            <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h3v-4H3v4Zm5 0h3V9H8v9Zm5 0h3V5h-3v13Zm5 0h3V2h-3v16Z"/></svg>
+          </span>
+        </div>
+        <div id="screen"></div>
+        <div id="overlay" class="ds-overlay" hidden></div>
+        <div class="ds-home-indicator" aria-hidden="true"></div>
+      </section>
+    </div>
+  </figure>
+  <aside class="review" aria-label="交互说明">
+    <section class="review-card current" aria-live="polite">
+      <h2>当前页面</h2><output id="view-label"></output><p id="view-note"></p>
+    </section>
+    <section class="review-card" id="annotation-panel" hidden>
+      <h2>当前页面标注</h2>
+      <ol class="annotation-list" id="annotation-list"></ol>
+    </section>
+    <section class="review-card">
+      <h2>试走流程</h2>
+      <div id="examples"></div>
+      <div class="demo-values"><span>排序切换即时生效</span><span>空态示例用于验证空态占位</span></div>
+    </section>
+    <details class="review-card" open>
+      <summary style="cursor:pointer;font-weight:600">模板使用说明</summary>
+      <p class="ds-mt-8">复制本文件到 <code>docs/prd_full/APP/{需求名}/{需求名}.html</code>（直接放在需求文件夹下），替换 <code>screens</code> 渲染函数与状态机，补齐标注与示例即可交付。样式类名沿用 <code>design-system/app/components.css</code>；新增组件先补组件库。</p>
+    </details>
+  </aside>
+</main>
+<script>
+"use strict";
+const q = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ico = name => {
+  const icons = {
+    back: '<svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+    next: '<svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+    check: '<svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
+    cam: '<svg class="ds-ico" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3Z"/></svg>',
+    more: '<svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>'
+  };
+  return icons[name] ?? "";
+};
+const devices = [
+  { id: 1, name: "客厅摄像机", status: "在线", online: 1, watchedAt: 3, meta: "已开通 · 30s · 3K" },
+  { id: 2, name: "门口门铃", status: "在线", online: 1, watchedAt: 2, meta: "已开通 · 15s · 2K" },
+  { id: 3, name: "后院摄像机", status: "离线", online: 0, watchedAt: 1, meta: "未开通云存" }
+];
+const sortOptions = [
+  { key: "default", label: "默认排序" },
+  { key: "name", label: "按名称" },
+  { key: "online", label: "按在线状态" }
+];
+let state, modal;
+function initial() {
+  return { view: "home", sort: "default", empty: false, detailId: null, toast: "", sheetOpen: false };
+}
+function sortedDevices() {
+  const list = devices.filter(d => !state.empty);
+  if (state.sort === "name") return [...list].sort((a, b) => a.name.localeCompare(b.name, "zh"));
+  if (state.sort === "online") return [...list].sort((a, b) => b.online - a.online || b.watchedAt - a.watchedAt);
+  return list;
+}
+function homePage() {
+  const current = sortOptions.find(o => o.key === state.sort);
+  const list = sortedDevices();
+  const body = state.empty
+    ? `<div class="ds-state"><div class="ds-state-art">${ico("cam")}</div><div class="ds-state-title">暂无设备</div><div class="ds-state-desc">点击下方按钮添加你的第一台设备</div><button class="ds-btn ds-btn-primary ds-btn-block" type="button" data-action="toast" data-text="进入添加设备流程（示例）">添加设备</button></div>`
+    : list.map(d => `
+      <button class="ds-device-card" type="button" data-action="open-detail" data-id="${d.id}">
+        <div class="ds-device-cover">
+          ${d.online ? '<span class="ds-live-badge"><span class="ds-live-dot"></span>LIVE</span>' : ""}
+          ${ico("cam")}
+        </div>
+        <div class="ds-device-info">
+          <div class="ds-device-name">${esc(d.name)} <span class="ds-tag ${d.online ? "ds-tag-success" : ""}">${d.status}</span></div>
+          <div class="ds-device-meta">${esc(d.meta)}</div>
+        </div>
+        ${ico("more")}
+      </button>`).join("");
+  return `
+    <header class="ds-nav"><h2 id="app-title" tabindex="-1">我的家</h2></header>
+    <div class="ds-scroll">
+      <div class="ds-sort-bar">
+        ${sortOptions.map(o => `<button class="ds-sort-chip" type="button" data-action="open-sheet" aria-pressed="${o.key === state.sort}">${o.label}</button>`).join("")}
+      </div>
+      ${body}
+    </div>`;
+}
+function detailPage() {
+  const d = devices.find(x => x.id === state.detailId);
+  return `
+    <header class="ds-nav">
+      <button class="ds-nav-back" type="button" data-action="back-home" aria-label="返回">${ico("back")}</button>
+      <h2 id="app-title" tabindex="-1">${esc(d.name)}</h2>
+    </header>
+    <div class="ds-scroll">
+      <div class="ds-readback"><span>${esc(d.name)}</span><span class="ds-tag ${d.online ? "ds-tag-success" : ""}">${d.status}</span></div>
+      <div class="ds-h3">设备详情（示例占位）</div>
+      <p class="ds-caption ds-muted ds-mt-8">设备控制面板由对应设备类型的页面承载；此页只示范 H5 设计稿的二级页面与返回闭环。</p>
+      <div class="ds-mt-16"><button class="ds-btn ds-btn-primary ds-btn-block" type="button" data-action="toast" data-text="进入实时视频（示例）">查看实时视频</button></div>
+    </div>`;
+}
+const notes = {
+  home: ["设备列表", "排序栏切换排序方式，列表即时重排；点击设备卡片进入详情；空态示例展示无设备占位。"],
+  detail: ["设备详情", "示例二级页面，返回按钮回到首页，验证返回闭环。"]
+};
+function render(focus = false) {
+  const view = state.view;
+  const content = view === "home" ? homePage() : detailPage();
+  q("#screen").innerHTML = content;
+  q("#view-label").textContent = notes[view][0];
+  q("#view-note").textContent = notes[view][1];
+  renderModal();
+  if (state.toast) {
+    const tip = document.createElement("div");
+    tip.className = "ds-toast";
+    tip.textContent = state.toast;
+    q("#screen").appendChild(tip);
+    setTimeout(() => { state.toast = ""; render(); }, 1600);
+  }
+  renderAnnotations();
+  if (focus && !modal) q("#app-title")?.focus({ preventScroll: true });
+}
+function renderModal() {
+  const overlay = q("#overlay");
+  overlay.hidden = !modal;
+  q("#screen").inert = Boolean(modal);
+  if (!modal) { overlay.innerHTML = ""; return; }
+  if (modal.kind === "sort") {
+    overlay.innerHTML = `<div class="ds-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="ds-grip"></div>
+      <div class="ds-sheet-head"><h3 id="modal-title" tabindex="-1">排序方式</h3>
+        <button class="ds-nav-back" type="button" data-action="close-modal" aria-label="关闭" style="position:static">${ico("back")}</button></div>
+      <div class="ds-quality-list">
+        ${sortOptions.map(o => `<button class="ds-quality-option" type="button" data-action="pick-sort" data-value="${o.key}" aria-pressed="${o.key === state.sort}">${o.label}${o.key === state.sort ? ico("check") : ""}</button>`).join("")}
+      </div>
+    </div>`;
+  }
+}
+function renderAnnotations() {
+  const panel = q("#annotation-panel");
+  panel.hidden = !annotationsVisible;
+  q("#annotation-toggle").setAttribute("aria-pressed", String(annotationsVisible));
+  for (const el of document.querySelectorAll("[data-annotation]")) el.removeAttribute("data-annotation");
+  if (!annotationsVisible) return;
+  const container = modal ? q("#overlay") : q("#screen");
+  const list = modal?.kind === "sort"
+    ? [[".ds-sheet", "排序弹层", "底部弹层：圆角 19、左右 16 内边距；选项高 46、选中态品牌浅底加勾。"], [".ds-quality-option", "排序选项", "单选：点击后关闭弹层并即时重排列表，给出 Toast 反馈。"]]
+    : state.view === "home"
+      ? [[".ds-nav", "导航", "高 49、标题 18/Bold 居中。"], [".ds-sort-bar", "排序栏", "排序 chip 30 高、选中态品牌色；点击打开排序弹层。"], [".ds-device-card", "设备卡片", "圆角 12、白底；封面 96×72，标题 15/500，状态用 tag。"]]
+      : [[".ds-nav", "导航", "二级页导航，返回 44×44。"], [".ds-readback", "设备回显", "浅品牌底 + 品牌描边，圆角 14。"]];
+  const drawn = [];
+  for (const [selector, label, detail] of list) {
+    const el = container.querySelector(selector);
+    if (!el) continue;
+    const idx = drawn.length + 1;
+    el.setAttribute("data-annotation", String(idx));
+    drawn.push(`<li><b>${idx}</b><span><strong>${label}</strong>　${detail}</span></li>`);
+  }
+  q("#annotation-list").innerHTML = drawn.join("");
+}
+let annotationsVisible = false;
+const examples = [
+  { label: "默认设备列表", desc: "排序 chip + 设备卡片 + 点击进入详情", apply: s => s },
+  { label: "无设备空态", desc: "验证空态占位与引导按钮", apply: s => { s.empty = true; return s; } },
+  { label: "设备详情页", desc: "验证二级页面跳转与返回闭环", apply: s => { s.view = "detail"; s.detailId = 1; return s; } }
+];
+function handleAction(action, el) {
+  switch (action) {
+    case "restart": state = initial(); modal = null; render(true); break;
+    case "open-sheet": state.sheetOpen = true; modal = { kind: "sort" }; render(); break;
+    case "close-modal": modal = null; render(); break;
+    case "pick-sort": {
+      state.sort = el.dataset.value;
+      state.sheetOpen = false; modal = null;
+      state.toast = `已切换为「${sortOptions.find(o => o.key === state.sort).label}」`;
+      render();
+      break;
+    }
+    case "open-detail": state.view = "detail"; state.detailId = Number(el.dataset.id); render(true); break;
+    case "back-home": state.view = "home"; state.detailId = null; render(true); break;
+    case "toast": state.toast = el.dataset.text; render(); break;
+    case "example": {
+      const item = examples[Number(el.dataset.value)];
+      state = initial();
+      modal = null;
+      item.apply(state);
+      render(true);
+      break;
+    }
+  }
+}
+q("#annotation-toggle").addEventListener("click", () => { annotationsVisible = !annotationsVisible; renderAnnotations(); });
+document.addEventListener("click", event => {
+  const el = event.target.closest("[data-action]");
+  if (el) handleAction(el.dataset.action, el);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && modal) { modal = null; render(); }
+});
+q("#examples").innerHTML = examples.map((item, i) => `<button class="example" type="button" data-action="example" data-value="${i}"><strong>${item.label}</strong><small>${item.desc}</small>${ico("next")}</button>`).join("");
+state = initial();
+render();
+</script>
+</body>
+</html>

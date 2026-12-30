@@ -1,60 +1,62 @@
 <template>
     <a-tabs type="card" v-model:active-key="activeTab" :items="tabItems">
         <template #contentRender="{ item }">
-            <template v-if="item.key === '0'">
+            <template v-if="item.key === 'network'">
+                <Network :product-info="productInfo" />
+            </template>
+            <template v-else-if="item.key === 'device'">
                 <Device ref="deviceRef" :product-info="productInfo" />
             </template>
-            <template v-else-if="item.key === '1'">
+            <template v-else-if="item.key === 'lens'">
                 <Lens ref="lensRef" :product-info="productInfo" />
             </template>
-            <template v-else-if="item.key === '2'">
-                <Microphone ref="microphoneRef" :product-info="productInfo" />
-            </template>
-            <template v-else-if="item.key === '4'">
-                <Horn ref="hornRef" :product-info="productInfo" />
-            </template>
-            <template v-else-if="item.key === '5'">
-                <CloudSnapshot ref="cloudSnapshotRef" :product-info="productInfo" />
+            <template v-else-if="item.key === 'snapshot'">
+                <Snapshot ref="snapshotRef" :product-info="productInfo" />
             </template>
         </template>
     </a-tabs>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, reactive, provide } from 'vue'
+import Network from './network.vue'
 import Device from './device.vue'
-import Horn from './horn.vue'
 import Lens from './lens.vue'
-import Microphone from './microphone.vue'
-import CloudSnapshot from './cloudSnapshot.vue'
+import Snapshot from './snapshot.vue'
 
 const { productInfo = {}, disabled = false } = defineProps(["productInfo", "disabled"])
 
-const activeTab = ref('0')
+const activeTab = ref('network')
 
+// 「网络信息」与「设备能力」共享的网络字段（随 configType=1 的 DeviceInfo 一起加载/保存）
+// 所有 Tab 强制渲染，保证保存时各子组件均已挂载
+const networkConfig = reactive({
+    SupportNetAccessMode: [],
+    DualFrequencyAbility: 0,
+    SupportConfigNetMode: [],
+    isSupportHotspotPasswordSet: 0,
+    PriorConfigNetMode: null,
+})
+provide('capabilityNetworkConfig', networkConfig)
+
+// 网络信息 + 「设备能力」「镜头配置」「云端抓图」；喇叭/麦克风配置项已合并到「设备能力」平铺列表中
 const tabItems = [
-    { key: '0', label: '设备能力' },
-    { key: '1', label: '镜头配置' },
-    { key: '2', label: '麦克风配置' },
-    { key: '4', label: '喇叭配置' },
-    { key: '5', label: '云端抓图' },
+    { key: 'network', label: '网络信息', forceRender: true },
+    { key: 'device', label: '设备能力', forceRender: true },
+    { key: 'lens', label: '镜头配置', forceRender: true },
+    { key: 'snapshot', label: '云端抓图', forceRender: true },
 ]
 
-// 5 个 Tab 子组件 ref（聚合保存）
 const deviceRef = ref(null)
 const lensRef = ref(null)
-const microphoneRef = ref(null)
-const hornRef = ref(null)
-const cloudSnapshotRef = ref(null)
+const snapshotRef = ref(null)
 
 // 聚合保存：逐个 await 各 Tab 子组件 saveConfig（严格串行，防止并发覆盖）
 async function saveConfig() {
     const saves = [
         deviceRef.value?.saveConfig,
         lensRef.value?.saveConfig,
-        microphoneRef.value?.saveConfig,
-        hornRef.value?.saveConfig,
-        cloudSnapshotRef.value?.saveConfig,
+        snapshotRef.value?.saveConfig,
     ]
     for (const fn of saves) {
         if (fn) await fn()

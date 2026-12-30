@@ -361,8 +361,8 @@ function handleDelete(row) {
 }
 
 // ===== Type labels =====
-const typeTagMap = { prop: '属性', svc: '服务', evt: '事件' }
-const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt' }
+const typeTagMap = { prop: '属性', svc: '服务', evt: '事件', ability: '能力', policy: '策略' }
+const typeTagClsMap = { prop: 'type-prop', svc: 'type-svc', evt: 'type-evt', ability: 'type-ability', policy: 'type-policy' }
 function typeLabel(t) { return typeTagMap[t] || t }
 function typeTagCls(t) { return typeTagClsMap[t] || '' }
 

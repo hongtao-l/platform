@@ -1,0 +1,70 @@
+/* ============================================================
+   APP 设计基线 · Design Tokens
+   来源：Figma OEM模板（Fanco）/ 基础组件
+   https://www.figma.com/design/Gh1MxnDsj2FOHomPrrOYqq/OEM模板?node-id=153-2028
+   换品牌时只改本文件的 token，组件样式（components.css）不变。
+   ============================================================ */
+:root {
+  /* —— 品牌色（取自 LOGO） —— */
+  --ds-brand-primary: #F2612E;
+  --ds-brand-bright: #FF7A3D;
+  --ds-brand-deep: #D9481F;
+  --ds-brand-soft: #FFE6DA;
+
+  /* —— 背景 —— */
+  --ds-bg-page: #FFF7F1;
+  --ds-surface: #FFFFFF;
+
+  /* —— 文字 —— */
+  --ds-ink-1: #2B1B15;
+  --ds-ink-2: #6B4F43;
+  --ds-ink-3: #A98C7E;
+
+  /* —— 描边 —— */
+  --ds-line: #F2DFD3;
+
+  /* —— 深色（播放器 / 直播 / 回放 / 横屏） —— */
+  --ds-dark-bg: #1B120E;
+  --ds-dark-surface: #251812;
+
+  /* —— 语义色（在 Fanco 体系上补充） —— */
+  --ds-danger: #D84F47;
+  --ds-success: #22A06B;
+  --ds-warning: #E08A00;
+
+  /* —— 字体 —— */
+  --ds-font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  --ds-font-num: "Outfit", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* —— 字阶（字号 / 字重 / 行高） —— */
+  --ds-fs-h1: 26px; --ds-lh-h1: 34px; --ds-fw-h1: 700;   /* 大标题 26/Bold/34 */
+  --ds-fs-h2: 18px; --ds-lh-h2: 26px; --ds-fw-h2: 700;   /* 页面标题 18/Bold/26 */
+  --ds-fs-h3: 16px; --ds-lh-h3: 22px; --ds-fw-h3: 500;   /* 小标题 16/Medium/22 */
+  --ds-fs-body: 15px; --ds-lh-body: 22px; --ds-fw-body: 400; /* 正文 15/Regular/22 */
+  --ds-fs-caption: 13px; --ds-lh-caption: 18px; --ds-fw-caption: 400; /* 辅助 13/Regular/18 */
+  --ds-fs-micro: 11px; --ds-lh-micro: 16px; --ds-fw-micro: 500; /* 微字 11/Medium/16 */
+
+  /* —— 圆角 —— */
+  --ds-radius-sm: 8px;   /* 输入框 / 小控件 */
+  --ds-radius-md: 12px;  /* 卡片 / 列表容器 */
+  --ds-radius-lg: 16px;  /* 弹层 / 回执 */
+  --ds-radius-xl: 20px;  /* 底部弹层 */
+  --ds-radius-pill: 999px;
+
+  /* —— 间距 —— */
+  --ds-space-4: 4px;
+  --ds-space-8: 8px;
+  --ds-space-12: 12px;
+  --ds-space-16: 16px;
+  --ds-space-20: 20px;
+  --ds-space-24: 24px;
+
+  /* —— 控件尺寸 —— */
+  --ds-control-h: 46px;      /* 输入框 / 主按钮最小高度 */
+  --ds-touch: 44px;          /* 最小触控区 */
+
+  /* —— 设备画板（H5 设计稿规格） —— */
+  --ds-device-w: 375px;
+  --ds-device-h: 834px;
+  --ds-shell-w: 393px;
+}

@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>画面标签配置 · Fanco 交互设计稿</title>
+<style>
+/* ============================================================
+   APP 交互设计稿 · 画面标签配置（直播多画面标签）
+   - 结构参照 design-system/app/template.html
+   - tokens 内联自 tokens.css；组件类名同 components.css（直播 / 多画面）
+   - 本需求不新增 APP 页面：替换直播与回放多画面标签的名称来源（配置驱动）；回放页不在本稿单独绘制
+   ============================================================ */
+:root {
+  --ds-brand-primary: #F2612E; --ds-brand-bright: #FF7A3D; --ds-brand-deep: #D9481F; --ds-brand-soft: #FFE6DA;
+  --ds-bg-page: #FFF7F1; --ds-surface: #FFFFFF;
+  --ds-ink-1: #2B1B15; --ds-ink-2: #6B4F43; --ds-ink-3: #A98C7E; --ds-line: #F2DFD3;
+  --ds-dark-bg: #1B120E; --ds-dark-surface: #251812;
+  --ds-danger: #D84F47; --ds-success: #22A06B; --ds-warning: #E08A00;
+  --ds-font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  --ds-font-num: "Outfit", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ds-radius-sm: 8px; --ds-radius-md: 12px; --ds-radius-lg: 16px; --ds-radius-xl: 20px; --ds-radius-pill: 999px;
+  --ds-touch: 44px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #F6F1EC; font: 14px/1.5 var(--ds-font-sans); color: var(--ds-ink-1); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+[hidden] { display: none !important; }
+.wrap { width: min(1000px, calc(100% - 40px)); margin: 0 auto; }
+.mast { background: #fff; border-bottom: 1px solid var(--ds-line); }
+.mast .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+.mast h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.mast .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.tool-btn { min-height: 34px; background: #fff; border: 1px solid var(--ds-line); border-radius: 8px; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+.tool-btn[aria-pressed="true"] { color: var(--ds-brand-deep); background: var(--ds-brand-soft); border-color: var(--ds-brand-primary); }
+.layout { display: grid; grid-template-columns: 393px minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; padding: 24px 0 40px; }
+.review { min-width: 0; }
+.review-card { padding: 14px 16px; background: #fff; border: 1px solid var(--ds-line); border-radius: 12px; margin-bottom: 14px; }
+.review-card h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.review-card p { margin: 0; color: var(--ds-ink-2); font-size: 13px; }
+.current { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: start; }
+.current output { background: var(--ds-brand-soft); color: var(--ds-brand-deep); border-radius: 8px; font-size: 11px; padding: 3px 8px; white-space: nowrap; }
+.current p { grid-column: 1 / -1; }
+.example { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 8px; width: 100%; text-align: left; padding: 9px 0; border-top: 1px solid var(--ds-line); }
+.example:hover { color: var(--ds-brand-primary); }
+.example strong { font-size: 13px; font-weight: 600; }
+.example small { font-size: 12px; color: var(--ds-ink-2); grid-column: 1; }
+.example .ds-ico-sm { grid-column: 2; grid-row: 1 / 3; width: 16px; height: 16px; }
+.annotation-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 9px; }
+.annotation-list li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; font-size: 12px; color: var(--ds-ink-2); }
+.annotation-list b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: var(--ds-brand-primary); font-size: 11px; }
+.annotation-list strong { color: var(--ds-ink-1); font-weight: 600; }
+[data-annotation] { position: relative; outline: 1px dashed var(--ds-brand-primary); outline-offset: 2px; }
+[data-annotation]::after { content: attr(data-annotation); position: absolute; z-index: 4; pointer-events: none; right: -8px; top: -8px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ds-brand-primary); color: #fff; font: 600 11px/1 system-ui; }
+
+/* —— 模拟后台配置卡（右侧面板，非 APP 页面） —— */
+.sim-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; border-top: 1px solid var(--ds-line); font-size: 12px; }
+.sim-row:first-child { border-top: 0; }
+.sim-row span { color: var(--ds-ink-2); }
+.sim-row b { font-weight: 600; color: var(--ds-ink-1); }
+.sim-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 8px; }
+.sim-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--ds-line); background: #fff; font-size: 11px; color: var(--ds-ink-2); }
+.sim-chip b { color: var(--ds-ink-1); font-weight: 500; }
+.sim-chip.is-muted { background: #F4ECE8; color: var(--ds-ink-3); border-color: transparent; }
+.sim-note { margin-top: 8px; font-size: 11px; color: var(--ds-ink-3); }
+
+/* —— 设备画板 —— */
+.ds-phone-shell { width: 393px; padding: 9px; border-radius: 55px; background: #101116; box-shadow: 0 16px 36px #24233c29; }
+.ds-device { position: relative; isolation: isolate; width: 375px; height: 834px; overflow: hidden; border-radius: 47px; background: var(--ds-surface); color: var(--ds-ink-1); font-size: 15px; line-height: 1.45; }
+.ds-status { position: relative; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 27px 0 34px; font-size: 15px; font-weight: 600; background: var(--ds-dark-bg); color: #fff; }
+.ds-status .ds-island { position: absolute; left: 50%; top: 13px; transform: translateX(-50%); width: 116px; height: 33px; border-radius: 25px; background: #000; }
+.ds-status-right { display: flex; align-items: center; gap: 5px; }
+.ds-home-indicator { position: absolute; z-index: 8; left: 50%; bottom: 8px; transform: translateX(-50%); width: 130px; height: 5px; border-radius: 5px; background: #fff; pointer-events: none; }
+#screen { position: relative; height: calc(100% - 60px); display: flex; flex-direction: column; background: var(--ds-dark-bg); }
+.ds-ico { display: inline-block; vertical-align: middle; width: 23px; height: 23px; flex: none; }
+.ds-ico-sm { width: 18px; height: 18px; }
+
+/* —— 直播（沿用 components.css 直播组件） —— */
+.ds-live { position: relative; flex: 1; min-height: 0; background: var(--ds-dark-bg); color: #fff; overflow: hidden; display: flex; flex-direction: column; }
+.live-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.live-page .ds-live-top { position: static; flex: none; left: auto; right: auto; top: auto; background: #1B120E; padding: 6px 10px 8px; }
+.ds-live-top { display: flex; align-items: center; gap: 8px; }
+.ds-live-top .ds-live-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-live-btn { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: #FFFFFF1A; color: #fff; cursor: pointer; }
+.ds-live-btn:active { background: #FFFFFF33; }
+.live-online { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 0 8px; height: 22px; border-radius: 999px; background: #FFFFFF14; font-size: 11px; color: #FFFFFFCC; }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ds-success); }
+.live-stage { position: relative; flex: 1; min-height: 0; background: #000; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.live-stage::-webkit-scrollbar { display: none; }
+.live-page .ds-live-bottom { position: static; flex: none; left: auto; right: auto; bottom: auto; display: flex; align-items: center; justify-content: space-around; gap: 4px; padding: 10px 6px 22px; background: #1B120E; color: #fff; }
+.ds-live-tool { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 48px; padding: 4px; border: 0; background: none; color: #fff; font: inherit; font-size: 11px; cursor: pointer; }
+.ds-live-tool:active { color: var(--ds-brand-bright); }
+
+/* —— 多画面 —— */
+.live-quad, .live-dual { display: flex; flex-direction: column; gap: 2px; background: #000; }
+.live-single { position: relative; display: flex; flex-direction: column; background: #000; }
+.live-quad > .ds-multi-pane, .live-dual > .ds-multi-pane, .live-single > .ds-multi-pane:not(.live-pip) { width: 100%; aspect-ratio: 16 / 9; flex: none; }
+.ds-multi-pane { position: relative; display: grid; place-items: center; background: radial-gradient(120% 120% at 50% 30%, #3B2419, var(--ds-dark-bg) 70%); color: #FFFFFF66; font-size: 11px; cursor: pointer; }
+.ds-multi-pane.is-focused { outline: 2px solid var(--ds-brand-primary); outline-offset: -2px; }
+.ds-multi-pane .ds-multi-label { position: absolute; left: 6px; top: 6px; padding: 1px 6px; border-radius: 4px; background: #0009; color: #fff; font-size: 10px; line-height: 15px; z-index: 2; white-space: nowrap; }
+.live-pip { position: absolute; right: 10px; bottom: 10px; z-index: 3; width: 112px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; border: 1px solid #FFFFFF40; box-shadow: 0 4px 10px #00000066; }
+.live-pip .pane-watermark { font-size: 10px; }
+.pane-watermark { pointer-events: none; }
+.live-pane-fail { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #FFFFFF99; font-size: 11px; line-height: 15px; }
+.live-pane-fail svg { width: 22px; height: 22px; opacity: .7; }
+.live-pane-fail small { font-size: 10px; color: #FFFFFF66; }
+.ds-toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9; max-width: calc(100% - 64px); padding: 9px 16px; border-radius: 10px; background: #2B1B15E6; color: #fff; font-size: 13px; line-height: 18px; text-align: center; pointer-events: none; }
+
+@media (max-width: 720px) {
+  .wrap { width: min(420px, calc(100% - 20px)); }
+  .layout { display: block; }
+  .ds-phone-shell { margin: 0 auto 20px; }
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <h1>画面标签配置 · Fanco 交互设计稿</h1>
+    <div class="tools">
+      <button class="tool-btn" id="annotation-toggle" type="button" aria-pressed="false">设计标注</button>
+      <button class="tool-btn" data-action="restart" type="button">重新开始</button>
+    </div>
+  </div>
+</header>
+<main class="wrap layout">
+  <figure class="preview" style="margin:0">
+    <figcaption style="display:flex;justify-content:space-between;padding-bottom:10px;color:var(--ds-ink-3);font-size:12px">
+      <b>APP 预览 · 直播多画面标签</b><span>375 × 834 · 交互可点</span>
+    </figcaption>
+    <div class="ds-phone-shell">
+      <section class="ds-device" aria-label="APP 交互设计稿预览">
+        <div class="ds-status" aria-hidden="true">
+          <span>9:41</span><span class="ds-island"></span>
+          <span class="ds-status-right">
+            <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h3v-4H3v4Zm5 0h3V9H8v9Zm5 0h3V5h-3v13Zm5 0h3V2h-3v16Z"/></svg>
+          </span>
+        </div>
+        <div id="screen"></div>
+        <div id="overlay" class="ds-overlay" hidden></div>
+        <div class="ds-home-indicator" aria-hidden="true"></div>
+      </section>
+    </div>
+  </figure>
+  <aside class="review" aria-label="交互说明">
+    <section class="review-card current" aria-live="polite">
+      <h2>当前页面</h2><output id="view-label"></output><p id="view-note"></p>
+    </section>
+    <section class="review-card">
+      <h2>模拟后台产品配置（非 APP 页面）</h2>
+      <div id="sim-config"></div>
+      <p class="sim-note">仅用于演示平台配置变化对 APP 直播画面标签的影响；APP 侧无配置入口。</p>
+    </section>
+    <section class="review-card" id="annotation-panel" hidden>
+      <h2>当前页面标注</h2>
+      <ol class="annotation-list" id="annotation-list"></ol>
+    </section>
+    <section class="review-card">
+      <h2>场景用例</h2>
+      <div id="examples"></div>
+    </section>
+    <details class="review-card" open>
+      <summary style="cursor:pointer;font-weight:600">演示说明</summary>
+      <p class="ds-mt-8" style="margin-top:8px">① 标签名称仅来自平台产品配置（总开关 + 每路名称枚举），开关关 / 该路「不显示」/ 无配置 / 拉取失败时不显示标签；② 标签沿用现有直播间样式与位置，只铺主画面、画中画不铺；③ 单屏+画中画示例中可点击画中画小窗体验「换入主画面后标签跟随」；④ 英文标签为示意，实际译名以多语言词表交付为准；⑤ 回放多画面标签同样取本配置（同一配置、同一枚举与显示规则），回放页不在本稿单独绘制，规则见 02UIDesign 2.5 节；⑥ 每路画面为 16:9 横画面（高宽比 9:16），多路竖排向下排列，可上下滑动查看各路标签。</p>
+    </details>
+  </aside>
+</main>
+<script>
+"use strict";
+const q = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ico = name => {
+  const icons = {
+    back: '<svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+    more: '<svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>',
+    cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="m16 10 5-3v10l-5-3Z"/></svg>',
+    next: '<svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+    talk: '<svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    replay: '<svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    record: '<svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>',
+    shot: '<svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l1.5-2h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+    grid: '<svg class="ds-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>'
+  };
+  return icons[name] ?? "";
+};
+
+// 名称枚举文案（与平台配置枚举一一对应；实际以多语言词表交付为准）
+const LABELS = {
+  zh: { none: "", track: "追踪球机", ptz: "固定球机", bullet: "枪机", wide: "广角", pano: "全景", tele: "长焦", detail: "细节", p1: "画面一", p2: "画面二", p3: "画面三", p4: "画面四" },
+  en: { none: "", track: "Tracking PTZ", ptz: "Fixed PTZ", bullet: "Bullet", wide: "Wide", pano: "Panorama", tele: "Tele", detail: "Detail", p1: "View 1", p2: "View 2", p3: "View 3", p4: "View 4" }
+};
+const EXAMPLE_LABELS = ["track", "bullet", "ptz", "tele"];
+
+let state, annotationsVisible = false, toastTimer = null;
+
+function initial() {
+  return {
+    layout: "quad",
+    cameras: EXAMPLE_LABELS.map(code => ({ label: code })),
+    available: true,
+    enabled: true,
+    language: "zh",
+    failedCam: -1,
+    focused: 0,
+    swapped: false,
+    exampleTitle: "四目 · 已配置",
+    note: "产品配置总开关开启，四路镜头分别配置「追踪球机 / 枪机 / 固定球机 / 长焦」：直播多画面各主画面左上角按配置显示对应标签。"
+  };
+}
+
+function tagFor(index) {
+  if (!state.available || !state.enabled) return "";
+  const code = state.cameras[index]?.label;
+  if (!code || code === "none") return "";
+  return LABELS[state.language][code] || "";
+}
+
+function paneHtml(index, extraClass = "") {
+  const failed = state.failedCam === index;
+  const label = failed ? "" : tagFor(index);
+  const focusClass = state.focused === index ? "is-focused" : "";
+  const action = state.layout === "singlePip" && index === 1 ? "swap-pip" : "focus-pane";
+  return `<div class="ds-multi-pane ${extraClass} ${focusClass}" data-action="${action}" data-index="${index}">
+    ${failed
+      ? `<div class="live-pane-fail">${ico("cam")}<span>画面加载失败</span><small>点击重试（示例）</small></div>`
+      : `<span class="pane-watermark">视频画面</span>`}
+    ${label ? `<span class="ds-multi-label">${esc(label)}</span>` : ""}
+  </div>`;
+}
+
+function quadHtml() {
+  const count = state.cameras.length;
+  // 四目：2×2；三目（示例未单列）保持 2 列网格
+  return `<div class="live-quad">${Array.from({ length: count }, (_, i) => paneHtml(i)).join("")}</div>`;
+}
+function dualHtml() {
+  return `<div class="live-dual">${Array.from({ length: state.cameras.length }, (_, i) => paneHtml(i)).join("")}</div>`;
+}
+function singleHtml() {
+  const mainIdx = state.swapped ? 1 : 0;
+  const pipIdx = state.swapped ? 0 : 1;
+  const failed = state.failedCam === mainIdx;
+  const label = failed ? "" : tagFor(mainIdx);
+  const mainAction = "focus-pane";
+  return `<div class="live-single">
+    <div class="ds-multi-pane ${state.focused === mainIdx ? "is-focused" : ""}" data-action="${mainAction}" data-index="${mainIdx}">
+      ${failed
+        ? `<div class="live-pane-fail">${ico("cam")}<span>画面加载失败</span><small>点击重试（示例）</small></div>`
+        : `<span class="pane-watermark">视频画面</span>`}
+      ${label ? `<span class="ds-multi-label">${esc(label)}</span>` : ""}
+    </div>
+    <div class="ds-multi-pane live-pip" data-action="swap-pip" data-index="${pipIdx}">
+      <span class="pane-watermark">画中画</span>
+    </div>
+  </div>`;
+}
+
+function liveHtml() {
+  const stage = state.layout === "quad" ? quadHtml() : state.layout === "dual" ? dualHtml() : singleHtml();
+  const tools = [
+    ["talk", "对讲"], ["replay", "回放"], ["record", "录制"], ["shot", "截图"], ["grid", "更多"]
+  ].map(([key, text]) => `<button class="ds-live-tool" type="button" data-action="toast" data-text="${text}（示例，沿用现有功能）">${ico(key)}<span>${text}</span></button>`).join("");
+  return `<div class="live-page">
+    <div class="ds-live">
+      <div class="ds-live-top">
+        <button class="ds-live-btn" type="button" data-action="toast" data-text="返回首页（示例）" aria-label="返回">${ico("back")}</button>
+        <div class="ds-live-title">Fanco 多目摄像机</div>
+        <span class="live-online"><span class="live-dot"></span>在线</span>
+        <button class="ds-live-btn" type="button" data-action="toast" data-text="更多（示例）" aria-label="更多">${ico("more")}</button>
+      </div>
+      <div class="live-stage">${stage}</div>
+      <div class="ds-live-bottom">${tools}</div>
+    </div>
+  </div>`;
+}
+
+function renderSim() {
+  const configText = !state.available ? "无配置 / 拉取失败" : (state.enabled ? "开启" : "关闭");
+  const chips = state.cameras.map((cam, i) => {
+    let text, muted = false;
+    if (!state.available) { text = "—"; muted = true; }
+    else if (!state.enabled) { text = "不显示"; muted = true; }
+    else {
+      const t = LABELS[state.language][cam.label];
+      if (!t || cam.label === "none") { text = "不显示"; muted = true; } else { text = t; }
+    }
+    return `<span class="sim-chip ${muted ? "is-muted" : ""}"><b>镜头 ${i + 1}</b>${esc(text)}</span>`;
+  }).join("");
+  q("#sim-config").innerHTML = `
+    <div class="sim-row"><span>产品配置</span><b>${state.available ? "已拉取" : "无（拉取失败 / 未配置）"}</b></div>
+    <div class="sim-row"><span>总开关「是否显示画面标签」</span><b>${configText}</b></div>
+    <div class="sim-row"><span>系统语言</span><b>${state.language === "zh" ? "简体中文" : "English"}</b></div>
+    <div class="sim-chips">${chips}</div>`;
+}
+
+function render() {
+  q("#screen").innerHTML = liveHtml();
+  q("#view-label").textContent = state.exampleTitle;
+  q("#view-note").textContent = state.note;
+  renderSim();
+  renderAnnotations();
+}
+
+function appendToast(text) {
+  q("#screen .ds-toast")?.remove();
+  const tip = document.createElement("div");
+  tip.className = "ds-toast";
+  tip.textContent = text;
+  q("#screen").appendChild(tip);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { q("#screen .ds-toast")?.remove(); }, 1600);
+}
+
+function annotationSpecs() {
+  const specs = [
+    [".ds-live-top", "直播顶部栏", "沿用现有直播页顶栏；本需求不新增入口。"],
+    [".live-stage", state.layout === "quad" ? "多画面视频区（多目竖排叠放）" : state.layout === "dual" ? "多画面视频区（双目竖排叠放）" : "单屏 + 画中画视频区", "每路画面为 16:9 横画面（高宽比 9:16），多路竖排向下排列（可上下滑动）；标签只铺主画面。"]
+  ];
+  const hasLabel = Boolean(q("#screen .ds-multi-label"));
+  if (hasLabel) specs.splice(1, 0, [".ds-multi-label", "画面标签（配置驱动）", "文案来自平台产品配置的该路名称枚举；直播与回放同一配置同口径；沿用现有标签样式与左上角位置（横屏四宫格为左下角）；跟随系统语言。"]);
+  else specs.splice(1, 0, [".ds-multi-label-missing", "无标签（静默降级）", "开关关闭 / 不显示 / 无配置 / 拉取失败：不显示任何标签，不报错、不空窗，直播正常播放。", ".live-stage"]);
+  if (state.layout === "singlePip") specs.push([".live-pip", "画中画（不铺标签）", "画中画不显示标签；点击可换入主画面（示例），标签跟随镜头移动。"]);
+  if (state.failedCam >= 0) specs.push([".live-pane-fail", "加载失败占位（不显示标签）", "失败画面显示现有加载失败占位与重试，不显示标签；其余画面标签正常。"]);
+  specs.push([".ds-live-bottom", "底部功能条", "沿用现有直播底部功能；标签为只读叠加层，不拦截点击。"]);
+  return specs;
+}
+
+function renderAnnotations() {
+  const panel = q("#annotation-panel");
+  panel.hidden = !annotationsVisible;
+  q("#annotation-toggle").setAttribute("aria-pressed", String(annotationsVisible));
+  for (const el of document.querySelectorAll("[data-annotation]")) el.removeAttribute("data-annotation");
+  if (!annotationsVisible) return;
+  const container = q("#screen");
+  const drawn = [];
+  for (const [selector, label, detail, fallback] of annotationSpecs()) {
+    let el = container.querySelector(selector);
+    if (!el && fallback) el = container.querySelector(fallback);
+    if (!el) continue;
+    const idx = drawn.length + 1;
+    el.setAttribute("data-annotation", String(idx));
+    drawn.push(`<li><b>${idx}</b><span><strong>${label}</strong>　${detail}</span></li>`);
+  }
+  q("#annotation-list").innerHTML = drawn.join("");
+}
+
+const examples = [
+  {
+    title: "四目 · 已配置", desc: "追踪球机 / 枪机 / 固定球机 / 长焦",
+    apply: s => s
+  },
+  {
+    title: "双目 · 无枪球之分（画面一/画面二）", desc: "枚举适配无枪球之分的双镜头",
+    apply: s => { s.layout = "dual"; s.cameras = [{ label: "p1" }, { label: "p2" }]; s.exampleTitle = "双目 · 画面一 / 画面二"; s.note = "没有枪球之分的双镜头产品，运营在后台把镜头 1/2 分别选为「画面一」「画面二」，直播上下两画面按配置显示对应标签。"; s.focused = 0; return s; }
+  },
+  {
+    title: "双目 · 部分「不显示」", desc: "上画面「广角」，下画面无标签",
+    apply: s => { s.layout = "dual"; s.cameras = [{ label: "wide" }, { label: "none" }]; s.exampleTitle = "双目 · 部分不显示"; s.note = "镜头 1 配置为「广角」正常显示标签；镜头 2 配置为「不显示」，该路画面不显示标签，其余路不受影响。"; s.focused = 0; return s; }
+  },
+  {
+    title: "开关关闭", desc: "总开关关闭 → 全部不显示标签",
+    apply: s => { s.enabled = false; s.exampleTitle = "开关关闭 · 全部无标签"; s.note = "平台总开关「是否显示画面标签」关闭：四画面均不显示标签，直播正常播放；即使每路选过名称也不展示。"; return s; }
+  },
+  {
+    title: "无配置 / 拉取失败", desc: "静默降级：无标签、不报错、不空窗",
+    apply: s => { s.available = false; s.exampleTitle = "无配置 / 拉取失败 · 静默无标签"; s.note = "产品未配置或配置拉取失败时，静默不显示任何标签，不弹 Toast、不弹窗、不阻断直播；下次拉取成功后按配置显示。"; return s; }
+  },
+  {
+    title: "单屏 + 画中画", desc: "主画面铺标签、画中画不铺；可点击画中画换主画面",
+    apply: s => { s.layout = "singlePip"; s.cameras = [{ label: "track" }, { label: "bullet" }]; s.exampleTitle = "单屏 + 画中画"; s.note = "单屏版式只在大画面（主画面）显示该镜头标签，画中画小窗不铺标签；点击画中画可换入主画面（示例），标签跟随对应镜头移动。"; s.focused = 0; s.swapped = false; return s; }
+  },
+  {
+    title: "单路流失败", desc: "失败格显示占位且无标签，其余正常",
+    apply: s => { s.failedCam = 1; s.exampleTitle = "单路流失败"; s.note = "四画面中第 2 路视频流加载失败：该格显示现有加载失败占位且不显示标签，其余三路标签正常显示。"; s.focused = 0; return s; }
+  },
+  {
+    title: "英文界面", desc: "标签按系统语言显示译名（示意）",
+    apply: s => { s.language = "en"; s.exampleTitle = "英文界面 · 标签跟随语言"; s.note = "系统语言切换为英文后，标签按内置多语言词表显示英文译名（追踪球机为 Tracking PTZ 等；具体译名以词表交付为准）。"; return s; }
+  }
+];
+
+function handleAction(action, el) {
+  switch (action) {
+    case "restart": state = initial(); render(); break;
+    case "focus-pane": state.focused = Number(el.dataset.index); render(); break;
+    case "swap-pip":
+      state.swapped = !state.swapped;
+      state.focused = state.swapped ? 1 : 0;
+      render();
+      appendToast("画中画已换入主画面（示例）");
+      break;
+    case "toast": appendToast(el.dataset.text); break;
+    case "example": {
+      const item = examples[Number(el.dataset.value)];
+      state = initial();
+      item.apply(state);
+      render();
+      break;
+    }
+  }
+}
+
+q("#annotation-toggle").addEventListener("click", () => { annotationsVisible = !annotationsVisible; renderAnnotations(); });
+document.addEventListener("click", event => {
+  const el = event.target.closest("[data-action]");
+  if (el) handleAction(el.dataset.action, el);
+});
+q("#examples").innerHTML = examples.map((item, i) => `<button class="example" type="button" data-action="example" data-value="${i}"><strong>${item.title}</strong><small>${item.desc}</small>${ico("next")}</button>`).join("");
+state = initial();
+render();
+</script>
+</body>
+</html>

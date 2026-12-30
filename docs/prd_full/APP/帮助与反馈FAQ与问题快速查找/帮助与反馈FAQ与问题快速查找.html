@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>帮助与反馈 · FAQ 与问题快速查找 · 交互设计稿</title>
+<style>
+/* ============================================================
+   APP 交互设计稿 · 帮助与反馈 FAQ 与问题快速查找
+   - 结构参照 design-system/app/template.html
+   - tokens 内联自 tokens.css；组件类名同 components.css
+   ============================================================ */
+:root {
+  --ds-brand-primary: #F2612E; --ds-brand-bright: #FF7A3D; --ds-brand-deep: #D9481F; --ds-brand-soft: #FFE6DA;
+  --ds-bg-page: #FFF7F1; --ds-surface: #FFFFFF;
+  --ds-ink-1: #2B1B15; --ds-ink-2: #6B4F43; --ds-ink-3: #A98C7E; --ds-line: #F2DFD3;
+  --ds-dark-bg: #1B120E; --ds-dark-surface: #251812;
+  --ds-danger: #D84F47; --ds-success: #22A06B; --ds-warning: #E08A00;
+  --ds-font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  --ds-font-num: "Outfit", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ds-radius-sm: 8px; --ds-radius-md: 12px; --ds-radius-lg: 16px; --ds-radius-pill: 999px;
+  --ds-touch: 44px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #F6F1EC; font: 14px/1.5 var(--ds-font-sans); color: var(--ds-ink-1); }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+input { font: inherit; }
+[hidden] { display: none !important; }
+.wrap { width: min(1040px, calc(100% - 40px)); margin: 0 auto; }
+.mast { background: #fff; border-bottom: 1px solid var(--ds-line); }
+.mast .wrap { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; }
+.mast h1 { margin: 0; font-size: 17px; font-weight: 600; }
+.mast .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.tool-btn { min-height: 34px; background: #fff; border: 1px solid var(--ds-line); border-radius: 8px; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
+.tool-btn[aria-pressed="true"] { color: var(--ds-brand-deep); background: var(--ds-brand-soft); border-color: var(--ds-brand-primary); }
+.layout { display: grid; grid-template-columns: 393px minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; padding: 24px 0 40px; }
+.review { min-width: 0; }
+.review-card { padding: 14px 16px; background: #fff; border: 1px solid var(--ds-line); border-radius: 12px; margin-bottom: 14px; }
+.review-card h2 { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.review-card p { margin: 0; color: var(--ds-ink-2); font-size: 13px; }
+.current { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: start; }
+.current output { background: var(--ds-brand-soft); color: var(--ds-brand-deep); border-radius: 8px; font-size: 11px; padding: 3px 8px; white-space: nowrap; }
+.current p { grid-column: 1 / -1; }
+.current .source-line { grid-column: 1 / -1; font-size: 12px; color: var(--ds-ink-3); }
+.demo-values { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; color: var(--ds-ink-2); font-size: 12px; }
+.demo-values code { color: var(--ds-brand-deep); font-weight: 600; }
+.example { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 8px; width: 100%; text-align: left; padding: 8px 0; border-top: 1px solid var(--ds-line); }
+.example:hover { color: var(--ds-brand-primary); }
+.example strong { font-size: 13px; font-weight: 600; }
+.example small { font-size: 12px; color: var(--ds-ink-2); grid-column: 1; }
+.example .ds-ico-sm { grid-column: 2; grid-row: 1 / 3; width: 16px; height: 16px; }
+.annotation-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 9px; }
+.annotation-list li { display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; font-size: 12px; color: var(--ds-ink-2); }
+.annotation-list b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: #fff; background: var(--ds-brand-primary); font-size: 11px; }
+.annotation-list strong { color: var(--ds-ink-1); font-weight: 600; }
+[data-annotation] { position: relative; outline: 1px dashed var(--ds-brand-primary); outline-offset: 2px; }
+[data-annotation]::after { content: attr(data-annotation); position: absolute; z-index: 4; pointer-events: none; right: -8px; top: -8px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: var(--ds-brand-primary); color: #fff; font: 600 11px/1 system-ui; }
+
+/* —— 设备画板 —— */
+.ds-phone-shell { width: 393px; padding: 9px; border-radius: 55px; background: #101116; box-shadow: 0 16px 36px #24233c29; }
+.ds-device { position: relative; isolation: isolate; width: 375px; height: 834px; overflow: hidden; border-radius: 47px; background: var(--ds-surface); color: var(--ds-ink-1); font-size: 15px; line-height: 1.45; }
+.ds-status { position: relative; height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 27px 0 34px; font-size: 15px; font-weight: 600; background: var(--ds-bg-page); }
+.ds-status .ds-island { position: absolute; left: 50%; top: 13px; transform: translateX(-50%); width: 116px; height: 33px; border-radius: 25px; background: #000; }
+.ds-status-right { display: flex; align-items: center; gap: 5px; }
+.ds-home-indicator { position: absolute; z-index: 8; left: 50%; bottom: 8px; transform: translateX(-50%); width: 130px; height: 5px; border-radius: 5px; background: #111; pointer-events: none; }
+#screen { position: relative; height: calc(100% - 60px); display: flex; flex-direction: column; background: var(--ds-bg-page); }
+.ds-ico { display: inline-block; vertical-align: middle; width: 23px; height: 23px; flex: none; }
+.ds-ico-sm { width: 18px; height: 18px; }
+.ds-mt-8 { margin-top: 8px; }
+
+/* —— 组件基础（同 components.css / template.html） —— */
+.ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 12px 16px; border-radius: 999px; font-size: 16px; line-height: 1.375; }
+.ds-btn-primary { background: var(--ds-brand-primary); color: #fff; }
+.ds-btn-primary:active { background: var(--ds-brand-deep); }
+.ds-btn-secondary { min-height: 44px; padding: 8px 14px; border: 1px solid var(--ds-brand-primary); border-radius: 999px; background: #fff; color: var(--ds-brand-primary); font-size: 14px; font-weight: 500; }
+.ds-btn-secondary:active { background: var(--ds-brand-soft); }
+.ds-btn-block { width: 100%; }
+.ds-btn:disabled, .ds-btn[disabled] { opacity: .4; cursor: default; }
+.ds-tag { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 500; background: var(--ds-brand-soft); color: var(--ds-brand-deep); white-space: nowrap; }
+.ds-tag-muted { background: #F4ECE8; color: var(--ds-ink-2); }
+.ds-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 36px 24px; text-align: center; }
+.ds-state-art { width: 96px; height: 96px; border-radius: 28px; background: var(--ds-brand-soft); display: grid; place-items: center; color: var(--ds-brand-primary); }
+.ds-state-title { font-size: 15px; font-weight: 500; color: var(--ds-ink-1); }
+.ds-state-desc { font-size: 13px; line-height: 18px; color: var(--ds-ink-3); }
+.ds-spinner { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid var(--ds-brand-soft); border-top-color: var(--ds-brand-primary); animation: ds-spin .8s linear infinite; }
+@keyframes ds-spin { to { transform: rotate(360deg); } }
+.ds-skeleton { border-radius: 8px; background: linear-gradient(90deg, #F7EDE6 25%, #FFF7F1 37%, #F7EDE6 63%); background-size: 400% 100%; animation: ds-shimmer 1.2s infinite; }
+@keyframes ds-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+.ds-toast { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 9; max-width: calc(100% - 64px); padding: 9px 16px; border-radius: 10px; background: #2B1B15E6; color: #fff; font-size: 13px; line-height: 18px; text-align: center; pointer-events: none; }
+
+/* —— 页面框架 —— */
+.hf-nav { flex: none; position: relative; height: 56px; display: flex; align-items: center; justify-content: center; background: var(--ds-surface); border-bottom: 1px solid var(--ds-line); }
+.hf-nav h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 700; color: var(--ds-ink-1); }
+.hf-nav-back { position: absolute; left: 8px; top: 6px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--ds-ink-1); }
+.hf-nav-back:active { background: var(--ds-brand-soft); }
+.hf-nav-back svg { width: 22px; height: 22px; }
+.hf-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 16px 16px 28px; }
+.hf-scroll::-webkit-scrollbar { display: none; }
+
+/* —— 搜索框 —— */
+.search-box { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 8px 0 14px; border-radius: 999px; background: var(--ds-surface); border: 1px solid var(--ds-line); margin-bottom: 16px; transition: border-color .15s ease, box-shadow .15s ease; }
+.search-box:focus-within { border-color: var(--ds-brand-primary); box-shadow: 0 0 0 3px rgba(242, 97, 46, .12); }
+.search-box.is-disabled { opacity: .55; pointer-events: none; }
+.search-box .search-ico { width: 18px; height: 18px; color: var(--ds-ink-3); flex: none; }
+.search-box input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; font-size: 14px; color: var(--ds-ink-1); }
+.search-box input::placeholder { color: var(--ds-ink-3); }
+.search-clear { flex: none; width: 32px; height: 32px; margin-right: -2px; border-radius: 50%; display: grid; place-items: center; color: var(--ds-ink-3); }
+.search-clear:hover { background: var(--ds-bg-page); }
+.search-clear svg { width: 16px; height: 16px; }
+
+/* —— 区块 / 卡片 / 列表行 —— */
+.hf-section { margin-bottom: 24px; }
+.hf-section:last-child { margin-bottom: 0; }
+.hf-section-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ds-ink-1); }
+.hf-section-title .sub { font-size: 12px; color: var(--ds-ink-3); font-weight: 400; }
+.hf-card { background: var(--ds-surface); border-radius: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 12px rgba(43,27,21,.04); overflow: hidden; }
+.hf-row { width: 100%; min-height: 52px; padding: 12px 16px; display: flex; align-items: center; gap: 8px; text-align: left; background: transparent; position: relative; }
+.hf-row + .hf-row::before { content: ""; position: absolute; left: 16px; right: 16px; top: 0; height: 1px; background: var(--ds-line); }
+.hf-row:active { background: var(--ds-bg-page); }
+.hf-row-icon { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ds-brand-soft); color: var(--ds-brand-primary); display: grid; place-items: center; }
+.hf-row-value { flex: none; max-width: 150px; font-size: 12px; font-weight: 600; color: var(--ds-ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hf-row-title { flex: 1; min-width: 0; font-size: 15px; line-height: 22px; color: var(--ds-ink-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hf-row-title.wrap { white-space: normal; }
+.hf-row .chevron { flex: none; width: 16px; height: 16px; color: var(--ds-ink-3); }
+.hf-hot { flex: none; display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 999px; font-size: 11px; line-height: 16px; font-weight: 500; background: var(--ds-brand-soft); color: var(--ds-brand-deep); }
+
+/* —— 分类胶囊 —— */
+.hf-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.hf-chips::-webkit-scrollbar { display: none; }
+.hf-chip { flex: none; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--ds-surface); border: 1px solid var(--ds-line); color: var(--ds-ink-2); font-size: 13px; line-height: 30px; white-space: nowrap; }
+.hf-chip[aria-pressed="true"] { background: var(--ds-brand-soft); border-color: var(--ds-brand-primary); color: var(--ds-brand-primary); font-weight: 500; }
+.hf-chip:active { border-color: var(--ds-brand-primary); }
+
+/* —— 搜索结果 —— */
+.hf-count { font-size: 13px; line-height: 18px; color: var(--ds-ink-3); margin: 0 0 10px; }
+.result-list { display: grid; gap: 10px; }
+.result-item { width: 100%; text-align: left; background: var(--ds-surface); border-radius: 12px; padding: 12px 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 12px rgba(43,27,21,.04); display: block; }
+.result-item:active { background: #FFFDFB; }
+.result-title { font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ds-ink-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.result-snippet { margin-top: 4px; font-size: 13px; line-height: 18px; color: var(--ds-ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.result-meta { margin-top: 6px; display: flex; align-items: center; gap: 6px; }
+.result-meta .ds-tag { background: #F4ECE8; color: var(--ds-ink-2); }
+mark.hl { background: transparent; color: var(--ds-brand-primary); font-weight: 600; }
+
+/* —— 空态 / 错误态 —— */
+.hf-state-card { padding: 8px 0 4px; }
+.hf-state-card .ds-state { padding: 28px 24px; }
+.hf-state-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.hf-state-actions .ds-btn-secondary { min-width: 110px; }
+.hf-empty-block { text-align: center; padding: 28px 12px 12px; }
+.hf-empty-block .ds-state-art { margin: 0 auto 12px; }
+.hf-empty-block h3 { margin: 0 0 6px; font-size: 16px; line-height: 24px; font-weight: 500; }
+.hf-empty-block p { margin: 0; font-size: 13px; line-height: 18px; color: var(--ds-ink-3); }
+.quick-help { display: grid; gap: 10px; margin-top: 12px; }
+.quick-help .ds-btn { min-height: 44px; font-size: 15px; }
+.hf-recommend { margin-top: 20px; }
+
+/* —— 详情 —— */
+.detail-tag { display: inline-flex; margin-bottom: 8px; }
+.detail-title { margin: 0 0 12px; font-size: 18px; line-height: 26px; font-weight: 700; color: var(--ds-ink-1); }
+.detail-body { font-size: 15px; line-height: 24px; color: var(--ds-ink-1); }
+.detail-body p { margin: 0 0 12px; }
+.detail-body p:last-child { margin-bottom: 0; }
+.hf-img-ph { margin: 0 0 12px; border-radius: 12px; overflow: hidden; background: linear-gradient(135deg, #FFE6DA, #FFD5C0 55%, #FFEFE6); border: 1px solid #FFD9C8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 148px; color: var(--ds-brand-deep); }
+.hf-img-ph svg { width: 30px; height: 30px; opacity: .8; }
+.hf-img-ph span { font-size: 12px; opacity: .85; }
+.feedback-card { margin-top: 24px; background: var(--ds-surface); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 12px rgba(43,27,21,.04); }
+.feedback-title { margin: 0 0 12px; font-size: 15px; line-height: 22px; font-weight: 500; }
+.feedback-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fb-btn { height: 40px; border-radius: 999px; border: 1px solid var(--ds-line); background: var(--ds-surface); font-size: 14px; font-weight: 500; color: var(--ds-ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.fb-btn svg { width: 15px; height: 15px; }
+.fb-btn.yes[aria-pressed="true"] { border-color: var(--ds-brand-primary); background: var(--ds-brand-soft); color: var(--ds-brand-deep); }
+.fb-btn.no[aria-pressed="true"] { border-color: var(--ds-ink-2); background: #F4ECE8; color: var(--ds-ink-1); }
+.fb-btn:disabled { cursor: default; }
+.help-block { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ds-line); }
+.help-block p { margin: 0 0 12px; font-size: 13px; line-height: 18px; color: var(--ds-ink-2); }
+.help-block-actions { display: grid; gap: 10px; }
+.help-block-actions .ds-btn { min-height: 44px; font-size: 15px; }
+.related { margin-top: 24px; }
+
+/* —— 加载骨架 —— */
+.skeleton-card { background: var(--ds-surface); border-radius: 16px; padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 12px rgba(43,27,21,.04); display: grid; gap: 12px; margin-bottom: 16px; }
+.skeleton-row { height: 16px; border-radius: 8px; }
+.skeleton-row.w60 { width: 60%; } .skeleton-row.w80 { width: 80%; } .skeleton-row.w45 { width: 45%; }
+.skeleton-row.h20 { height: 20px; }
+
+@media (max-width: 720px) {
+  .wrap { width: min(420px, calc(100% - 20px)); }
+  .layout { display: block; }
+  .ds-phone-shell { margin: 0 auto 20px; }
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <div class="wrap">
+    <h1>帮助与反馈 · FAQ 与问题快速查找 · 交互设计稿</h1>
+    <div class="tools">
+      <button class="tool-btn" id="annotation-toggle" type="button" aria-pressed="false">设计标注</button>
+      <button class="tool-btn" data-action="restart" type="button">重新开始</button>
+    </div>
+  </div>
+</header>
+<main class="wrap layout">
+  <figure class="preview" style="margin:0">
+    <figcaption style="display:flex;justify-content:space-between;padding-bottom:10px;color:var(--ds-ink-3);font-size:12px">
+      <b>APP 预览</b><span>375 × 834 · 交互可点</span>
+    </figcaption>
+    <div class="ds-phone-shell">
+      <section class="ds-device" aria-label="APP 交互设计稿预览">
+        <div class="ds-status" aria-hidden="true">
+          <span>9:41</span><span class="ds-island"></span>
+          <span class="ds-status-right">
+            <svg class="ds-ico-sm" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18h3v-4H3v4Zm5 0h3V9H8v9Zm5 0h3V5h-3v13Zm5 0h3V2h-3v16Z"/></svg>
+          </span>
+        </div>
+        <div id="screen"></div>
+        <div class="ds-home-indicator" aria-hidden="true"></div>
+      </section>
+    </div>
+  </figure>
+  <aside class="review" aria-label="交互说明">
+    <section class="review-card current" aria-live="polite">
+      <h2>当前页面</h2><output id="view-label"></output><p id="view-note"></p>
+      <p class="source-line" id="source-line"></p>
+    </section>
+    <section class="review-card" id="annotation-panel" hidden>
+      <h2>当前页面标注</h2>
+      <ol class="annotation-list" id="annotation-list"></ol>
+    </section>
+    <section class="review-card">
+      <h2>试走流程</h2>
+      <div id="examples"></div>
+      <div class="demo-values">
+        <span>搜索：输入关键词后 <code>300ms</code> 防抖匹配；清空恢复；点击结果进详情，返回保留搜索词</span>
+        <span>搜索匹配范围：标题 &gt; 关键词 &gt; 正文（命中词高亮）</span>
+        <span>常见问题最多 10 条；无结果推荐最多 5 条；详情相关推荐最多 5 条</span>
+      </div>
+    </section>
+    <details class="review-card" open>
+      <summary style="cursor:pointer;font-weight:600">演示值与规则说明</summary>
+      <p style="margin:8px 0 0;color:var(--ds-ink-2);font-size:13px">
+        FAQ 内容来源：<b>通用 FAQ</b>（平台默认）或 <b>指定 APP 专属 FAQ</b>（整体替代，不混入通用）；APP 端不区分展示来源，页面结构与交互一致。<br>
+        内容为空（通用为空或专属为空）→ FAQ 区空态，仍可联系客服/发送日志。<br>
+        本机有缓存时离线可用；演示中的示例可切换「断网有缓存」「加载失败」「空态」等状态。
+      </p>
+    </details>
+  </aside>
+</main>
+<script>
+"use strict";
+const q = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ico = (name, cls = "ds-ico-sm") => {
+  const icons = {
+    back: '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>',
+    next: '<svg class="ds-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>',
+    phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M7 3h3l2 5-2.5 1.5a12 12 0 0 0 5 5L16 12l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2h2Z"/></svg>',
+    send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3Z"/><path d="m10 13 5-5"/></svg>',
+    image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.5" fill="currentColor"/><path d="m4 17 5-5 4 4 2-2 5 5"/></svg>',
+    question: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.7 2.7 0 1 1 4.3 2.2c-.9.7-1.3 1.1-1.3 2.1"/><circle cx="12" cy="16.8" r=".7" fill="currentColor"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    empty: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z"/><path d="M8 9.5h8M8 13h5"/></svg>',
+    retry: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>'
+  };
+  return icons[name] ?? "";
+};
+
+/* ---------------- 演示数据 ---------------- */
+const GENERAL = {
+  key: "general",
+  name: "通用 FAQ",
+  categories: [
+    { id: "dev", name: "设备使用" },
+    { id: "wifi", name: "配网连接" },
+    { id: "account", name: "账号与登录" },
+    { id: "cloud", name: "云存储与回放" },
+    { id: "notify", name: "消息提醒" }
+  ],
+  faqs: [
+    { id: "f1", cat: "dev", hot: true, order: 1, title: "设备显示离线怎么办？", keywords: ["离线", "掉线", "连接不上"], body: ["请先检查设备是否通电，指示灯是否正常亮起。", "确认设备所在环境的 Wi-Fi 是否正常，尝试重启设备后再观察。", "若设备使用 4G 流量卡，请确认 SIM 卡信号与流量是否充足。", "如仍无法恢复，请在设备设置中重新配网，或发送日志联系我们。"], images: ["设备指示灯示意"] },
+    { id: "f2", cat: "wifi", hot: true, order: 2, title: "如何重新连接 Wi-Fi？", keywords: ["Wi-Fi", "wifi", "网络", "配网"], body: ["进入设备设置，选择「网络设置」。", "确认手机连接的是 2.4GHz Wi-Fi，并输入正确的 Wi-Fi 密码。", "按页面提示重新配网，等待设备重新上线即可。"], images: ["Wi-Fi 配网步骤示意"] },
+    { id: "f3", cat: "wifi", hot: false, order: 3, title: "配网时一直提示连接失败？", keywords: ["配网失败", "连接失败", "无法添加"], body: ["确认设备处于配网待连接状态，指示灯是否闪烁。", "检查手机与设备是否在同一网络环境，Wi-Fi 密码是否正确。", "尝试将设备靠近路由器后重新配网。"], images: [] },
+    { id: "f4", cat: "account", hot: true, order: 4, title: "忘记密码怎么办？", keywords: ["密码", "忘记密码", "登录"], body: ["在登录页点击「忘记密码」。", "输入注册手机号或邮箱获取验证码。", "验证通过后设置新密码并重新登录。"], images: [] },
+    { id: "f5", cat: "account", hot: false, order: 5, title: "如何修改绑定的手机号？", keywords: ["手机号", "账号", "换绑"], body: ["进入「我的 → 账号与安全」。", "选择「手机号」，验证原手机号后输入新手机号并完成验证。"], images: [] },
+    { id: "f6", cat: "cloud", hot: true, order: 6, title: "云存储如何开通与查看回放？", keywords: ["云存", "回放", "录像"], body: ["在设备卡片上点击「云存储」入口，按提示选择套餐并开通。", "开通后可在设备卡片点击「回放」查看云端录像。"], images: ["云存储入口示意"] },
+    { id: "f7", cat: "cloud", hot: false, order: 7, title: "回放显示没有录像？", keywords: ["回放", "录像", "事件"], body: ["请确认设备在线且云存储已开通并在有效期内。", "确认所选日期与时间范围内有事件或连续录像。"], images: [] },
+    { id: "f8", cat: "notify", hot: true, order: 8, title: "收不到消息通知？", keywords: ["通知", "消息", "推送"], body: ["请确认手机系统已允许 APP 发送通知权限。", "在「我的 → 消息设置」中确认对应事件提醒已开启。"], images: [] },
+    { id: "f9", cat: "dev", hot: false, order: 9, title: "如何开启隐私模式？", keywords: ["隐私", "关闭镜头"], body: ["在首页设备卡片上点击隐私模式开关。", "在弹出的确认框中点击「开启」即可。"], images: [] },
+    { id: "f10", cat: "notify", hot: false, order: 10, title: "如何关闭设备提示音？", keywords: ["提示音", "声音"], body: ["进入设备设置，选择「声音设置」。", "关闭提示音开关即可。"], images: [] },
+    { id: "f11", cat: "dev", hot: false, order: 11, title: "设备电量显示不准确？", keywords: ["电量", "充电"], body: ["请确认设备为电池供电且电量信息已同步。", "尝试将设备充电至满电后重新查看。"], images: [] },
+    { id: "f12", cat: "wifi", hot: false, order: 12, title: "设备支持 4G 流量卡吗？", keywords: ["4G", "流量卡", "SIM"], body: ["部分机型支持 4G 流量卡，具体请查看设备型号说明。", "插入流量卡后可在设备设置中查看 SIM 卡状态。"], images: [] }
+  ]
+};
+const APP_SPECIFIC = {
+  key: "app",
+  name: "指定 APP 专属 FAQ",
+  categories: [
+    { id: "fanco", name: "Fanco 专属功能" },
+    { id: "security", name: "账号与安全" }
+  ],
+  faqs: [
+    { id: "af1", cat: "fanco", hot: true, order: 1, title: "如何开启 Fanco 消息免打扰？", keywords: ["免打扰", "Fanco", "通知"], body: ["进入「我的 → 消息设置」。", "开启「免打扰」并选择免打扰时段。"], images: [] },
+    { id: "af2", cat: "fanco", hot: true, order: 2, title: "Fanco 会员权益有哪些？", keywords: ["会员", "权益", "Fanco"], body: ["Fanco 会员可享受云存储扩容、AI 事件提醒等权益。", "可在「我的 → 会员中心」查看详情。"], images: ["会员权益示意"] },
+    { id: "af3", cat: "security", hot: false, order: 3, title: "如何开启二次验证？", keywords: ["二次验证", "安全", "验证"], body: ["进入「我的 → 安全与隐私」。", "打开「登录二次验证」并完成绑定。"], images: [] },
+    { id: "af4", cat: "fanco", hot: true, order: 4, title: "如何分享设备给家人？", keywords: ["分享", "家人", "共享"], body: ["在设备卡片点击「分享」入口。", "输入对方账号或生成分享二维码，等待对方确认即可。"], images: [] }
+  ]
+};
+const EMPTY_SET = { key: "empty", name: "空内容", categories: [], faqs: [] };
+
+/* ---------------- 状态 ---------------- */
+let state = initial();
+let annotationsVisible = false;
+function initial() {
+  return {
+    scope: "general",
+    loading: false,
+    error: false,
+    forcedEmpty: false,
+    offline: false,
+    hasCache: true,
+    query: "",
+    category: "all",
+    stack: [],            // 详情页栈（FAQ id）
+    helpful: {},          // id -> 'yes' | 'no'
+    backScroll: null,
+    toast: ""
+  };
+}
+function dataset() {
+  if (state.forcedEmpty) return EMPTY_SET;
+  if (state.scope === "app") return APP_SPECIFIC;
+  if (state.scope === "appEmpty") return EMPTY_SET;
+  return GENERAL;
+}
+function faqById(id) {
+  for (const set of [GENERAL, APP_SPECIFIC]) {
+    const f = set.faqs.find(x => x.id === id);
+    if (f) return { faq: f, set };
+  }
+  return null;
+}
+function categoryById(set, id) { return set.categories.find(c => c.id === id); }
+function categoryName(set, id) { return (categoryById(set, id) || {}).name || "未分类"; }
+function hotFaqs(set) { return set.faqs.filter(f => f.hot).sort((a, b) => a.order - b.order); }
+function faqsByCategory(set, catId) {
+  const list = set.faqs.slice().sort((a, b) => a.order - b.order);
+  return catId === "all" ? list : list.filter(f => f.cat === catId);
+}
+function searchFaqs(set, rawQuery) {
+  const kw = String(rawQuery || "").trim().toLowerCase();
+  if (!kw) return null;
+  const matched = [];
+  for (const f of set.faqs) {
+    const title = f.title.toLowerCase();
+    const keywords = f.keywords.map(k => String(k).toLowerCase());
+    const bodyText = f.body.join(" ").toLowerCase();
+    let score = 0;
+    if (title.includes(kw)) score = Math.max(score, 3);
+    if (keywords.some(k => k === kw || k.includes(kw))) score = Math.max(score, 2);
+    if (bodyText.includes(kw)) score = Math.max(score, 1);
+    if (score > 0) matched.push({ faq: f, score });
+  }
+  matched.sort((a, b) => (b.score - a.score) || ((b.faq.hot ? 1 : 0) - (a.faq.hot ? 1 : 0)) || (a.faq.order - b.faq.order));
+  return matched;
+}
+function hitSnippet(faq, kw) {
+  const lower = kw.toLowerCase();
+  for (const p of faq.body) {
+    if (p.toLowerCase().includes(lower)) return p;
+  }
+  return faq.body[0] || "";
+}
+function highlight(text, kw) {
+  const safe = esc(text);
+  const k = String(kw || "").trim();
+  if (!k) return safe;
+  const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  try {
+    return safe.replace(new RegExp(escaped, "gi"), m => `<mark class="hl">${m}</mark>`);
+  } catch (_) {
+    return safe;
+  }
+}
+
+/* ---------------- 视图判断 ---------------- */
+function currentDetail() { return state.stack.length ? faqById(state.stack[state.stack.length - 1]) : null; }
+function viewKind() {
+  if (state.loading) return "loading";
+  if (state.error) return "error";
+  const set = dataset();
+  if (state.stack.length) return "detail";
+  if (!set.faqs.length) return "empty";
+  if (state.query.trim()) {
+    const res = searchFaqs(set, state.query);
+    return res && res.length ? "search" : "noresult";
+  }
+  return "help";
+}
+function viewMeta() {
+  const kind = viewKind();
+  const set = dataset();
+  const source = state.scope === "app" || state.scope === "appEmpty" ? "指定 APP 专属 FAQ（整体替代通用内容）" : "通用 FAQ（默认内容）";
+  let label, note;
+  if (kind === "loading") { label = "帮助与反馈 · 首次加载中"; note = "FAQ 内容区展示骨架加载；搜索框禁用/隐藏；联系方式与发送日志仍可用。"; }
+  else if (kind === "error") { label = "帮助与反馈 · 加载失败（无缓存）"; note = "FAQ 内容区展示「内容加载失败，请稍后重试」+ 重试按钮；联系方式与发送日志仍可用。"; }
+  else if (kind === "empty") {
+    label = state.scope === "appEmpty" ? "帮助与反馈 · 专属 FAQ 为空（空态不回退）" : "帮助与反馈 · FAQ 空态";
+    note = "FAQ 内容区展示「暂无常见问题」空态；不展示搜索/分类/列表；联系方式与发送日志仍可用。";
+  }
+  else if (kind === "detail") {
+    const d = currentDetail();
+    const fb = d ? state.helpful[d.faq.id] : null;
+    label = fb === "yes" ? "FAQ 详情 · 已解决" : fb === "no" ? "FAQ 详情 · 未解决" : "FAQ 详情";
+    note = fb === "no" ? "已选择「未解决」：按钮选中锁定，下方展开求助区（发送日志 / 邮箱 / 电话）。" : fb === "yes" ? "已选择「已解决」：按钮选中锁定并轻提示「感谢反馈」。" : "展示分类、标题、图文解答、有用性反馈与相关问题；点击返回回到来源页并保留状态。";
+  }
+  else if (kind === "search") { label = "帮助与反馈 · 搜索结果"; note = "展示结果数、标题与命中片段（关键词高亮）、分类标签；点击结果进详情，返回保留搜索词与结果。"; }
+  else if (kind === "noresult") { label = "帮助与反馈 · 搜索无结果"; note = "展示「没有找到相关问题」+ 猜你想问（常见问题最多 5 条）+ 快捷求助（发送日志 / 邮箱 / 电话）+ 现有联系方式与发送日志卡片。"; }
+  else if (state.offline) { label = "帮助与反馈 · 断网有缓存"; note = "使用本机缓存内容展示，搜索/浏览/详情均可用，无报错提示。"; }
+  else { label = "帮助与反馈 · 正常态"; note = "顶部搜索框 → 常见问题（最多 10 条）→ 问题分类 → 全部问题列表 → 联系方式 → 发送日志。"; }
+  return { label, note, source: state.forcedEmpty ? "内容来源：空内容（无 FAQ）" : "内容来源：" + source + (state.offline ? " · 本机缓存" : "") };
+}
+
+/* ---------------- 渲染片段 ---------------- */
+function navHtml(title, withBack = true) {
+  return `<header class="hf-nav">
+    ${withBack ? `<button class="hf-nav-back" type="button" data-action="back" aria-label="返回">${ico("back")}</button>` : ""}
+    <h2>${esc(title)}</h2>
+  </header>`;
+}
+function searchBoxHtml({ disabled = false, value = state.query } = {}) {
+  return `<div class="search-box ${disabled ? "is-disabled" : ""}" id="search-box">
+    <span class="search-ico">${ico("search", "ds-ico-sm")}</span>
+    <input id="search-input" type="text" maxlength="50" placeholder="搜索问题，例如：设备离线、连接 Wi-Fi" value="${esc(value)}" ${disabled ? "disabled" : ""} aria-label="搜索问题" autocomplete="off">
+    <button class="search-clear" type="button" data-action="clear-search" aria-label="清空搜索" ${value ? "" : "hidden"}>${ico("clear", "ds-ico-sm")}</button>
+  </div>`;
+}
+function contactSectionHtml() {
+  return `<section class="hf-section">
+    <h3 class="hf-section-title">联系方式</h3>
+    <div class="hf-card">
+      <button class="hf-row" type="button" data-action="mail">
+        <span class="hf-row-icon">${ico("mail", "ds-ico-sm")}</span>
+        <span class="hf-row-title">邮箱联系</span>
+        <span class="hf-row-value">support@fanco.com</span>
+        <span class="chevron">${ico("next", "ds-ico-sm")}</span>
+      </button>
+      <button class="hf-row" type="button" data-action="phone">
+        <span class="hf-row-icon">${ico("phone", "ds-ico-sm")}</span>
+        <span class="hf-row-title">电话联系</span>
+        <span class="hf-row-value">199 6637 3952</span>
+        <span class="chevron">${ico("next", "ds-ico-sm")}</span>
+      </button>
+    </div>
+  </section>`;
+}
+function logCardHtml() {
+  return `<section class="hf-section">
+    <div class="hf-card">
+      <button class="hf-row" type="button" data-action="send-log">
+        <span class="hf-row-icon">${ico("send", "ds-ico-sm")}</span>
+        <span class="hf-row-title">发送日志</span>
+        <span class="chevron">${ico("next", "ds-ico-sm")}</span>
+      </button>
+    </div>
+  </section>`;
+}
+function faqRowsHtml(list, { showHot = false } = {}) {
+  return list.map(f => `<button class="hf-row" type="button" data-action="open-faq" data-id="${f.id}">
+      <span class="hf-row-title">${esc(f.title)}</span>
+      ${showHot && f.hot ? '<span class="hf-hot">热门</span>' : ""}
+      <span class="chevron">${ico("next", "ds-ico-sm")}</span>
+    </button>`).join("");
+}
+function helpBodyHtml() {
+  const set = dataset();
+  const hot = hotFaqs(set);
+  const chips = [{ id: "all", name: "全部" }, ...set.categories];
+  const list = faqsByCategory(set, state.category);
+  const listTitle = state.category === "all" ? "全部问题" : ((categoryById(set, state.category) || {}).name || "全部问题");
+  return `${searchBoxHtml()}
+    <div id="help-content">
+      ${hot.length ? `<section class="hf-section">
+        <h3 class="hf-section-title">常见问题</h3>
+        <div class="hf-card">${faqRowsHtml(hot, { showHot: true })}</div>
+      </section>` : ""}
+      <section class="hf-section">
+        <h3 class="hf-section-title">问题分类</h3>
+        <div class="hf-chips" role="tablist" aria-label="问题分类">
+          ${chips.map(c => `<button class="hf-chip" type="button" role="tab" aria-pressed="${state.category === c.id}" data-action="pick-category" data-id="${c.id}">${esc(c.name)}</button>`).join("")}
+        </div>
+      </section>
+      <section class="hf-section" id="faq-list-section">
+        <h3 class="hf-section-title"><span>${esc(listTitle)}</span><span class="sub">共 ${list.length} 条</span></h3>
+        <div class="hf-card">${faqRowsHtml(list)}</div>
+      </section>
+      ${contactSectionHtml()}
+      ${logCardHtml()}
+    </div>`;
+}
+function searchBodyHtml() {
+  const set = dataset();
+  const kw = state.query.trim();
+  const results = searchFaqs(set, kw) || [];
+  const limit = 50;
+  const shown = results.slice(0, limit);
+  const over = results.length > limit;
+  const countText = over ? "找到 50+ 个相关问题，建议缩小关键词范围" : `找到 ${results.length} 个相关问题`;
+  return `${searchBoxHtml()}
+    <div id="help-content">
+      <p class="hf-count">${countText}</p>
+      <div class="result-list">
+        ${shown.map(({ faq }) => {
+          const snippet = hitSnippet(faq, kw);
+          return `<button class="result-item" type="button" data-action="open-faq" data-id="${faq.id}">
+            <div class="result-title">${highlight(faq.title, kw)}</div>
+            <div class="result-snippet">${highlight(snippet, kw)}</div>
+            <div class="result-meta"><span class="ds-tag">${esc(categoryName(set, faq.cat))}</span>${faq.hot ? '<span class="ds-tag">热门</span>' : ""}</div>
+          </button>`;
+        }).join("")}
+      </div>
+      <div style="height:24px"></div>
+      ${contactSectionHtml()}
+      ${logCardHtml()}
+    </div>`;
+}
+function noResultBodyHtml() {
+  const set = dataset();
+  const kw = state.query.trim();
+  const hot = hotFaqs(set).slice(0, 5);
+  return `${searchBoxHtml()}
+    <div id="help-content">
+      <div class="hf-empty-block">
+        <div class="ds-state-art">${ico("search", "ds-ico")}</div>
+        <h3>没有找到相关问题</h3>
+        <p>换个关键词试试，或直接联系我们</p>
+      </div>
+      ${hot.length ? `<section class="hf-section hf-recommend">
+        <h3 class="hf-section-title">猜你想问</h3>
+        <div class="hf-card">${faqRowsHtml(hot)}</div>
+      </section>` : ""}
+      <div class="quick-help">
+        <button class="ds-btn ds-btn-primary ds-btn-block" type="button" data-action="send-log">发送日志</button>
+        <button class="ds-btn ds-btn-secondary ds-btn-block" type="button" data-action="mail">邮箱联系</button>
+        <button class="ds-btn ds-btn-secondary ds-btn-block" type="button" data-action="phone">电话联系</button>
+      </div>
+      <div style="height:24px"></div>
+      ${contactSectionHtml()}
+      ${logCardHtml()}
+    </div>`;
+}
+function emptyBodyHtml() {
+  return `<div class="hf-state-card">
+    <div class="ds-state">
+      <div class="ds-state-art">${ico("question", "ds-ico")}</div>
+      <div class="ds-state-title">暂无常见问题</div>
+      <div class="ds-state-desc">可直接通过下方方式联系我们</div>
+    </div>
+    <div style="height:8px"></div>
+    ${contactSectionHtml()}
+    ${logCardHtml()}
+  </div>`;
+}
+function errorBodyHtml() {
+  return `<div class="hf-state-card">
+    <div class="ds-state">
+      <div class="ds-state-art">${ico("empty", "ds-ico")}</div>
+      <div class="ds-state-title">内容加载失败，请稍后重试</div>
+      <div class="ds-state-desc">网络异常或服务暂不可用，您也可以直接联系我们</div>
+      <div class="hf-state-actions"><button class="ds-btn ds-btn-secondary" type="button" data-action="retry">重试</button></div>
+    </div>
+    <div style="height:8px"></div>
+    ${contactSectionHtml()}
+    ${logCardHtml()}
+  </div>`;
+}
+function loadingBodyHtml() {
+  return `<div class="hf-state-card">
+    ${searchBoxHtml({ disabled: true, value: "" })}
+    <div class="skeleton-card">
+      <div class="ds-skeleton skeleton-row h20 w60"></div>
+      <div class="ds-skeleton skeleton-row w80"></div>
+      <div class="ds-skeleton skeleton-row w45"></div>
+    </div>
+    <div class="skeleton-card">
+      <div class="ds-skeleton skeleton-row h20 w60"></div>
+      <div class="ds-skeleton skeleton-row w80"></div>
+      <div class="ds-skeleton skeleton-row w45"></div>
+    </div>
+    ${contactSectionHtml()}
+    ${logCardHtml()}
+  </div>`;
+}
+function detailBodyHtml() {
+  const cur = currentDetail();
+  if (!cur) return emptyBodyHtml();
+  const { faq, set } = cur;
+  const fb = state.helpful[faq.id] || null;
+  const related = faqsByCategory(set, faq.cat).filter(f => f.id !== faq.id).slice(0, 5);
+  return `<div class="detail-tag"><span class="ds-tag">${esc(categoryName(set, faq.cat))}</span>${faq.hot ? '<span class="hf-hot" style="margin-left:6px">热门</span>' : ""}</div>
+    <h1 class="detail-title">${esc(faq.title)}</h1>
+    <div class="detail-body">
+      ${faq.body.map((p, i) => `<p><b style="color:var(--ds-brand-primary)">${i + 1}.</b> ${esc(p)}</p>`).join("")}
+      ${faq.images.map(img => `<div class="hf-img-ph">${ico("image", "ds-ico")}<span>${esc(img)}（示意图）</span></div>`).join("")}
+    </div>
+    <section class="feedback-card">
+      <h3 class="feedback-title">是否解决你的问题？</h3>
+      <div class="feedback-actions">
+        <button class="fb-btn yes" type="button" data-action="helpful" data-value="yes" aria-pressed="${fb === "yes"}" ${fb ? "disabled" : ""}>${ico("check", "ds-ico-sm")}已解决</button>
+        <button class="fb-btn no" type="button" data-action="helpful" data-value="no" aria-pressed="${fb === "no"}" ${fb ? "disabled" : ""}>${ico("close", "ds-ico-sm")}未解决</button>
+      </div>
+      ${fb === "no" ? `<div class="help-block">
+        <p>很抱歉没能帮到你，可通过以下方式联系我们：</p>
+        <div class="help-block-actions">
+          <button class="ds-btn ds-btn-primary ds-btn-block" type="button" data-action="send-log">发送日志</button>
+          <button class="ds-btn ds-btn-secondary ds-btn-block" type="button" data-action="mail">邮箱联系</button>
+          <button class="ds-btn ds-btn-secondary ds-btn-block" type="button" data-action="phone">电话联系</button>
+        </div>
+      </div>` : ""}
+    </section>
+    ${related.length ? `<section class="related">
+      <h3 class="hf-section-title">相关问题</h3>
+      <div class="hf-card">${faqRowsHtml(related)}</div>
+    </section>` : ""}`;
+}
+
+/* ---------------- 主渲染 ---------------- */
+function render(focus = false) {
+  const kind = viewKind();
+  let html = "";
+  if (kind === "detail") {
+    html = navHtml("常见问题") + `<div class="hf-scroll" id="scroll-area">${detailBodyHtml()}</div>`;
+  } else {
+    let body = "";
+    if (kind === "loading") body = loadingBodyHtml();
+    else if (kind === "error") body = errorBodyHtml();
+    else if (kind === "empty") body = emptyBodyHtml();
+    else if (kind === "search") body = searchBodyHtml();
+    else if (kind === "noresult") body = noResultBodyHtml();
+    else body = helpBodyHtml();
+    html = navHtml("帮助与反馈") + `<div class="hf-scroll" id="scroll-area">${body}</div>`;
+  }
+  const screen = q("#screen");
+  screen.innerHTML = html;
+  if (state.toast) appendToast(state.toast);
+  bindSearchInput();
+  const meta = viewMeta();
+  q("#view-label").textContent = meta.label;
+  q("#view-note").textContent = meta.note;
+  q("#source-line").textContent = meta.source;
+  renderAnnotations();
+  if (state.backScroll != null) {
+    const sc = q("#scroll-area");
+    if (sc) sc.scrollTop = state.backScroll;
+    state.backScroll = null;
+  }
+  if (focus) {
+    const title = q("#screen h1, #screen h2");
+    if (title) title.setAttribute("tabindex", "-1");
+  }
+}
+function renderHelpBodyOnly() {
+  const kind = viewKind();
+  const content = q("#help-content");
+  if (!content) { render(); return; }
+  if (kind === "search" || kind === "noresult" || kind === "help") {
+    const set = dataset();
+    if (kind === "search") {
+      const kw = state.query.trim();
+      const results = searchFaqs(set, kw) || [];
+      const limit = 50; const shown = results.slice(0, limit); const over = results.length > limit;
+      const countText = over ? "找到 50+ 个相关问题，建议缩小关键词范围" : `找到 ${results.length} 个相关问题`;
+      content.innerHTML = `<p class="hf-count">${countText}</p>
+        <div class="result-list">${shown.map(({ faq }) => {
+          const snippet = hitSnippet(faq, kw);
+          return `<button class="result-item" type="button" data-action="open-faq" data-id="${faq.id}">
+            <div class="result-title">${highlight(faq.title, kw)}</div>
+            <div class="result-snippet">${highlight(snippet, kw)}</div>
+            <div class="result-meta"><span class="ds-tag">${esc(categoryName(set, faq.cat))}</span>${faq.hot ? '<span class="ds-tag">热门</span>' : ""}</div>
+          </button>`;
+        }).join("")}</div><div style="height:24px"></div>${contactSectionHtml()}${logCardHtml()}`;
+    } else if (kind === "noresult") {
+      const hot = hotFaqs(set).slice(0, 5);
+      content.innerHTML = `<div class="hf-empty-block">
+          <div class="ds-state-art">${ico("search", "ds-ico")}</div>
+          <h3>没有找到相关问题</h3>
+          <p>换个关键词试试，或直接联系我们</p>
+        </div>
+        ${hot.length ? `<section class="hf-section hf-recommend"><h3 class="hf-section-title">猜你想问</h3><div class="hf-card">${faqRowsHtml(hot)}</div></section>` : ""}
+        <div class="quick-help">
+          <button class="ds-btn ds-btn-primary ds-btn-block" type="button" data-action="send-log">发送日志</button>
+          <button class="ds-btn ds-btn-secondary ds-btn-block" type="button" data-action="mail">邮箱联系</button>
+          <button class="ds-btn ds-btn-secondary ds-btn-block" type="button" data-action="phone">电话联系</button>
+        </div>
+        <div style="height:24px"></div>${contactSectionHtml()}${logCardHtml()}`;
+    } else {
+      const hot = hotFaqs(set);
+      const chips = [{ id: "all", name: "全部" }, ...set.categories];
+      const list = faqsByCategory(set, state.category);
+      const listTitle = state.category === "all" ? "全部问题" : ((categoryById(set, state.category) || {}).name || "全部问题");
+      content.innerHTML = `${hot.length ? `<section class="hf-section"><h3 class="hf-section-title">常见问题</h3><div class="hf-card">${faqRowsHtml(hot, { showHot: true })}</div></section>` : ""}
+        <section class="hf-section"><h3 class="hf-section-title">问题分类</h3><div class="hf-chips" role="tablist" aria-label="问题分类">${chips.map(c => `<button class="hf-chip" type="button" role="tab" aria-pressed="${state.category === c.id}" data-action="pick-category" data-id="${c.id}">${esc(c.name)}</button>`).join("")}</div></section>
+        <section class="hf-section" id="faq-list-section"><h3 class="hf-section-title"><span>${esc(listTitle)}</span><span class="sub">共 ${list.length} 条</span></h3><div class="hf-card">${faqRowsHtml(list)}</div></section>
+        ${contactSectionHtml()}${logCardHtml()}`;
+    }
+    const meta = viewMeta();
+    q("#view-label").textContent = meta.label;
+    q("#view-note").textContent = meta.note;
+    q("#source-line").textContent = meta.source;
+    renderAnnotations();
+  } else {
+    render();
+  }
+}
+let searchTimer = null;
+function bindSearchInput() {
+  const input = q("#search-input");
+  if (!input) return;
+  input.addEventListener("input", () => {
+    state.query = input.value;
+    const clearBtn = q(".search-clear");
+    if (clearBtn) clearBtn.hidden = !input.value;
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      state.category = "all";
+      renderHelpBodyOnly();
+      const sc = q("#scroll-area");
+      if (sc) sc.scrollTop = 0;
+    }, 300);
+  });
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      clearTimeout(searchTimer);
+      state.category = "all";
+      renderHelpBodyOnly();
+    }
+  });
+}
+function appendToast(text) {
+  const existing = q("#screen .ds-toast");
+  if (existing) existing.remove();
+  const tip = document.createElement("div");
+  tip.className = "ds-toast";
+  tip.textContent = text;
+  q("#screen").appendChild(tip);
+}
+let toastTimer = null;
+function showToast(text, duration = 2000) {
+  state.toast = text;
+  appendToast(text);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    state.toast = "";
+    q("#screen .ds-toast")?.remove();
+  }, duration);
+}
+function clearToast() {
+  clearTimeout(toastTimer);
+  state.toast = "";
+  q("#screen .ds-toast")?.remove();
+}
+
+/* ---------------- 标注 ---------------- */
+function annotationSpecs() {
+  const kind = viewKind();
+  if (kind === "help") {
+    return [
+      [".search-box", "搜索框", "高 44 胶囊；占位「搜索问题，例如：设备离线、连接 Wi-Fi」；输入后 300ms 防抖本地匹配；有输入显示清除按钮。"],
+      [".hf-section", "常见问题", "最多 10 条运营标记的常见问题（含「热门」微标），点击进入 FAQ 详情。"],
+      [".hf-chips", "问题分类", "横向胶囊单选：全部 + 分类；选中后下方 FAQ 列表按分类筛选，常见问题区不变。"],
+      ["#faq-list-section", "FAQ 列表", "按运营排序展示当前范围的已上架 FAQ，标题单行省略，点击进入详情。"],
+      [".hf-section:last-child", "联系方式 / 发送日志", "沿用现有邮箱、电话与发送日志能力，样式与行为保持不变。"]
+    ];
+  }
+  if (kind === "search") {
+    return [
+      [".search-box", "搜索框", "保留关键词与清除按钮；修改关键词重新搜索。"],
+      [".hf-count", "结果统计", "显示「找到 N 个相关问题」（超过 50 条提示缩小关键词范围）。"],
+      [".result-item", "搜索结果项", "标题 + 分类标签 + 命中片段（最多 2 行），命中词主色加粗高亮；排序：标题 > 关键词 > 正文，同级按热门与运营排序。"],
+      [".hf-section", "联系方式 / 发送日志", "结果下方保留求助入口。"]
+    ];
+  }
+  if (kind === "noresult") {
+    return [
+      [".hf-empty-block", "无结果提示", "「没有找到相关问题」+ 说明「换个关键词试试，或直接联系我们」；不弹 Toast。"],
+      [".hf-recommend", "猜你想问", "推荐当前范围常见问题（最多 5 条），点击进入详情，返回保留无结果态与关键词。"],
+      [".quick-help", "快捷求助", "发送日志（主按钮）/ 邮箱联系 / 电话联系；沿用现有联系方式与日志流程。"],
+      [".hf-section:last-child", "现有卡片", "底部保留现有联系方式与发送日志卡片。"]
+    ];
+  }
+  if (kind === "detail") {
+    const cur = currentDetail();
+    const fb = cur ? state.helpful[cur.faq.id] : null;
+    const list = [
+      [".hf-nav", "详情顶栏", "高 56，标题「常见问题」，左返回 44×44；返回来源页（搜索进入则保留搜索词与结果）。"],
+      [".detail-title", "标题与分类", "分类微标签 + 标题 18/Bold；正文 15/24 步骤编号；图片全宽圆角 12（示例为占位示意图）。"],
+      [".feedback-card", "有用性反馈", "「是否解决你的问题？」两按钮：已解决→Toast「感谢反馈」；未解决→按钮锁定并展开求助区。"]
+    ];
+    if (fb === "no") list.push([".help-block", "未解决求助区", "发送日志主按钮 + 邮箱/电话按钮；沿用现有流程与失败提示。"]);
+    list.push([".related", "相关问题", "同分类相关 FAQ 最多 5 条，点击进入详情。"]);
+    return list;
+  }
+  if (kind === "empty") {
+    return [[".ds-state", "FAQ 空态", "「暂无常见问题」+ 说明；不展示搜索/常见问题/分类/列表；联系方式与发送日志仍可用。"], [".hf-section", "联系方式 / 发送日志", "保留现有求助能力。"]];
+  }
+  if (kind === "error") {
+    return [[".ds-state", "加载失败", "「内容加载失败，请稍后重试」+ 重试按钮；联系方式与发送日志仍可用。"], [".ds-btn-secondary", "重试按钮", "高 40 描边胶囊；点击后重新加载，成功后进入正常态。"]];
+  }
+  if (kind === "loading") {
+    return [[".search-box", "搜索框（禁用）", "加载中禁用；FAQ 内容区展示骨架占位。"], [".skeleton-card", "骨架加载", "2–3 条占位行，不展示空态。"], [".hf-section", "联系方式 / 发送日志", "加载期间仍展示可用。"]];
+  }
+  return [];
+}
+function renderAnnotations() {
+  const panel = q("#annotation-panel");
+  panel.hidden = !annotationsVisible;
+  q("#annotation-toggle").setAttribute("aria-pressed", String(annotationsVisible));
+  for (const el of document.querySelectorAll("[data-annotation]")) el.removeAttribute("data-annotation");
+  if (!annotationsVisible) return;
+  const container = q("#screen");
+  const drawn = [];
+  for (const [selector, label, detail] of annotationSpecs()) {
+    const el = container.querySelector(selector);
+    if (!el) continue;
+    const idx = drawn.length + 1;
+    el.setAttribute("data-annotation", String(idx));
+    drawn.push(`<li><b>${idx}</b><span><strong>${label}</strong>　${detail}</span></li>`);
+  }
+  q("#annotation-list").innerHTML = drawn.join("");
+}
+
+/* ---------------- 交互 ---------------- */
+function openFaq(id) {
+  clearToast();
+  delete state.helpful[id]; // 每次进入重置为未反馈
+  const sc = q("#scroll-area");
+  state.backScroll = state.stack.length ? null : (sc ? sc.scrollTop : 0);
+  state.stack.push(id);
+  render(true);
+  const sc2 = q("#scroll-area");
+  if (sc2) sc2.scrollTop = 0;
+}
+function goBack() {
+  clearToast();
+  if (!state.stack.length) return;
+  const sc = q("#scroll-area");
+  const wasDetail = true;
+  state.stack.pop();
+  if (state.stack.length) {
+    render(true);
+    return;
+  }
+  // 返回帮助页（保留 query/category）；恢复滚动位置
+  render(true);
+  if (state.categoriesScroll) {}
+  const sc2 = q("#scroll-area");
+  if (sc2 && state.backScroll != null) { sc2.scrollTop = state.backScroll; state.backScroll = null; }
+}
+function pickCategory(id) {
+  state.category = id;
+  renderHelpBodyOnly();
+  const sec = q("#faq-list-section");
+  if (sec) sec.scrollIntoView({ block: "nearest" });
+}
+function clearSearch() {
+  clearTimeout(searchTimer);
+  state.query = "";
+  state.category = "all";
+  const input = q("#search-input");
+  if (input) input.value = "";
+  const clearBtn = q(".search-clear");
+  if (clearBtn) clearBtn.hidden = true;
+  renderHelpBodyOnly();
+  const sc = q("#scroll-area");
+  if (sc) sc.scrollTop = 0;
+}
+function retryLoading() {
+  state.error = false;
+  state.loading = true;
+  render();
+  setTimeout(() => {
+    if (!state.loading) return;
+    state.loading = false;
+    state.error = false;
+    state.hasCache = true;
+    state.offline = false;
+    render(true);
+  }, 800);
+}
+
+function handleAction(action, el) {
+  switch (action) {
+    case "restart":
+      clearToast(); clearTimeout(searchTimer);
+      state = initial();
+      render(true);
+      break;
+    case "back":
+      goBack();
+      break;
+    case "clear-search":
+      clearSearch();
+      break;
+    case "pick-category":
+      pickCategory(el.dataset.id);
+      break;
+    case "open-faq":
+      openFaq(el.dataset.id);
+      break;
+    case "helpful": {
+      const cur = currentDetail();
+      if (!cur) return;
+      const val = el.dataset.value;
+      state.helpful[cur.faq.id] = val;
+      render();
+      if (val === "yes") showToast("感谢反馈");
+      break;
+    }
+    case "send-log":
+      showToast("正在收集日志并调起系统分享（示例）");
+      break;
+    case "mail":
+      showToast("调起系统邮件（示例）");
+      break;
+    case "phone":
+      showToast("调起系统拨号（示例）");
+      break;
+    case "retry":
+      retryLoading();
+      break;
+    case "example": {
+      const item = EXAMPLES[Number(el.dataset.value)];
+      clearToast(); clearTimeout(searchTimer);
+      if (item.apply) {
+        const next = item.apply();
+        state = { ...initial(), ...next };
+      } else {
+        state = initial();
+      }
+      render(true);
+      break;
+    }
+  }
+}
+
+/* ---------------- 示例 ---------------- */
+const EXAMPLES = [
+  { label: "帮助与反馈 · 正常态（通用 FAQ）", desc: "搜索框 + 常见问题 + 分类 + FAQ 列表 + 联系方式 + 发送日志", apply: () => ({ scope: "general" }) },
+  { label: "搜索命中（关键词高亮）", desc: "输入「离线」/「回放」等，标题/关键词/正文命中排序", apply: () => ({ scope: "general", query: "离线", category: "all" }) },
+  { label: "搜索无结果（兜底）", desc: "无结果提示 + 猜你想问 + 快捷求助 + 现有卡片", apply: () => ({ scope: "general", query: "abcxyz" }) },
+  { label: "FAQ 详情 · 未反馈", desc: "分类标签 + 标题 + 图文步骤 + 反馈卡片 + 相关问题", apply: () => ({ scope: "general", stack: ["f1"] }) },
+  { label: "FAQ 详情 · 已解决", desc: "点击已解决：按钮锁定 + Toast「感谢反馈」", apply: () => ({ scope: "general", stack: ["f1"], helpful: { f1: "yes" } }) },
+  { label: "FAQ 详情 · 未解决", desc: "点击未解决：按钮锁定 + 展开求助区", apply: () => ({ scope: "general", stack: ["f1"], helpful: { f1: "no" } }) },
+  { label: "FAQ 空态（无内容）", desc: "无 FAQ 内容：空态 + 联系方式 + 发送日志", apply: () => ({ scope: "general", forcedEmpty: true }) },
+  { label: "首次加载中", desc: "搜索框禁用 + 骨架加载 + 联系方式/发送日志可用", apply: () => ({ scope: "general", loading: true }) },
+  { label: "加载失败（无缓存）", desc: "错误提示 + 重试按钮（点重试可恢复）", apply: () => ({ scope: "general", error: true, hasCache: false, offline: true }) },
+  { label: "断网有缓存", desc: "展示本机缓存内容，可搜索/进详情，无报错", apply: () => ({ scope: "general", offline: true, hasCache: true }) },
+  { label: "指定 APP 专属 FAQ（整体替代）", desc: "展示专属分类/常见问题/条目，不混入通用", apply: () => ({ scope: "app" }) },
+  { label: "专属 FAQ 为空（空态不回退）", desc: "已自定义但专属为空：空态，不展示通用内容", apply: () => ({ scope: "appEmpty" }) }
+];
+
+/* ---------------- 事件 ---------------- */
+document.addEventListener("click", event => {
+  const el = event.target.closest("[data-action]");
+  if (el) handleAction(el.dataset.action, el);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    if (state.stack.length) goBack();
+  }
+});
+q("#annotation-toggle").addEventListener("click", () => {
+  annotationsVisible = !annotationsVisible;
+  renderAnnotations();
+});
+q("#examples").innerHTML = EXAMPLES.map((item, i) =>
+  `<button class="example" type="button" data-action="example" data-value="${i}"><strong>${item.label}</strong><small>${item.desc}</small>${ico("next")}</button>`
+).join("");
+
+state = initial();
+render();
+</script>
+</body>
+</html>
